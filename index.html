@@ -233,10 +233,12 @@
     main {
       grid-template-columns: 1.05fr 0.95fr;
       grid-template-areas:
+        "countdown countdown"
         "gauge crew"
         "missions report"
         "history history";
     }
+    .countdown { grid-area: countdown; }
     .gauge-panel { grid-area: gauge; }
     .kids-panel { grid-area: crew; }
     .missions-panel { grid-area: missions; }
@@ -279,6 +281,75 @@
     align-items: center;
     gap: 8px;
   }
+
+  /* ---------- Countdown ---------- */
+  .countdown {
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    text-align: center;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255, 209, 102, 0.25);
+    background:
+      radial-gradient(600px 200px at 50% -20%, rgba(255, 209, 102, 0.18), transparent 70%),
+      linear-gradient(135deg, rgba(255, 93, 115, 0.12), rgba(139, 233, 255, 0.08) 45%, rgba(74, 222, 128, 0.12));
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+  .countdown::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    opacity: 0.7;
+    background: repeating-linear-gradient(90deg,
+      var(--red) 0 8px, var(--gold) 8px 16px, var(--green) 16px 24px, var(--ice) 24px 32px);
+  }
+  .countdown-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .countdown h2 {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .countdown-date { color: var(--muted); font-size: 0.78rem; }
+  .countdown-clock {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0 10px;
+  }
+  .countdown-unit {
+    min-width: 74px;
+    padding: 10px 8px 8px;
+    border-radius: 14px;
+    background: rgba(4, 12, 28, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .countdown-unit strong {
+    display: block;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(255, 209, 102, 0.35);
+  }
+  .countdown-unit span {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .countdown-msg { margin: 0; color: var(--muted); font-size: 0.85rem; }
 
   /* ---------- Gauge ---------- */
   .gauge-panel { display: flex; flex-direction: column; }
@@ -805,6 +876,20 @@
   <noscript><p class="noscript">This dashboard needs JavaScript enabled to work its magic.</p></noscript>
 
   <main>
+    <section class="countdown" aria-labelledby="countdownTitle">
+      <div class="countdown-head">
+        <h2 id="countdownTitle">🎄 Christmas Countdown</h2>
+        <span class="countdown-date" id="countdownDate">December 25</span>
+      </div>
+      <div class="countdown-clock" id="countdownClock" role="timer" aria-label="Time until Christmas">
+        <div class="countdown-unit"><strong id="cdDays">0</strong><span>days</span></div>
+        <div class="countdown-unit"><strong id="cdHours">00</strong><span>hours</span></div>
+        <div class="countdown-unit"><strong id="cdMinutes">00</strong><span>minutes</span></div>
+        <div class="countdown-unit"><strong id="cdSeconds">00</strong><span>seconds</span></div>
+      </div>
+      <p class="countdown-msg" id="countdownMsg">Santa is packing the sleigh…</p>
+    </section>
+
     <section class="panel gauge-panel" aria-labelledby="gaugeTitle">
       <div class="panel-head">
         <h2 id="gaugeTitle">Household Nice-o-Meter</h2>
@@ -1409,6 +1494,65 @@
     }
   }
 
+  function christmasTarget(now) {
+    const year = now.getFullYear();
+    const christmas = new Date(year, 11, 25, 0, 0, 0, 0);
+    if (now < christmas) return christmas;
+    if (now.getMonth() === 11 && now.getDate() === 25) return null;
+    return new Date(year + 1, 11, 25, 0, 0, 0, 0);
+  }
+
+  function countdownMessage(days, hours) {
+    if (days >= 30) return 'Plenty of time to polish the nice list.';
+    if (days >= 7) return 'The elves are checking it twice.';
+    if (days >= 1) return 'Santa is packing the sleigh!';
+    if (hours >= 1) return 'Christmas Eve magic is in the air!';
+    return 'Almost midnight — get those cookies ready!';
+  }
+
+  function initCountdown() {
+    const pad = (n) => String(n).padStart(2, '0');
+    const dateEl = $('#countdownDate');
+    const msgEl = $('#countdownMsg');
+    const daysEl = $('#cdDays');
+    const hoursEl = $('#cdHours');
+    const minutesEl = $('#cdMinutes');
+    const secondsEl = $('#cdSeconds');
+
+    function tick() {
+      const now = new Date();
+      const target = christmasTarget(now);
+
+      if (!target) {
+        dateEl.textContent = 'December 25 · it’s here!';
+        daysEl.textContent = '0';
+        hoursEl.textContent = '00';
+        minutesEl.textContent = '00';
+        secondsEl.textContent = '00';
+        msgEl.textContent = 'Merry Christmas! 🎁';
+        return;
+      }
+
+      const diff = Math.max(0, target - now);
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor(diff / 3600000) % 24;
+      const minutes = Math.floor(diff / 60000) % 60;
+      const seconds = Math.floor(diff / 1000) % 60;
+
+      dateEl.textContent = target.toLocaleDateString(undefined, {
+        month: 'long', day: 'numeric', year: 'numeric'
+      });
+      daysEl.textContent = String(days);
+      hoursEl.textContent = pad(hours);
+      minutesEl.textContent = pad(minutes);
+      secondsEl.textContent = pad(seconds);
+      msgEl.textContent = countdownMessage(days, hours);
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  }
+
   function initSnow() {
     const canvas = $('#snow');
     const ctx = canvas.getContext('2d');
@@ -1662,6 +1806,7 @@
 
     renderAll();
     bindEvents();
+    initCountdown();
     initSnow();
   }
 

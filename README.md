@@ -5,6 +5,7 @@ A single-file, offline Christmas dashboard for the family. Everything lives in
 
 ## Features
 
+- **Christmas countdown** — a live days/hours/minutes/seconds timer to December 25, with a celebration on the day itself
 - **The Crew** — editable family names (kids, grown-ups, even the dogs), add or remove members, each with their own mood avatar
 - **Naughty/Nice spirit meter** — per-kid spirit scores plus a household Nice-o-Meter that reacts to missions
 - **Daily missions** — a checklist you can extend, with an automatic fresh start each day
