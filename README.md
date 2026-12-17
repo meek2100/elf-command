@@ -1,75 +1,50 @@
-# 🎅 North Pole Command Center
+# North Pole Reporting Center
 
-A single-file, offline Christmas dashboard for the family. Everything lives in
-[`index.html`](index.html) — no build step, no dependencies, no network requests.
+A single-file, offline Christmas ledger for the household: one child, Mongo and Sophie.
+Open [`index.html`](index.html) in any modern browser - there is no build step, no server
+and no network request.
 
-## Features
+## What is inside
 
-- **Christmas countdown** — a live days/hours/minutes/seconds timer to December 25, with a celebration on the day itself
-- **The Crew** — editable family names (kids, grown-ups, even the dogs), add or remove members, each with their own mood avatar
-- **Naughty/Nice spirit meter** — per-kid spirit scores plus a household Nice-o-Meter that reacts to missions
-- **Daily missions** — a checklist you can extend, with an automatic fresh start each day
-- **Elf senders** — reports are signed by Snowball ⛄, Snowflake ❄️ or Flower 🌸
-- **Report archive** — every report sent to Santa is saved, with the elf who sent it, and can be reopened later
-- **Send Report to Santa** — sleigh fly-by, confetti, a stamp and a jingle-bell chime
-- **Auto-save** — names, scores, missions, elf choice and history persist in `localStorage`
-- **Offline first** — open it from disk or any static server; it never calls out
-- **Accessible** — labelled controls, meter semantics, keyboard-friendly, reduced-motion aware
+- **The Lists** - Nice and Naughty lists with a card per member: avatar, status chip,
+  rating meter, a one-line reason and the last postmark. A waiting strip names anyone who
+  has not filed a report yet.
+- **Member pages** - rating, status, Christmas wishes (the child adds and edits while a
+  wish is *wished*; only a grown-up stamps it *received*) and that member's report history.
+- **The Archive** - every filed letter, including letters bound in from the old Command
+  Center ledger.
+- **The Grown-ups Drawer** - behind a 4-digit PIN: member create/edit with an explicit
+  Kid or Pet type, wish stamping, JSON backup export/import, theme, sound (off by default -
+  when on, Secret Elf Mode) and a double-confirmed "Start over" that saves a backup first.
+- **The letter room** - the four-step composer is a polite placeholder in this wave; the
+  full flow arrives with W2.
 
-## Quick start
+## Data & privacy
 
-Open `index.html` in any modern browser. That's it.
+Everything stays in this browser under `north-pole-command-center:v1`, with a
+`schemaVersion` and app id. Old v1 payloads are migrated with a verbatim backup kept inside
+the new payload - nothing is thrown away. The PIN is a privacy curtain, not encryption.
+Export a backup from the grown-ups drawer before clearing browser data.
 
-Or serve the folder:
-
-```sh
-python3 -m http.server 8080
-# then visit http://localhost:8080
-```
-
-## Personalizing
-
-- Rename kids, add missions and pick an elf directly in the dashboard.
-- The default crew (one kid, Dad, Mom, Mongo and Sophie), missions and elves live in
-  `defaultState()` and `ELVES` in the inline script of `index.html`.
-- Saved data uses the `north-pole-command-center:v1` key. The **Reset** button
-  wipes it; the **New day** button only unchecks missions.
-
-## Project layout
-
-```
-index.html                     the whole app (markup + styles + script)
-.github/workflows/ci.yml       HTML validation + offline-resource check
-.github/workflows/pages.yml    deploy to GitHub Pages on main
-.github/dependabot.yml        weekly GitHub Actions updates
-.pre-commit-config.yaml       whitespace / YAML / conflict checks
-.editorconfig                 shared editor settings
-AGENTS.md                     notes for coding agents
-```
-
-## Development
-
-No install is required. To run the same checks as CI:
+## Tests
 
 ```sh
-# must not reference any external resource
-grep -nE '(src|href)="https?://' index.html
-
-# HTML validation
-npx --yes html-validate@9 index.html
+npm install
+npm test        # jsdom acceptance suite (A1, A2, A3, A6, A7, A8, A13, A14)
+npm run validate # html-validate on index.html
 ```
 
-Optionally install the git hooks:
+The suite lives in `tests/dashboard.test.js` and needs nothing but jsdom.
 
-```sh
-pre-commit install
+## Layout
+
 ```
-
-## Deployment
-
-Pushing to `main` deploys the dashboard with GitHub Pages
-(`.github/workflows/pages.yml`). Enable **Pages → Source: GitHub Actions** once in the
-repository settings.
+index.html              the whole app (markup + tokens + script)
+tests/dashboard.test.js jsdom acceptance tests
+package.json            test / validate scripts and devDependencies
+AGENTS.md               working rules for coding agents
+NOTES.md                build notes and known gaps
+```
 
 ## License
 

@@ -1,0 +1,15 @@
+{
+  "name": "north-pole-reporting-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A single-file, offline North Pole Reporting Center for the child, Mongo and Sophie.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/",
+    "validate": "html-validate index.html"
+  },
+  "devDependencies": {
+    "html-validate": "^9.7.2",
+    "jsdom": "^31.3.0"
+  }
+}

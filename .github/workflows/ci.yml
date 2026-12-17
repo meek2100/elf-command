@@ -30,5 +30,11 @@ jobs:
           fi
           echo "No external resources found."
 
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
       - name: Validate HTML
-        run: npx --yes html-validate@9 index.html
+        run: npm run validate
