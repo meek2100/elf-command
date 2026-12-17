@@ -34,3 +34,7 @@ coverage/
 # Test tool caches
 .pytest_cache/
 .ruff_cache/
+.opencode/
+
+# Local, environment-specific agent definitions
+.opencode/agents/
