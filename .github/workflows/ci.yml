@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the dashboard works offline
+        run: |
+          if grep -nE '(src|href)="https?://' index.html; then
+            echo "::error::External resource found. The dashboard must work offline."
+            exit 1
+          fi
+          echo "No external resources found."
+
+      - name: Validate HTML
+        run: npx --yes html-validate@9 index.html

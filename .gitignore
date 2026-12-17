@@ -1,0 +1,36 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local-only agent scratch (scripts, logs, drafts)
+.agents/
+*.log
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Node tooling (only if added later)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build output and caches
+dist/
+build/
+coverage/
+.cache/
+.htmlvalidatecache
+
+# Test tool caches
+.pytest_cache/
+.ruff_cache/
