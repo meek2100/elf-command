@@ -5,7 +5,7 @@ A single-file, offline Christmas dashboard for the family. Everything lives in
 
 ## Features
 
-- **The Crew** — editable kids' names, add or remove kids, each with their own mood avatar
+- **The Crew** — editable family names (kids, grown-ups, even the dogs), add or remove members, each with their own mood avatar
 - **Naughty/Nice spirit meter** — per-kid spirit scores plus a household Nice-o-Meter that reacts to missions
 - **Daily missions** — a checklist you can extend, with an automatic fresh start each day
 - **Elf senders** — reports are signed by Snowball ⛄, Snowflake ❄️ or Flower 🌸
@@ -29,8 +29,8 @@ python3 -m http.server 8080
 ## Personalizing
 
 - Rename kids, add missions and pick an elf directly in the dashboard.
-- Default kids, missions and elves live in `defaultState()` and `ELVES` in the
-  inline script of `index.html`.
+- The default crew (one kid, Dad, Mom, Mongo and Sophie), missions and elves live in
+  `defaultState()` and `ELVES` in the inline script of `index.html`.
 - Saved data uses the `north-pole-command-center:v1` key. The **Reset** button
   wipes it; the **New day** button only unchecks missions.
 

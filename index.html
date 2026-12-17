@@ -826,14 +826,14 @@
           <strong id="gaugeValue">0</strong><span>%</span>
         </div>
       </div>
-      <p class="gauge-breakdown" id="gaugeBreakdown">Kids' spirit 0% + 0 missions × 2</p>
+      <p class="gauge-breakdown" id="gaugeBreakdown">Crew spirit 0% + 0 missions × 2</p>
       <p class="gauge-hint">Complete missions and spread cheer to raise the meter. Naughty choices lower it.</p>
     </section>
 
     <section class="panel kids-panel" aria-labelledby="kidsTitle">
       <div class="panel-head">
         <h2 id="kidsTitle">🎁 The Crew</h2>
-        <button type="button" class="btn small" id="addKid">+ Add a kid</button>
+        <button type="button" class="btn small" id="addMember">+ Add member</button>
       </div>
       <div class="kids" id="kidsList"></div>
     </section>
@@ -950,7 +950,10 @@
     return {
       kids: [
         { id: uid(), name: 'Kid 1', spirit: 60 },
-        { id: uid(), name: 'Kid 2', spirit: 60 }
+        { id: uid(), name: 'Dad', spirit: 60 },
+        { id: uid(), name: 'Mom', spirit: 60 },
+        { id: uid(), name: 'Mongo', spirit: 60 },
+        { id: uid(), name: 'Sophie', spirit: 60 }
       ],
       missions: [
         'Wake up with a smile',
@@ -1068,7 +1071,7 @@
 
   /* ---------------- Derived values ---------------- */
 
-  const displayName = (kid) => kid.name.trim() || 'A Kid';
+  const displayName = (kid) => kid.name.trim() || 'A Family Member';
 
   function moodEmoji(spirit) {
     if (spirit >= 80) return '😇';
@@ -1123,7 +1126,7 @@
     card.innerHTML =
       '<div class="kid-head">' +
         '<span class="avatar" aria-hidden="true">🙂</span>' +
-        '<input class="kid-name" type="text" maxlength="24" placeholder="Kid\'s name" autocomplete="off">' +
+        '<input class="kid-name" type="text" maxlength="24" placeholder="Name" autocomplete="off">' +
         '<button type="button" class="icon-btn tiny" data-action="removeKid">✕</button>' +
       '</div>' +
       '<div class="spirit">' +
@@ -1144,7 +1147,7 @@
   function renderKids() {
     const list = $('#kidsList');
     if (!state.kids.length) {
-      list.innerHTML = '<p class="empty">No kids yet — add one to start the nice list!</p>';
+      list.innerHTML = '<p class="empty">No one on the list yet — add a family member to start the nice list!</p>';
       return;
     }
     list.replaceChildren(...state.kids.map(kidCard));
@@ -1188,7 +1191,7 @@
     $('#gaugeValue').textContent = String(overall);
     $('#gaugeVerdict').textContent = verdict(overall);
     $('#gaugeBreakdown').textContent =
-      "Kids' spirit " + avg + '% + ' + done + ' mission' + (done === 1 ? '' : 's') + ' × ' + MISSION_BONUS + ' = ' + overall + '%';
+      'Crew spirit ' + avg + '% + ' + done + ' mission' + (done === 1 ? '' : 's') + ' × ' + MISSION_BONUS + ' = ' + overall + '%';
 
     const meter = $('#gaugeMeter');
     meter.setAttribute('aria-valuenow', String(overall));
@@ -1291,7 +1294,7 @@
         '<li><span>' + esc(kid.name) + '</span><strong>' + kid.spirit +
         '% <span aria-hidden="true">' + moodEmoji(kid.spirit) + '</span></strong></li>'
       ).join('')
-      : '<li><em>No kids on the list that day.</em></li>';
+      : '<li><em>No one was on the list that day.</em></li>';
 
     const missionNames = report.missions.length
       ? report.missions.map((text) => '<li>' + esc(text) + '</li>').join('')
@@ -1470,8 +1473,8 @@
   /* ---------------- Events ---------------- */
 
   function bindEvents() {
-    $('#addKid').addEventListener('click', () => {
-      state.kids.push({ id: uid(), name: 'Kid ' + (state.kids.length + 1), spirit: 60 });
+    $('#addMember').addEventListener('click', () => {
+      state.kids.push({ id: uid(), name: '', spirit: 60 });
       renderKids();
       updateGauge();
       save();
