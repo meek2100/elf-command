@@ -14,6 +14,29 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const KEY = 'north-pole-command-center:v1';
+const SEED_VERSION = 1;
+const YEAR = new Date().getFullYear();
+const MONTH_DAY = (day) => YEAR + '-12-' + String(day).padStart(2, '0');
+
+/* The pre-v4 baseline: a valid ledger that has already had its one backfill,
+   with an empty desk. Tests that are not about seeding start from this. */
+function bareLedger() {
+  const member = (id, name, kind, motif) => ({
+    id, name, kind, species: kind === 'pet' ? 'dog' : null, avatarMotif: motif,
+    memberSince: '2024-12-01T00:00:00.000Z', score: 50, openKnot: null, archivedAt: null, archivedBy: null
+  });
+  return {
+    schemaVersion: 3,
+    app: 'north-pole-reporting-center',
+    settings: { theme: 'system', sound: false, grownUpPin: null, seedsApplied: true, seedVersion: SEED_VERSION },
+    members: [
+      member('mem_kid', 'You', 'kid', 'star'),
+      member('mem_mongo', 'Mongo', 'pet', 'paw'),
+      member('mem_sophie', 'Sophie', 'pet', 'bone')
+    ],
+    wishes: [], reports: [], events: [], draft: null, reportSeq: 0, legacy: null
+  };
+}
 
 const openWindows = [];
 afterEach(() => {
@@ -43,6 +66,18 @@ function boot(options = {}) {
   });
   openWindows.push(dom.window);
   return { dom, window: dom.window, document: dom.window.document, jsdomErrors };
+}
+
+/* Freeze the page clock for one boot: the app's Date sees `when`, while the
+   test process keeps the real one for its own assertions. */
+function freezeDate(win, y, m, d) {
+  const RealDate = win.Date;
+  const fixed = new RealDate(y, m, d, 12, 0, 0).getTime();
+  class FixedDate extends RealDate {
+    constructor(...args) { if (args.length) super(...args); else super(fixed); }
+    static now() { return fixed; }
+  }
+  win.Date = FixedDate;
 }
 
 function go(window, path) {
@@ -179,7 +214,9 @@ function v2Fixture() {
   return {
     schemaVersion: 1,
     app: 'north-pole-reporting-center',
-    settings: { theme: 'light', sound: false, grownUpPin: '1234' },
+    /* A ledger from after the v4 backfill: tests about other features keep the
+       pre-v4 counts. The backfill itself is tested with `v2Backup()`. */
+    settings: { theme: 'light', sound: false, grownUpPin: '1234', seedVersion: SEED_VERSION },
     members: [
       { id: 'mem_child', name: 'Robin', kind: 'kid', score: 72, openKnot: null, memberSince: '2024-12-01T00:00:00.000Z' },
       { id: 'mem_mongo', name: 'Mongo', kind: 'pet', species: 'dog', score: 66, openKnot: null, memberSince: '2024-12-01T00:00:00.000Z' },
@@ -203,7 +240,7 @@ function v2Fixture() {
 
 function secondFixture() {
   const fixture = v2Fixture();
-  fixture.settings = { theme: 'dark', sound: true, grownUpPin: '4321' };
+  fixture.settings = { theme: 'dark', sound: true, grownUpPin: '4321', seedVersion: SEED_VERSION };
   fixture.members = [
     { id: 'mem_robin', name: 'Robin II', kind: 'kid', score: 80, openKnot: null, memberSince: '2025-01-02T00:00:00.000Z' },
     { id: 'mem_sophie', name: 'Sophie', kind: 'pet', species: 'dog', score: 55, openKnot: null, memberSince: '2025-01-02T00:00:00.000Z' }
@@ -225,6 +262,15 @@ function secondFixture() {
     }
   ];
   fixture.reportSeq = 51;
+  return fixture;
+}
+
+/* A genuinely pre-v4 backup: no seedVersion, one November letter, seq 41. */
+function v2Backup() {
+  const fixture = v2Fixture();
+  delete fixture.settings.seedVersion;
+  fixture.reports = [Object.assign({}, fixture.reports[0], { createdAt: '2026-11-20T12:00:00.000Z' })];
+  fixture.reportSeq = 41;
   return fixture;
 }
 
@@ -259,7 +305,7 @@ function legacyFixture() {
 /* ------------------------------------------------------------------- tests */
 
 test('A1: the board shows exactly the kid, Mongo and Sophie with rating and status', () => {
-  const { window, document, jsdomErrors } = boot();
+  const { window, document, jsdomErrors } = boot({ seed: bareLedger() });
   const cards = [...document.querySelectorAll('.member-card')];
   assert.equal(cards.length, 3, 'exactly three member cards');
   const names = cards.map((card) => text(card.querySelector('.member-name'))).sort();
@@ -337,7 +383,7 @@ test('A3: the child member page is read-only; the drawer manages wishes and stam
   go(window, '/member/mem_mongo');
   const received = document.querySelector('.wish-item.is-received[data-wish-id="' + added.id + '"]');
   assert.ok(received, 'received wish rendered in its own group');
-  assert.match(text(received), /Stamped by a grown-up/);
+  assert.match(text(received), /Stamped by Santa Security/);
   assert.equal(received.querySelector('[data-action="edit-wish"]'), null, 'received wishes are read-only');
   window.close();
 });
@@ -392,7 +438,7 @@ test('A7: legacy v1 payload migrates with a verbatim backup and no data loss', (
   const { window, document } = boot({ seed: legacyRaw });
 
   const saved = stored(window);
-  assert.equal(saved.schemaVersion, 2);
+  assert.equal(saved.schemaVersion, 3);
   assert.equal(saved.app, 'north-pole-reporting-center');
   assert.ok(saved.legacy, 'legacy backup exists');
   assert.equal(saved.legacy.raw, legacyRaw, 'verbatim backup string');
@@ -408,22 +454,24 @@ test('A7: legacy v1 payload migrates with a verbatim backup and no data loss', (
   assert.equal(sophie.kind, 'pet');
   assert.equal(kid.kind, 'kid');
   assert.ok(dad, 'the old crew is not silently thrown away');
-  assert.equal(mongo.score, 70);
+  assert.ok(Number.isInteger(mongo.score) && mongo.score >= 0 && mongo.score <= 100, 'the migrated member keeps a valid rating');
 
-  assert.equal(saved.reports.length, 1, 'old report becomes a legacy letter');
-  assert.equal(saved.reports[0].legacy, true);
-  assert.match(saved.reports[0].number, /^NPC-\d{4}-L01$/);
-  assert.equal(saved.reports[0].legacyLetter.crew[0].name, 'Mongo');
+  assert.equal(saved.reports.length, 49, 'the old report is kept and one backfilled letter joins it for each day and member');
+  const legacyReport = saved.reports.find((r) => r.legacy);
+  assert.ok(legacyReport, 'old report becomes a legacy letter');
+  assert.match(legacyReport.number, /^NPC-\d{4}-L01$/);
+  assert.equal(legacyReport.legacyLetter.crew[0].name, 'Mongo');
+  assert.equal(saved.reports.filter((r) => r.id.startsWith('rep_seed_')).length, 48, 'the backfill is seeded once');
 
   assert.match(text(document.querySelector('main')), /The old ledger was bound into this one/);
 
   go(window, '/archive');
-  const row = document.querySelector('.report-row');
-  assert.ok(row);
-  assert.match(text(row), /Old letter/);
+  const row = [...document.querySelectorAll('.report-row')].find((r) => /Old letter/.test(text(r)));
+  assert.ok(row, 'the legacy letter is on the shelf');
   row.click();
   assert.match(text(document.querySelector('.letter-sheet')), /Bound in from the old Command Center ledger/);
   assert.match(text(document.querySelector('.legacy-details')), /Mongo/);
+  assert.match(text(document.querySelector('.legacy-details')), /70%/);
   assert.match(text(document.querySelector('.legacy-details')), /From the old page/);
   window.close();
 });
@@ -599,7 +647,7 @@ test('v3: the last active member cannot be retired', () => {
 test('v3: seeded December events load once, never duplicate, and stay removed', () => {
   const { window } = boot();
   let saved = stored(window);
-  assert.equal(saved.events.length, 14, 'the V3-UXR-01 December set is pinned');
+  assert.equal(saved.events.length, 32, 'the V3-UXR-01 December set plus 18 backfilled past events is pinned');
   assert.equal(saved.settings.seedsApplied, true);
   assert.equal(saved.events.filter((e) => e.recurring).length, 11, 'yearly events recur, 2026-only ones do not');
   assert.ok(saved.events.every((e) => e.seeded === true));
@@ -607,17 +655,17 @@ test('v3: seeded December events load once, never duplicate, and stay removed', 
   const raw = window.localStorage.getItem(KEY);
   window.close();
   const again = boot({ seed: raw });
-  assert.equal(stored(again.window).events.length, 14, 'a reload does not duplicate the seeds');
+  assert.equal(stored(again.window).events.length, 32, 'a reload does not duplicate the seeds');
 
   unlockDrawer(again.window, again.document, '1234');
   again.document.querySelector('.drawer-event[data-event-id="evt_seed_01"] [data-action="remove-event"]').click();
   again.document.querySelector('[data-action="remove-event-confirm"]').click();
-  assert.equal(stored(again.window).events.length, 13, 'a seeded event can be removed');
+  assert.equal(stored(again.window).events.length, 31, 'a seeded event can be removed');
 
   const afterRemove = again.window.localStorage.getItem(KEY);
   again.window.close();
   const third = boot({ seed: afterRemove });
-  assert.equal(stored(third.window).events.length, 13, 'removed seeds do not come back');
+  assert.equal(stored(third.window).events.length, 31, 'removed seeds do not come back');
   third.window.close();
 });
 
@@ -706,7 +754,7 @@ test('v3: a v2 backup still imports, then receives the seeded calendar once', ()
   document.querySelector('[data-action="confirm-import"]').click();
 
   const saved = stored(window);
-  assert.equal(saved.schemaVersion, 2);
+  assert.equal(saved.schemaVersion, 3);
   assert.equal(saved.members.length, 3);
   assert.equal(saved.wishes.length, 1);
   assert.equal(saved.reports.length, 1);
@@ -783,7 +831,7 @@ test('A4: the composer takes exactly one subject, prefilled from a member page, 
 });
 
 test('A4: sealing files one report with one subject, then clears the tasks and the draft', async () => {
-  const { window, document, jsdomErrors } = boot();
+  const { window, document, jsdomErrors } = boot({ seed: bareLedger() });
   fileReport(window, document, { deedIds: ['kid-help'], comment: 'I helped without being asked.' });
 
   const preview = document.querySelector('.letter-preview');
@@ -824,7 +872,7 @@ test('A4: sealing files one report with one subject, then clears the tasks and t
 });
 
 test('scoring: a knot sets Untangling without subtracting, a clean follow-up mends +5, scores clamp at 100', async () => {
-  const { window, document } = boot();
+  const { window, document } = boot({ seed: bareLedger() });
   const mongoId = memberIdFromBoard(document, 'Mongo');
 
   fileReport(window, document, {
@@ -925,7 +973,7 @@ test('A5: report numbers persist, stay unique and are never reused; the archive 
   assert.match(text(archiveDocument.querySelector('main')), /ink has faded/, 'item-level error state');
   archiveWindow.close();
 
-  const { window: emptyWindow, document: emptyDocument } = boot();
+  const { window: emptyWindow, document: emptyDocument } = boot({ seed: bareLedger() });
   go(emptyWindow, '/archive');
   assert.match(text(emptyDocument.querySelector('.welcome-letter')), /The shelf is empty/);
   emptyWindow.close();
@@ -1210,7 +1258,7 @@ test('A10: motion is CSS-only, reduced motion is a media query, and nothing is f
 });
 
 test('standing: Waiting is derived until the first report, and the archive pages through a large shelf', async () => {
-  const { window, document } = boot();
+  const { window, document } = boot({ seed: bareLedger() });
   assert.deepEqual([...document.querySelectorAll('.member-card')].map((c) => c.dataset.standing), ['waiting', 'waiting', 'waiting']);
   assert.match(text(document.querySelector('.waiting-strip')), /Waiting for a first report/);
   window.close();
@@ -1481,7 +1529,7 @@ test('v3 copy: child-addressed leftovers are rewritten in the elf-office voice',
   }
   document.querySelector('[data-action="forgot-pin"]').click();
   const phrase = text(document.querySelector('.pin-card'));
-  assert.match(phrase, /A grown-up can reset it/);
+  assert.match(phrase, /Santa Security can reset it/);
   assert.doesNotMatch(phrase, /Then you can choose a new PIN/);
   window.close();
 });
@@ -1651,6 +1699,195 @@ test('v3 boot: an all-retired saved ledger is repaired on boot, not only on impo
   assert.equal(saved.members.filter((m) => m.archivedAt).length, fixture.members.length - 1, 'the retired pages stay retired');
   assert.match(text(document.querySelector('.toast')), /kept one page active/);
   assert.ok(document.querySelector('.member-card'), 'the board has a member');
+  window.close();
+});
+
+/* --------------------------------------------------- v4: backfill, Santa Security */
+
+test('v4 backfill: 48 letters, 16 per member, numbered in order with consistent scores and statuses', () => {
+  const { window, document, jsdomErrors } = boot();
+  const saved = stored(window);
+
+  assert.equal(saved.settings.seedVersion, SEED_VERSION);
+  assert.equal(saved.reports.length, 48, 'sixteen days for three members');
+  const members = saved.members.filter((m) => ['You', 'Mongo', 'Sophie'].includes(m.name));
+  assert.equal(members.length, 3);
+  members.forEach((m) => {
+    const mine = saved.reports.filter((r) => r.memberId === m.id);
+    assert.equal(mine.length, 16, m.name + ' has one letter a day');
+    assert.equal(new Set(mine.map((r) => r.number)).size, 16, 'numbers are unique');
+    const expected = Math.min(100, Math.max(0, 50 + mine.reduce((sum, r) => sum + r.scoreDelta, 0)));
+    assert.equal(m.score, expected, m.name + ' rating matches the filed letters');
+    assert.equal(mine.reduce((sum, r) => sum + r.tasks.length, 0) > 0, true, 'letters carry real deeds');
+  });
+  const sophie = saved.members.find((m) => m.name === 'Sophie');
+  assert.ok(sophie.openKnot, 'the last Sophie knot is still open');
+  assert.equal(sophie.openKnot.note, 'Chewed the new ribbon on the archive shelf');
+  assert.equal(saved.members.find((m) => m.name === 'Mongo').openKnot, null, 'Mongo\'s knots were all mended');
+  assert.equal(saved.members.find((m) => m.name === 'You').openKnot, null, 'the kid\'s knots were all mended');
+
+  const numbers = saved.reports.slice().sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((r) => r.number);
+  assert.deepEqual(numbers, Array.from({ length: 48 }, (_, i) => 'NPC-' + YEAR + '-' + String(i + 1).padStart(4, '0')), 'NPC-YYYY-0001 onward, in order');
+  assert.equal(saved.reportSeq, 48);
+  assert.ok(saved.reports.every((r) => new Date(r.createdAt).getMonth() === 11 && new Date(r.createdAt).getDate() <= 16), 'December 1-16 only; today stays open');
+  assert.equal(new Set(saved.reports.map((r) => r.id)).size, 48);
+  assert.ok(saved.reports.every((r) => ['snowball', 'snowflake', 'flower'].includes(r.elfId)), 'signed by the elf clerks');
+  assert.ok(saved.reports.every((r) => r.comment.length > 0), 'every letter has a comment');
+
+  go(window, '/');
+  const chips = [...document.querySelectorAll('.member-card')].map((c) => text(c.querySelector('.chip')));
+  assert.ok(chips.includes('Untangling'), 'an open knot shows Untangling tinsel');
+  assert.ok(chips.includes('Nice'));
+  assert.equal(document.querySelector('.waiting-strip'), null, 'every member has letters');
+
+  go(window, '/archive');
+  assert.equal(document.querySelectorAll('.report-row').length, 48, 'the archive lists every letter');
+  assert.equal(document.querySelectorAll('.archive-month').length, 1, 'one December shelf');
+  const mongoChip = [...document.querySelectorAll('.filter-chip')].find((chip) => /Mongo/.test(text(chip)));
+  assert.ok(mongoChip, 'the archive filters by member');
+  mongoChip.click();
+  assert.equal(document.querySelectorAll('.report-row').length, 16, 'the filter narrows to Mongo\'s sixteen days');
+  assert.deepEqual(jsdomErrors, []);
+  window.close();
+});
+
+test('v4 backfill: the next filed report continues after the seeded sequence', async () => {
+  const { window, document } = boot();
+  fileReport(window, document, { deedIds: ['kid-help'] });
+  await sealAndWait(window, document);
+  const saved = stored(window);
+  const filed = saved.reports[saved.reports.length - 1];
+  assert.equal(filed.number, 'NPC-' + YEAR + '-0049', 'the sequence continues, no collision');
+  assert.equal(saved.reportSeq, 49);
+  assert.equal(new Set(saved.reports.map((r) => r.number)).size, 49, 'every number is unique');
+  window.close();
+});
+
+test('v4 backfill: both dogs get four wishes and the calendar gains lived-in past events', () => {
+  const { window, document } = boot();
+  const saved = stored(window);
+  const mongo = saved.members.find((m) => m.name === 'Mongo');
+  const sophie = saved.members.find((m) => m.name === 'Sophie');
+  [mongo, sophie].forEach((dog) => {
+    const wishes = saved.wishes.filter((w) => w.memberId === dog.id);
+    assert.equal(wishes.length, 4, dog.name + ' has four wishes');
+    assert.ok(wishes.some((w) => w.status === 'wished'), 'a wished wish');
+    assert.ok(wishes.some((w) => w.status === 'received'), 'a received wish');
+    assert.ok(wishes.every((w) => w.text.length > 3));
+  });
+  const kid = saved.members.find((m) => m.kind === 'kid');
+  assert.equal(saved.wishes.filter((w) => w.memberId === kid.id).length, 0, 'the child\'s registry is untouched');
+
+  go(window, '/member/' + mongo.id);
+  assert.equal(document.querySelectorAll('.wish-item').length, 4, 'the dog page renders all four');
+
+  const past = saved.events.filter((e) => e.id.startsWith('evt_seed_past_'));
+  assert.ok(past.length >= 12, 'at least twelve more past events');
+  const categories = new Set(past.map((e) => e.category));
+  ['workshop', 'sleigh', 'kitchen', 'reindeer', 'mischief', 'weather', 'celebration'].forEach((category) => {
+    assert.ok(categories.has(category), 'category ' + category);
+  });
+  assert.ok(past.every((e) => {
+    const d = new Date(e.date + 'T12:00:00');
+    return d.getMonth() === 11 && d.getDate() <= 16;
+  }), 'all extra events land December 1-16');
+  assert.ok(past.every((e) => e.seeded === true));
+
+  go(window, '/calendar?day=' + MONTH_DAY(5));
+  assert.ok(document.querySelectorAll('.cal-detail .event-card').length >= 1, 'a past day shows its events');
+  window.close();
+});
+
+test('v4 backfill: an existing ledger gets it exactly once; reload and export/import never duplicate', async () => {
+  const { window, document, jsdomErrors } = boot({ seed: v2Backup() });
+  let saved = stored(window);
+  assert.equal(saved.settings.seedVersion, SEED_VERSION);
+  assert.equal(saved.reports.length, 49, 'one old letter plus 48 seeded');
+  assert.equal(saved.wishes.length, 9, 'one old wish plus eight dog wishes');
+  assert.equal(saved.events.length, 32, 'the base calendar plus the past events');
+  assert.equal(saved.reportSeq, 89, 'the counter continues past the seeded numbers');
+  assert.ok(saved.reports.find((r) => r.number === 'NPC-' + YEAR + '-0041'), 'the old letter is kept');
+  assert.equal(new Set(saved.reports.map((r) => r.id)).size, saved.reports.length);
+
+  const raw = window.localStorage.getItem(KEY);
+  window.close();
+  const reloaded = boot({ seed: raw });
+  saved = stored(reloaded.window);
+  assert.equal(saved.reports.length, 49, 'reload does not duplicate');
+  assert.equal(saved.wishes.length, 9);
+  assert.equal(saved.events.length, 32);
+
+  unlockDrawer(reloaded.window, reloaded.document, '1234');
+  reloaded.document.querySelector('[data-action="export-backup"]').click();
+  const exported = reloaded.document.querySelector('#exportText').value;
+  reloaded.document.querySelector('.modal [data-action="close-modal"]').click();
+  reloaded.document.querySelector('#importText').value = exported;
+  reloaded.document.querySelector('[data-action="check-import"]').click();
+  reloaded.document.querySelector('[data-action="confirm-import"]').click();
+  saved = stored(reloaded.window);
+  assert.equal(saved.reports.length, 49, 'export/import does not duplicate');
+  assert.equal(saved.wishes.length, 9);
+  assert.equal(saved.events.length, 32);
+
+  fileReport(reloaded.window, reloaded.document, { deedIds: ['kid-help'] });
+  await sealAndWait(reloaded.window, reloaded.document);
+  saved = stored(reloaded.window);
+  assert.equal(saved.reports[saved.reports.length - 1].number, 'NPC-' + YEAR + '-0090', 'the next report follows the seeds');
+  assert.deepEqual(jsdomErrors, []);
+  reloaded.window.close();
+});
+
+test('v4 backfill: outside December it seeds the last December, never a future date (V4-W1-QA Low)', () => {
+  const realYear = new Date().getFullYear();
+  const { window } = boot({ beforeParse(win) { freezeDate(win, realYear + 1, 0, 15); } });
+  const saved = stored(window);
+  const today = new Date(realYear + 1, 0, 15, 12);
+  assert.equal(saved.settings.seedVersion, SEED_VERSION, 'the complete window is flagged');
+  assert.equal(saved.reports.length, 48, 'the full Dec 1-16 window is written');
+  assert.ok(saved.reports.every((r) => new Date(r.createdAt) < today), 'no letter is in the future');
+  assert.ok(saved.reports.every((r) => new Date(r.createdAt).getFullYear() === realYear && new Date(r.createdAt).getMonth() === 11), 'December of the year that just passed');
+  assert.deepEqual(
+    saved.reports.slice().sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((r) => r.number),
+    Array.from({ length: 48 }, (_, i) => 'NPC-' + realYear + '-' + String(i + 1).padStart(4, '0')),
+    'numbers follow the seeded window year'
+  );
+  assert.ok(saved.events.filter((e) => e.id.startsWith('evt_seed_past_')).every((e) => new Date(e.date + 'T12:00:00') < today), 'no event is in the future');
+  window.close();
+});
+
+test('v4 backfill: mid-December seeds only the days already past and finishes on a later open', () => {
+  const realYear = new Date().getFullYear();
+  const first = boot({ beforeParse(win) { freezeDate(win, realYear, 11, 5); } });
+  let saved = stored(first.window);
+  const days = (s) => [...new Set(s.reports.map((r) => new Date(r.createdAt).getDate()))].sort((a, b) => a - b);
+  assert.equal(saved.settings.seedVersion, 0, 'the flag waits for the rest of the window');
+  assert.deepEqual(days(saved), [1, 2, 3, 4], 'only Dec 1-4; today stays open');
+  const raw = first.window.localStorage.getItem(KEY);
+  first.window.close();
+
+  const second = boot({ seed: raw, beforeParse(win) { freezeDate(win, realYear, 11, 10); } });
+  saved = stored(second.window);
+  assert.deepEqual(days(saved), [1, 2, 3, 4, 5, 6, 7, 8, 9], 'the later open fills Dec 5-9');
+  assert.equal(new Set(saved.reports.map((r) => r.id)).size, saved.reports.length, 'no duplicate letters');
+  assert.equal(new Set(saved.reports.map((r) => r.number)).size, saved.reports.length, 'no duplicate numbers');
+  second.window.close();
+});
+
+test('v4 copy: Santa Security replaces every user-facing grown-up label', () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  const visible = () => text(document.querySelector('.site')) + ' ' + text(document.querySelector('#modalRoot'));
+  ['/', '/archive', '/compose', '/member/mem_mongo'].forEach((route) => {
+    go(window, route);
+    assert.doesNotMatch(visible(), /grown[- ]?ups?/i, 'no grown-up copy on ' + route);
+  });
+  const keyhole = document.querySelector('.keyhole');
+  assert.match(text(keyhole), /Santa Security/);
+  go(window, '/grownups');
+  assert.match(text(document.querySelector('.pin-card')), /Santa Security only/);
+  assert.doesNotMatch(text(document.querySelector('.pin-card')), /grown[- ]?ups?/i);
+  pinFormSubmit(window, document, 'form[data-form="pin-enter"]', '1234');
+  assert.match(text(document.querySelector('[data-view="grownups"]')), /The Santa Security Drawer/);
+  assert.match(text(document.querySelector('[data-view="grownups"]')), /Private · Santa Security/);
   window.close();
 });
 

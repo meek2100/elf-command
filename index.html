@@ -172,6 +172,34 @@
     --holly-berry: #B3261E;
     --dur-twinkle: 4000ms;
 
+    /* v4 More Elf tokens (resolved from tokens-v4-additions.json) */
+    --postmark-ink: #7A1620;
+    --postmark-date-ink: #4A0F12;
+    --avatar-globe-surface: #E7F1FA;
+    --avatar-globe-rim: #1D4E89;
+    --avatar-motif-ink: #1D4E89;
+    --avatar-mound: #2A8055;
+    --avatar-snow: #5B9BD5;
+    --stamp-nice-ink: #14603C;
+    --stamp-knot-ink: #8C1D18;
+    --stamp-dry-ink: #5A665E;
+    --decor-hat-surface: #C94A40;
+    --decor-hat-trim: #FFFDF7;
+    --decor-hat-bell: #E3C36A;
+    --decor-candy-red: #B3261E;
+    --decor-candy-white: #FFFDF7;
+    --decor-elf-ink: #1A2720;
+    --decor-elf-hat: #B3261E;
+    --decor-elf-trim: #FFFDF7;
+    --decor-footprint: #5A665E;
+    --opacity-footprint: 0.06;
+    --opacity-stamp-watermark: 0.08;
+    --opacity-candy-stripe: 0.22;
+    --dur-jingle: 400ms;
+    --dur-swirl: 640ms;
+    --ease-swing: cubic-bezier(0.37, 0, 0.63, 1);
+    --ease-settle: cubic-bezier(0.34, 1.2, 0.64, 1);
+
     --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -250,7 +278,7 @@
       --panel-paper-surface: #0F1E18;
       --panel-paper-header: #1D3A2C;
       --panel-paper-header-text: #E3C36A;
-      --panel-paper-header-meta: #E3C36A;
+      --panel-paper-header-meta: #F4E3AE;
       --panel-paper-border: #275440;
       --panel-paper-footer: #B7C4BB;
       --panel-felt-surface: #152A21;
@@ -352,6 +380,25 @@
       --decor-bulb-green: #7FC8A3;
       --decor-bulb-ice: #B7D8F2;
       --holly-berry: #F0A8A1;
+      --postmark-ink: #F0A8A1;
+      --postmark-date-ink: #E3C36A;
+      --avatar-globe-surface: #152A21;
+      --avatar-globe-rim: #B7C4BB;
+      --avatar-motif-ink: #B7D8F2;
+      --avatar-mound: #7FC8A3;
+      --avatar-snow: #EFE3CD;
+      --stamp-nice-ink: #7FC8A3;
+      --stamp-knot-ink: #F0A8A1;
+      --stamp-dry-ink: #B7C4BB;
+      --decor-hat-surface: #F0A8A1;
+      --decor-hat-trim: #EFE3CD;
+      --decor-hat-bell: #E3C36A;
+      --decor-candy-red: #F0A8A1;
+      --decor-candy-white: #EFE3CD;
+      --decor-elf-ink: #FFFDF7;
+      --decor-elf-hat: #F0A8A1;
+      --decor-elf-trim: #EFE3CD;
+      --decor-footprint: #B7C4BB;
       --shadow-raised: 0 4px 16px rgba(0, 0, 0, 0.45);
       --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
@@ -399,7 +446,7 @@
     --panel-paper-surface: #0F1E18;
     --panel-paper-header: #1D3A2C;
     --panel-paper-header-text: #E3C36A;
-    --panel-paper-header-meta: #E3C36A;
+    --panel-paper-header-meta: #F4E3AE;
     --panel-paper-border: #275440;
     --panel-paper-footer: #B7C4BB;
     --panel-felt-surface: #152A21;
@@ -501,6 +548,25 @@
     --decor-bulb-green: #7FC8A3;
     --decor-bulb-ice: #B7D8F2;
     --holly-berry: #F0A8A1;
+    --postmark-ink: #F0A8A1;
+    --postmark-date-ink: #E3C36A;
+    --avatar-globe-surface: #152A21;
+    --avatar-globe-rim: #B7C4BB;
+    --avatar-motif-ink: #B7D8F2;
+    --avatar-mound: #7FC8A3;
+    --avatar-snow: #EFE3CD;
+    --stamp-nice-ink: #7FC8A3;
+    --stamp-knot-ink: #F0A8A1;
+    --stamp-dry-ink: #B7C4BB;
+    --decor-hat-surface: #F0A8A1;
+    --decor-hat-trim: #EFE3CD;
+    --decor-hat-bell: #E3C36A;
+    --decor-candy-red: #F0A8A1;
+    --decor-candy-white: #EFE3CD;
+    --decor-elf-ink: #FFFDF7;
+    --decor-elf-hat: #F0A8A1;
+    --decor-elf-trim: #EFE3CD;
+    --decor-footprint: #B7C4BB;
     --shadow-raised: 0 4px 16px rgba(0, 0, 0, 0.45);
     --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.55);
   }
@@ -829,6 +895,8 @@
     color: var(--text-muted);
   }
 
+  /* F08: the avatar is a snow globe - glass rim, holly mound, snow flecks and
+     the member motif standing on the mound. The name beside it is the text. */
   .avatar {
     position: relative;
     display: inline-grid;
@@ -836,27 +904,85 @@
     width: 48px;
     height: 48px;
     flex: none;
-    border: 1.5px solid var(--border-strong);
-    border-radius: 50%;
-    background: var(--surface-sunken);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.1rem;
-    color: var(--text-primary);
+    border: 0;
+    padding: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
   }
-  .avatar-icon {
+  .avatar-globe {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    width: 100%;
+    height: 100%;
+    border: 1.5px solid var(--avatar-globe-rim);
+    border-radius: 50%;
+    background: var(--avatar-globe-surface);
+    overflow: hidden;
+  }
+  .avatar-globe::before {
+    content: "";
     position: absolute;
-    right: -5px;
-    bottom: -5px;
+    top: 4px;
+    left: 5px;
+    width: 52%;
+    height: 38%;
+    border-top: 2px solid rgba(255, 255, 255, 0.55);
+    border-left: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .avatar-mound {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -10%;
+    height: 36%;
+    border-radius: 50% 50% 42% 42%;
+    background: var(--avatar-mound);
+  }
+  .avatar-motif {
+    position: relative;
     width: 20px;
     height: 20px;
-    padding: 3px;
-    border-radius: 50%;
-    background: var(--surface-raised);
-    color: var(--text-brass);
+    margin-bottom: 20%;
+    color: var(--avatar-motif-ink);
   }
-  .avatar-xl { width: 72px; height: 72px; font-size: 1.7rem; }
-  .avatar-xl .avatar-icon { width: 26px; height: 26px; }
+  .avatar-snow { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--avatar-snow); }
+  .avatar-snow-1 { top: 22%; left: 26%; }
+  .avatar-snow-2 { top: 32%; right: 22%; }
+  .avatar-snow-3 { top: 14%; right: 36%; width: 2px; height: 2px; }
+  .avatar-cap {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    z-index: 2;
+    width: 10px;
+    height: 6px;
+    transform: translateX(-50%);
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 3px 3px 1px 1px;
+    background: var(--text-brass);
+  }
+  .avatar.is-retired { --avatar-globe-rim: var(--badge-retired-border); }
+  .avatar.is-retired .avatar-mound { background: var(--badge-retired-text); }
+  .avatar-xl { width: 72px; height: 72px; }
+  .avatar-xl .avatar-motif { width: 30px; height: 30px; }
+  @keyframes snow-swirl {
+    0% { transform: none; }
+    40% { transform: translateY(-4px) rotate(20deg); }
+    100% { transform: none; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .member-card:hover .avatar-snow { animation: snow-swirl var(--dur-swirl) var(--ease-out) 1; }
+    .member-card:hover .avatar-snow-2 { animation-delay: 80ms; }
+    .member-card:hover .avatar-snow-3 { animation-delay: 160ms; }
+  }
+  @media (max-width: 479px) {
+    .avatar-xl { width: 56px; height: 56px; }
+    .avatar-xl .avatar-motif { width: 24px; height: 24px; }
+  }
 
   .chip {
     display: inline-flex;
@@ -876,11 +1002,38 @@
   .chip-waiting { color: var(--text-muted); background: transparent; border-color: var(--border-subtle); }
 
   .meter { display: grid; gap: 6px; }
-  .meter-track { display: block; height: 12px; border-radius: var(--radius-pill); background: var(--rating-track); overflow: hidden; }
-  .meter-fill { display: block; height: 100%; border-radius: inherit; background: var(--rating-neutral); transition: width var(--dur-magic) var(--ease-out); }
-  .meter-fill.meter-nice { background: var(--rating-nice); }
-  .meter-fill.meter-mending { background: var(--rating-naughty); }
-  .meter-fill.meter-waiting { background: var(--rating-neutral); }
+  .meter-track {
+    display: block;
+    height: 12px;
+    border-radius: var(--radius-pill);
+    background: var(--rating-track);
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--decor-candy-red) 35%, transparent);
+  }
+  .meter-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--rating-neutral);
+    background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, var(--opacity-candy-stripe)) 0 5px, transparent 5px 10px);
+    background-position: 0 0;
+    transition: width var(--dur-magic) var(--ease-out), background-position var(--dur-fast) var(--ease-out);
+  }
+  .meter-fill.meter-nice { background-color: var(--rating-nice); }
+  .meter-fill.meter-mending { background-color: var(--rating-naughty); }
+  .meter-fill.meter-waiting { background-color: var(--rating-neutral); }
+  .pepper-pip {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: conic-gradient(var(--decor-candy-red) 0 25%, var(--decor-candy-white) 0 50%, var(--decor-candy-red) 0 75%, var(--decor-candy-white) 0);
+    vertical-align: 1px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .member-card:hover .meter-fill { background-position: 8px 0; }
+  }
   .meter-meta {
     display: flex;
     justify-content: space-between;
@@ -1637,6 +1790,11 @@
   @keyframes festoon-glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
   .masthead-home { color: var(--masthead-meta); }
   .crest { color: var(--masthead-meta); width: 48px; height: 48px; }
+  /* F02: the hat tilts and the bell swings while the crest link is hovered or focused. */
+  @media (hover: hover) and (pointer: fine) {
+    .masthead-home:hover .crest { --crest-hat-tilt: -8deg; --crest-bell-swing: 14deg; }
+  }
+  .masthead-home:focus-visible .crest { --crest-hat-tilt: -8deg; --crest-bell-swing: 14deg; }
   .masthead-kicker { color: var(--masthead-meta); }
   .masthead-title { color: var(--masthead-text); }
   .masthead-dateline {
@@ -2116,6 +2274,14 @@
   .cal-dot.event-star { background: var(--event-star-dot); }
   .cal-more { font-family: var(--font-mono); font-size: 0.875rem; color: var(--calendar-more); }
   .cal-star { color: var(--event-star-dot); font-size: 0.9rem; line-height: 1; }
+  .cal-hat { display: none; width: 14px; height: 10px; transform-origin: 50% 90%; transition: transform var(--dur-fast) var(--ease-out); }
+  @media (min-width: 480px) {
+    .cal-star-glyph { display: none; }
+    .cal-hat { display: inline-block; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cal-day:hover .cal-hat { transform: rotate(6deg); }
+  }
   .cal-today-line { display: block; margin: 4px 0 0; font-size: 1rem; }
   .cal-preview-link { display: block; border-radius: var(--radius-sm); }
   .cal-preview-link:hover .cal-grid { border-color: var(--border-strong); }
@@ -2374,6 +2540,253 @@
   }
 
   /* ============================================================
+     v4 More Elf - wax seals, jingle bells, candy rules, stamps
+     Every detail below is decorative, aria-hidden and still at
+     rest under prefers-reduced-motion or below its breakpoint.
+     ============================================================ */
+
+  /* F01 - wax-seal buttons */
+  .action-seal .icon, .btn-seal .icon { width: 24px; height: 24px; transition: transform var(--dur-instant) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .action-seal:hover .icon, .btn-seal:hover .icon { transform: scale(0.96); }
+  }
+  .action-seal:active .icon, .btn-seal:active .icon { transform: translateY(1px); }
+  .action-seal[aria-disabled="true"] .icon, .btn-seal[disabled] .icon { transform: none; }
+
+  /* F03 - jingle-bell badges */
+  .panel-meta .bell, .duty-bell, .badge-bell { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+  .badge-bell { width: 12px; height: 12px; margin-right: 3px; vertical-align: -1px; }
+  @keyframes bell-ring {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(14deg); }
+    55% { transform: rotate(-10deg); }
+    80% { transform: rotate(4deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .panel-head:hover .bell, .panel-head:focus-within .bell, .panel-duty:hover .duty-bell {
+      animation: bell-ring var(--dur-jingle) var(--ease-swing) 1;
+      transform-origin: 50% 18%;
+    }
+  }
+  @media (max-width: 479px) {
+    .panel-meta .bell, .duty-bell, .badge-bell { display: none; }
+  }
+
+  /* F04 - candy-cane rules: the footer edge and the duty header, never more */
+  .site-footer { position: relative; border-top: 0; padding-top: calc(var(--space-md) + 6px); }
+  .site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 6px;
+    border-radius: 3px;
+    background-image: repeating-linear-gradient(45deg, var(--decor-candy-red) 0 8px, var(--decor-candy-white) 8px 16px);
+    background-size: 22.63px 6px;
+    background-repeat: repeat-x;
+    transition: background-position var(--dur-fast) var(--ease-out);
+  }
+  .site-footer:has(.keyhole:hover)::before,
+  .site-footer:has(.keyhole:focus-visible)::before { background-position: 16px 0; }
+  .panel-duty .panel-head {
+    border-bottom: 6px solid transparent;
+    border-image: repeating-linear-gradient(45deg, var(--decor-candy-red) 0 8px, var(--decor-candy-white) 8px 16px) 6;
+  }
+
+  /* F05 - rubber-stamp kit */
+  .ink-stamp, .stamp-badge {
+    background-image: radial-gradient(rgba(0, 0, 0, 0.03) 0.6px, transparent 0.7px);
+    background-size: 3px 3px;
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.18), inset -1px -1px 0 rgba(255, 255, 255, 0.22);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .ink-stamp.is-dry { color: var(--stamp-dry-ink); }
+  .ink-stamp.is-delivered { color: var(--stamp-nice-ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .wish-item:hover .stamp-badge { transform: rotate(-2deg); }
+    .report-row:hover .ink-stamp, .member-file:hover .ink-stamp { transform: rotate(-1deg); }
+  }
+  .panel-naughty .panel-body { position: relative; isolation: isolate; }
+  .panel-naughty .panel-body > :not(.panel-watermark) { position: relative; z-index: 1; }
+  .panel-watermark {
+    position: absolute;
+    right: 10px;
+    bottom: 4px;
+    z-index: 0;
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    opacity: var(--opacity-stamp-watermark);
+    pointer-events: none;
+    user-select: none;
+  }
+  /* The watermark word is decoration at 8%: painted as generated content so no
+     real text sits under the cards at a contrast nobody is meant to read. */
+  .panel-watermark::before { content: "UNTANGLING"; }
+  @media (max-width: 479px) {
+    .panel-watermark { display: none; }
+  }
+
+  /* F07 - playful microcopy */
+  .duty-aside { margin: 0; font-size: 0.875rem; font-style: italic; color: var(--panel-felt-footer); }
+  .pole-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+  @media (max-width: 479px) {
+    .duty-aside, .pole-note { display: none; }
+  }
+
+  /* F06 - reindeer postmark */
+  .postmark-round { display: none; width: 56px; height: 56px; flex: none; color: var(--postmark-ink); }
+  .postmark-text, .postmark-date { font-family: var(--font-mono); }
+  .postmark-text { fill: var(--postmark-ink); }
+  .postmark-date { fill: var(--postmark-date-ink); font-size: 7px; letter-spacing: 0.08em; }
+  .row-postmark, .letter-postmark-round { display: none; color: var(--postmark-ink); transition: transform var(--dur-fast) var(--ease-out); }
+  .row-postmark { width: 22px; height: 22px; margin-left: 6px; vertical-align: middle; }
+  .letter-postmark-round { width: 20px; height: 20px; margin-right: 4px; vertical-align: -6px; }
+  @media (min-width: 480px) {
+    .row-postmark, .letter-postmark-round { display: inline-block; }
+  }
+  @media (min-width: 768px) {
+    .postmark-round { display: inline-block; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .report-row:hover .row-postmark, .letter-view:hover .letter-postmark-round { transform: rotate(3deg); }
+  }
+
+  /* F09 - peeking elf: one per view, over the wishes header, never a control */
+  .panel-wishes { overflow: visible; }
+  .panel-wishes .panel-head { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .panel-wishes .panel-foot { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .peek-elf {
+    position: absolute;
+    right: 12px;
+    top: -46px;
+    z-index: 2;
+    width: 88px;
+    height: 52px;
+    pointer-events: none;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .peek-elf-hat { transition: transform var(--dur-base) var(--ease-out); }
+  @media (max-width: 767px) {
+    .peek-elf { display: none; }
+  }
+  @media (min-width: 768px) {
+    /* Room for the elf above the header: it peeks, it does not cover the panel above. */
+    .panel-wishes:has(.peek-elf) { margin-top: 30px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .panel-wishes:hover .peek-elf { transform: translateY(4px); }
+    .panel-wishes:hover .peek-elf-hat { transform: translateY(2px); }
+  }
+
+  /* F11 - workshop signpost */
+  .signpost { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+  .signpost-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: 8px 30px 8px 14px;
+    border: 1px solid var(--panel-wood-border);
+    border-radius: var(--radius-xs);
+    background-color: var(--panel-wood-header);
+    background-image: repeating-linear-gradient(90deg, rgba(255, 253, 247, 0.06) 0 1px, transparent 1px 6px);
+    color: var(--panel-wood-header-text);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .signpost-link::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--decor-hat-bell);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  }
+  .signpost-link::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -8px;
+    transform: translateY(-50%);
+    border: 8px solid transparent;
+    border-left-color: var(--panel-wood-header);
+  }
+  @keyframes sign-swing {
+    0% { transform: rotate(0deg); }
+    35% { transform: rotate(2deg); }
+    70% { transform: rotate(-1deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .signpost-link:hover { animation: sign-swing var(--dur-fast) var(--ease-out) 1; }
+    .signpost-link:hover .signpost-label { text-decoration: underline; text-underline-offset: 0.18em; }
+  }
+  .signpost-link:active { transform: translateY(1px); }
+  .here-plate {
+    padding: 0 5px;
+    border: 1px solid var(--plate-border);
+    border-radius: 2px;
+    background: var(--plate-surface);
+    color: var(--plate-text);
+    letter-spacing: 0.08em;
+  }
+  @media (max-width: 479px) {
+    .signpost { flex-direction: column; }
+    .signpost-link { width: 100%; }
+    .signpost-link:nth-child(even) { flex-direction: row-reverse; padding: 8px 14px 8px 30px; }
+    .signpost-link:nth-child(even)::after { right: auto; left: -8px; border-left-color: transparent; border-right-color: var(--panel-wood-header); }
+  }
+
+  /* F12 - elf boot-print trail: the detail you find, not one that finds you */
+  .boot-trail {
+    position: absolute;
+    left: 8px;
+    bottom: 4px;
+    z-index: 0;
+    width: 120px;
+    height: 150px;
+    color: var(--decor-footprint);
+    opacity: var(--opacity-footprint);
+    pointer-events: none;
+  }
+  .boot-print { position: absolute; width: 10px; height: 14px; }
+  .boot-1 { left: 0; bottom: 0; transform: rotate(-10deg); }
+  .boot-2 { left: 20px; bottom: 18px; transform: rotate(8deg); }
+  .boot-3 { left: 36px; bottom: 38px; transform: rotate(-8deg); }
+  .boot-4 { left: 56px; bottom: 58px; transform: rotate(10deg); }
+  .boot-5 { left: 72px; bottom: 80px; transform: rotate(-6deg); }
+  .boot-6 { left: 94px; bottom: 100px; transform: rotate(8deg); }
+  @media (max-width: 767px) {
+    .boot-trail { display: none; }
+  }
+
+  /* Calendar TODAY micro-stamp becomes a tiny brass plate */
+  .cal-day .cal-today-stamp,
+  .cal-day.is-selected .cal-today-stamp,
+  .cal-cell.is-today .cal-today-stamp {
+    padding: 0 4px;
+    border: 1px solid var(--plate-border);
+    border-radius: 2px;
+    background: var(--plate-surface);
+    color: var(--plate-text);
+  }
+
+  /* ============================================================
      Motion, contrast, print
      ============================================================ */
   @media (prefers-reduced-motion: reduce) {
@@ -2385,6 +2798,17 @@
     }
     .letter-preview.is-sealing .seal { animation: seal-fade 140ms linear !important; }
     .letter-preview.is-sealing .letter-body { transition-duration: 140ms !important; }
+    /* v4: no tilt, swing, swirl or slide - the static state only. */
+    .masthead-home:hover .crest, .masthead-home:focus-visible .crest { --crest-hat-tilt: 0deg; --crest-bell-swing: 0deg; }
+    .member-card:hover .avatar-snow { animation: none; }
+    .member-card:hover .meter-fill { background-position: 0 0; }
+    .site-footer:has(.keyhole:hover)::before,
+    .site-footer:has(.keyhole:focus-visible)::before { background-position: 0 0; }
+  }
+
+  @media print {
+    .signpost, .peek-elf, .boot-trail, .postmark-round, .row-postmark,
+    .letter-postmark-round, .panel-watermark { display: none !important; }
   }
   @keyframes seal-fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -2455,6 +2879,13 @@
       <path d="M24 9v30M11 16.5l26 15M11 31.5l26-15" fill="none" stroke="currentColor" stroke-width="1.3"></path>
       <path d="M24 6l2.2 4.2h-4.4L24 6zM24 42l2.2-4.2h-4.4L24 42z" fill="currentColor"></path>
       <circle cx="24" cy="24" r="3.2" fill="currentColor"></circle>
+      <!-- F02: one Santa hat, worn by the crest. The tilt and bell swing ride on custom
+           properties so the masthead link can set them on hover and focus. -->
+      <g class="crest-hat" style="transform: rotate(var(--crest-hat-tilt, 0deg)); transform-origin: 24px 8px; transition: transform var(--dur-base) var(--ease-settle)">
+        <path d="M32 7C29 3.8 24 1.4 11 2c5.5 1.4 9 2.8 5 5z" fill="var(--decor-hat-surface)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+        <path d="M15 8c4-2 14-2 18 0l-1.2 3c-5-1.8-13.2-1.8-16.4 0z" fill="var(--decor-hat-trim)" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path>
+      </g>
+      <circle class="crest-bell" cx="10.5" cy="1.8" r="1.8" fill="var(--decor-hat-bell)" stroke="currentColor" stroke-width="0.9" style="transform: rotate(var(--crest-bell-swing, 0deg)); transform-origin: 11px 2.5px; transition: transform var(--dur-base) var(--ease-settle)"></circle>
     </symbol>
     <symbol id="i-star" viewBox="0 0 24 24">
       <path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17.2 6.4 20l1.2-6.2L3 9.6l6.3-.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
@@ -2489,8 +2920,10 @@
       <path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="1.6"></path>
     </symbol>
     <symbol id="i-seal" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
-      <path d="M12 6.5l1.6 3.4 3.7.5-2.7 2.5.7 3.6-3.3-1.8-3.3 1.8.7-3.6-2.7-2.5 3.7-.5L12 6.5z" fill="currentColor"></path>
+      <!-- F01: a wax disc with a serrated edge, an inset ring and a snowflake monogram cut out of the wax. -->
+      <path fill="currentColor" fill-rule="evenodd" d="M12 2L14.23 3.69L17 3.34L18.08 5.92L20.66 7L20.31 9.77L22 12L20.31 14.23L20.66 17L18.08 18.08L17 20.66L14.23 20.31L12 22L9.77 20.31L7 20.66L5.92 18.08L3.34 17L3.69 14.23L2 12L3.69 9.77L3.34 7L5.92 5.92L7 3.34L9.77 3.69Z M12 3.8a8.2 8.2 0 1 0 0 16.4a8.2 8.2 0 1 0 0-16.4 M12 4.8a7.2 7.2 0 1 1 0 14.4a7.2 7.2 0 1 1 0-14.4 M13.6 12.7L18.2 12.7L18.2 11.3L13.6 11.3Z M12.19 13.74L14.49 17.72L15.71 17.02L13.41 13.04Z M10.59 13.04L8.29 17.02L9.51 17.72L11.81 13.74Z M10.4 11.3L5.8 11.3L5.8 12.7L10.4 12.7Z M11.81 10.26L9.51 6.28L8.29 6.98L10.59 10.96Z M13.41 10.96L15.71 6.98L14.49 6.28L12.19 10.26Z M12 10.9a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2"></path>
+      <circle cx="12" cy="12" r="8.7" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35"></circle>
+      <path d="M5.4 7.4A9.4 9.4 0 0 1 13.2 2.6" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.55"></path>
     </symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24">
       <rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
@@ -2556,6 +2989,21 @@
       <path d="M6 17h12l-1.2-3.2V10a4.8 4.8 0 00-9.6 0v3.8L6 17z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
       <path d="M10 20a2 2 0 004 0" fill="none" stroke="currentColor" stroke-width="1.5"></path>
     </symbol>
+    <symbol id="i-postmark-mini" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.1"></circle>
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="1 1.6"></circle>
+      <path d="M12 14.5V8M12 11c-1.6-.4-2.4-1.2-2.8-2.4M12 11c1.6-.4 2.4-1.2 2.8-2.4M9.2 8.6L7.8 7.2M14.8 8.6l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"></path>
+      <path d="M4.5 17.5h5M14.5 17.5h5" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-boot" viewBox="0 0 10 14">
+      <ellipse cx="5" cy="4" rx="2.7" ry="3.4" fill="currentColor"></ellipse>
+      <rect x="2.6" y="6" width="4.8" height="4" rx="1.6" fill="currentColor"></rect>
+      <ellipse cx="5" cy="11.2" rx="2" ry="2.2" fill="currentColor"></ellipse>
+    </symbol>
+    <symbol id="i-stocking" viewBox="0 0 24 24">
+      <path d="M8.5 3.5h7V9c0 2.2 1.2 3.4 3.2 4.8 2 1.4 2.6 3.4 1.6 5.2-1 1.8-3.8 2.4-6.2 1.1-2.3-1.3-5.1-4.1-6.3-5.8-1.1-1.6-.3-3.6 1.6-3.9l1.1-.2V3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M8 6.5h8" stroke="currentColor" stroke-width="1.5"></path>
+    </symbol>
   </defs>
 </svg>
 
@@ -2584,15 +3032,32 @@
 
   <div class="save-error" id="saveError" role="alert" hidden></div>
 
+  <nav class="signpost" aria-label="Workshop shortcuts">
+    <a class="signpost-link" href="#/" data-sign="front"><span class="signpost-label">Front desk</span><span class="here-plate" hidden>HERE</span></a>
+    <a class="signpost-link" href="#/calendar" data-sign="calendar"><span class="signpost-label">Elf Calendar</span><span class="here-plate" hidden>HERE</span></a>
+    <a class="signpost-link" href="#/archive" data-sign="archive"><span class="signpost-label">Archive</span><span class="here-plate" hidden>HERE</span></a>
+  </nav>
+
   <main class="ledger" id="main" tabindex="-1"></main>
 
   <footer class="site-footer">
-    <p class="postmark" id="postmark">Filed on this device.</p>
+    <p class="postmark" id="postmark"><span id="postmarkText">Filed on this device.</span>
+      <svg class="postmark-round" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+        <circle cx="28" cy="28" r="26" fill="none" stroke="currentColor" stroke-width="1.3"></circle>
+        <circle cx="28" cy="28" r="21.5" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="1.4 2.2"></circle>
+        <path id="postmarkArc" d="M9.5 33.5a19.5 19.5 0 0 1 37 0" fill="none"></path>
+        <text class="postmark-text" font-size="5" letter-spacing="0.8"><textPath href="#postmarkArc" startOffset="50%" text-anchor="middle">NORTH POLE POST</textPath></text>
+        <path d="M28 21v9M28 25c-2.2-.6-3.3-1.7-3.9-3.3M28 25c2.2-.6 3.3-1.7 3.9-3.3M24.1 21.7l-2-2M31.9 21.7l2-2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"></path>
+        <text x="28" y="36.5" text-anchor="middle" class="postmark-date" id="postmarkDate">DEC 17</text>
+        <path d="M6 42h11M39 42h11" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"></path>
+      </svg>
+    </p>
     <span class="footer-volume" aria-hidden="true">VOL. IV</span>
     <a class="keyhole" href="#/grownups">
       <svg class="icon" aria-hidden="true"><use href="#i-keyhole"></use></svg>
-      Grown-ups
+      Santa Security
     </a>
+    <p class="pole-note" id="poleNote"></p>
   </footer>
 </div>
 
@@ -2611,9 +3076,10 @@
      ============================================================ */
   const STORAGE_KEY = 'north-pole-command-center:v1';
   const APP_ID = 'north-pole-reporting-center';
-  /* v3: events, retired members and the seed flag are additive; v2 payloads
-     (schemaVersion 1) still load and are upgraded in place. */
-  const SCHEMA_VERSION = 2;
+  /* v4: the backfilled letters, dog wishes and past events are versioned by
+     settings.seedVersion. v2/v3 payloads still load and are upgraded in place. */
+  const SCHEMA_VERSION = 3;
+  const SEED_VERSION = 1;
   const RESCUE_KEY = 'north-pole-command-center:rescued';
   const MAX_IMPORT = 2 * 1024 * 1024;
 
@@ -2642,6 +3108,22 @@
     snowflake: { icon: 'i-crystal', line: 'Numbers checked twice. The calendar is honest.' },
     flower: { icon: 'i-flower', line: 'Watching the door - and the dogs. Mostly the dogs.' }
   };
+
+  /* V4: the elf's own second line, and the Pole note (one per day, never random). */
+  const ELF_ASIDES = {
+    snowball: 'Mind the ink - it\'s still wet.',
+    snowflake: 'I checked the calendar twice. It holds.',
+    flower: 'The dogs approve of this entry.'
+  };
+  const POLE_NOTES = [
+    'Pole note: the cocoa pot is on.',
+    'Pole note: reindeer parking is full.',
+    'Pole note: shelf 12 is humming.',
+    'Pole note: the elves are wrapping.',
+    'Pole note: snowball fight at noon.',
+    'Pole note: three bells are missing. We have three bells.',
+    'Pole note: Flower lost her pen. Again.'
+  ];
 
   const EVENT_CATEGORIES = [
     { id: 'workshop', label: 'Workshop', icon: '🔨' },
@@ -2672,6 +3154,103 @@
     { title: 'Sleigh leaves at midnight', date: '2026-12-24', icon: '⭐', category: 'celebration', recurring: true },
     { title: 'Thank-you letters read aloud', date: '2026-12-26', icon: '✉️', category: 'workshop', recurring: true },
     { title: 'Frost festival on the roof', date: '2026-12-30', icon: '🌨️', category: 'weather', recurring: false }
+  ];
+
+  /* V4 backfill: sixteen days of letters for the founding household (Dec 1-16,
+     today stays open), the dogs' wish lists and extra past North Pole events.
+     Every seeded record gets a deterministic id, so a lost flag or a re-import
+     can never duplicate a page. Deeds come from KID_DEEDS / DOG_DEEDS. */
+  const SEED_LETTER_PLANS = {
+    kid: [
+      { day: 1, deeds: ['kid-help'], elf: 'snowball', comment: 'Helped stack the storybooks without being asked.' },
+      { day: 2, deeds: ['kid-wait'], elf: 'snowflake', comment: 'Waited for the cocoa to cool. Patient as a postmark.' },
+      { day: 3, deeds: ['kid-truth'], elf: 'flower', knot: { note: 'Boots left in the middle of the hall', repair: 'Boots go on the mat by the door' }, comment: 'Told the truth about the boots. Knot untied before bed.' },
+      { day: 4, deeds: ['kid-pet'], elf: 'snowball', comment: 'Scratched Mongo behind the ear before breakfast.' },
+      { day: 5, deeds: ['kid-share'], elf: 'snowflake', comment: 'Split the last cookie three ways.' },
+      { day: 6, deeds: [], elf: 'flower', knot: { note: 'A sharp word at the table', repair: 'Say it softer next time' }, comment: 'A knot written down and mended with an apology.' },
+      { day: 7, deeds: ['kid-thanks'], elf: 'snowball', comment: 'A thank-you note with three exclamation marks.' },
+      { day: 8, deeds: ['kid-tidy', 'kid-wait'], elf: 'snowflake', comment: 'Wiped the table after waiting in line at the cocoa cart.' },
+      { day: 9, deeds: ['kid-help'], elf: 'flower', comment: 'Carried the mail sack up the steps.' },
+      { day: 10, deeds: [], elf: 'snowball', knot: { note: 'Slammed the door while the elves were filing', repair: 'Close it gently, even in a hurry' }, comment: 'Door latch checked twice. Back on the Nice list.' },
+      { day: 11, deeds: ['kid-truth'], elf: 'snowflake', comment: 'Admitted the ornament was dropped, not the cat.' },
+      { day: 12, deeds: ['kid-pet', 'kid-share'], elf: 'flower', comment: 'Shared the warm blanket with Sophie.' },
+      { day: 13, deeds: ['kid-tidy'], elf: 'snowball', comment: 'Desk cleared all the way to bare wood.' },
+      { day: 14, deeds: [], elf: 'snowflake', knot: { note: 'Peeked at a present', repair: 'Tape it back and wait for the day' }, comment: 'Taped the corner back and confessed.' },
+      { day: 15, deeds: ['kid-thanks', 'kid-wait'], elf: 'flower', comment: 'Held the door for the reindeer groomer.' },
+      { day: 16, deeds: ['kid-help', 'kid-truth'], elf: 'snowball', comment: 'Read the recipe aloud so nobody burned the cocoa.' }
+    ],
+    mongo: [
+      { day: 1, deeds: ['dog-call'], elf: 'snowball', comment: 'Came on the first call, tail already wagging.' },
+      { day: 2, deeds: ['dog-mail'], elf: 'snowflake', comment: 'Did not eat the mail. Not even the corner.' },
+      { day: 3, deeds: ['dog-warm'], elf: 'flower', comment: 'Shared the warm spot by the stove.' },
+      { day: 4, deeds: ['dog-cookies'], elf: 'snowball', comment: 'Left the cookies alone. A hard-won eight marks.' },
+      { day: 5, deeds: ['dog-gentle'], elf: 'snowflake', comment: 'Gentle with the child, even at full speed.' },
+      { day: 6, deeds: [], elf: 'flower', knot: { note: 'Ate the mail (one envelope)', repair: 'Leave letters on the desk' }, comment: 'Knot untied: the envelope lives on the desk now.' },
+      { day: 7, deeds: ['dog-wait'], elf: 'snowball', comment: 'Waited by the door without a whine.' },
+      { day: 8, deeds: ['dog-call', 'dog-tail'], elf: 'snowflake', comment: 'Apologized with a tail wag, then came when called.' },
+      { day: 9, deeds: ['dog-warm'], elf: 'flower', comment: 'Gave up the warm spot without a sigh.' },
+      { day: 10, deeds: ['dog-mail'], elf: 'snowball', comment: 'Guarded the mailbag instead of tasting it.' },
+      { day: 11, deeds: [], elf: 'snowflake', knot: { note: 'Barked at the reindeer', repair: 'Quiet voice at the fence' }, comment: 'A short knot, mended by the afternoon.' },
+      { day: 12, deeds: ['dog-call'], elf: 'flower', comment: 'Came running through the snow, ears first.' },
+      { day: 13, deeds: ['dog-gentle'], elf: 'snowball', comment: 'Sat very still while the child read aloud.' },
+      { day: 14, deeds: ['dog-wait', 'dog-mail'], elf: 'snowflake', comment: 'Waited while the mail was sorted, then sniffed politely.' },
+      { day: 15, deeds: ['dog-cookies'], elf: 'flower', comment: 'Did not touch the cooling tray. Not once.' },
+      { day: 16, deeds: ['dog-call', 'dog-warm'], elf: 'snowball', comment: 'A clean page to end the week.' }
+    ],
+    sophie: [
+      { day: 1, deeds: ['dog-warm'], elf: 'flower', comment: 'Shared the warm spot without being asked.' },
+      { day: 2, deeds: ['dog-call'], elf: 'snowball', comment: 'Came when called, even with a squirrel in view.' },
+      { day: 3, deeds: ['dog-tail'], elf: 'snowflake', comment: 'Apologized for the muddy paw with a wag.' },
+      { day: 4, deeds: ['dog-wait'], elf: 'flower', comment: 'Waited at the stairs while the sleigh passed.' },
+      { day: 5, deeds: [], elf: 'snowball', knot: { note: 'Chewed a ribbon off a parcel', repair: 'Chew only the bone in the basket' }, comment: 'Ribbon knot untied. The parcel was re-tied.' },
+      { day: 6, deeds: ['dog-gentle'], elf: 'snowflake', comment: 'Gentle nose, gentle paws.' },
+      { day: 7, deeds: ['dog-cookies'], elf: 'flower', comment: 'Left the gingerbread alone.' },
+      { day: 8, deeds: ['dog-call', 'dog-mail'], elf: 'snowball', comment: 'Came when called, away from the mailbag.' },
+      { day: 9, deeds: [], elf: 'snowflake', knot: { note: 'Dug a hole by the sleigh', repair: 'Dig only in the snow pile' }, comment: 'Hole filled. Knot mended.' },
+      { day: 10, deeds: ['dog-warm'], elf: 'flower', comment: 'Kept the child\'s feet warm through the whole story.' },
+      { day: 11, deeds: ['dog-wait'], elf: 'snowball', comment: 'Waited patiently during the ink spill.' },
+      { day: 12, deeds: ['dog-tail'], elf: 'snowflake', comment: 'A tail wag that fixed a whole morning.' },
+      { day: 13, deeds: ['dog-mail'], elf: 'flower', comment: 'Did not eat the mail, though it smelled wonderful.' },
+      { day: 14, deeds: ['dog-cookies', 'dog-gentle'], elf: 'snowball', comment: 'A clean page with two good deeds.' },
+      { day: 15, deeds: [], elf: 'snowflake', knot: { note: 'Tipped the cocoa mug', repair: 'Walk around the low table' }, comment: 'Mug mopped. Knot untied.' },
+      { day: 16, deeds: [], elf: 'flower', knot: { note: 'Chewed the new ribbon on the archive shelf', repair: 'Leave the shelf ribbons in the tin' }, comment: 'A fresh knot, still open. The tin is on the shelf.' }
+    ]
+  };
+
+  const SEED_DOG_WISHES = {
+    Mongo: [
+      { text: 'A bone the size of my whole head', sticker: '🦴', status: 'wished', createdDay: 2, receivedDay: null },
+      { text: 'A ball that squeaks when I catch it', sticker: '🐾', status: 'received', createdDay: 1, receivedDay: 8 },
+      { text: 'A warm spot by the stove that nobody takes', sticker: '🍪', status: 'wished', createdDay: 9, receivedDay: null },
+      { text: 'One more walk before the snow gets deep', sticker: '❄️', status: 'received', createdDay: 6, receivedDay: 12 }
+    ],
+    Sophie: [
+      { text: 'A cozy bed that smells like cookies', sticker: '🍪', status: 'wished', createdDay: 3, receivedDay: null },
+      { text: 'A treat hidden under the third stocking', sticker: '🦴', status: 'received', createdDay: 2, receivedDay: 6 },
+      { text: 'A squeaky reindeer toy with real antlers', sticker: '⭐', status: 'wished', createdDay: 10, receivedDay: null },
+      { text: 'A long walk where I sniff everything', sticker: '🐾', status: 'received', createdDay: 7, receivedDay: 13 }
+    ]
+  };
+
+  const SEED_PAST_EVENTS = [
+    { title: 'Toy train painted red and green', day: 2, icon: '🔨', category: 'workshop' },
+    { title: 'First batch of peppermint bark', day: 2, icon: '🍪', category: 'kitchen' },
+    { title: 'Comet\'s hoof trim', day: 4, icon: '🦌', category: 'reindeer' },
+    { title: 'Wooden blocks sanded smooth', day: 4, icon: '🔨', category: 'workshop' },
+    { title: 'Runner wax warmed over the stove', day: 5, icon: '🛷', category: 'sleigh' },
+    { title: 'Light flurry, no shovels needed', day: 6, icon: '❄️', category: 'weather' },
+    { title: 'Someone swapped the sugar and the salt', day: 6, icon: '🖋️', category: 'mischief' },
+    { title: 'Snowball\'s birthday cocoa', day: 7, icon: '🎶', category: 'celebration' },
+    { title: 'Doll wardrobe stitched', day: 8, icon: '🔨', category: 'workshop' },
+    { title: 'Letters from three continents sorted', day: 9, icon: '✉️', category: 'mail' },
+    { title: 'Dancer practices the short runway', day: 9, icon: '🦌', category: 'reindeer' },
+    { title: 'Gingerbread roof finally holds', day: 10, icon: '🍪', category: 'kitchen' },
+    { title: 'Icicle trimming on the east gutter', day: 11, icon: '❄️', category: 'weather' },
+    { title: 'The ink pots were rearranged overnight', day: 12, icon: '🖋️', category: 'mischief' },
+    { title: 'Elf choir harmony, second attempt', day: 13, icon: '🎶', category: 'celebration' },
+    { title: 'Brake lever oiled', day: 14, icon: '🛷', category: 'sleigh' },
+    { title: 'Final coat of glitter on the star', day: 15, icon: '🔨', category: 'workshop' },
+    { title: 'Cocoa for the night shift', day: 16, icon: '🍪', category: 'kitchen' }
   ];
 
   const KID_DEEDS = [
@@ -3070,7 +3649,7 @@
     return {
       schemaVersion: SCHEMA_VERSION,
       app: APP_ID,
-      settings: { theme: 'system', sound: false, grownUpPin: null, seedsApplied: false },
+      settings: { theme: 'system', sound: false, grownUpPin: null, seedsApplied: false, seedVersion: 0 },
       members: [
         memberDefaults('You', 'kid', { motif: 'star' }),
         memberDefaults('Mongo', 'pet', { motif: 'paw', species: 'dog' }),
@@ -3229,7 +3808,8 @@
         theme: ['system', 'light', 'dark'].indexOf(settingsRaw.theme) >= 0 ? settingsRaw.theme : 'system',
         sound: settingsRaw.sound === true,
         grownUpPin: /^\d{4}$/.test(pin) ? pin : null,
-        seedsApplied: settingsRaw.seedsApplied === true
+        seedsApplied: settingsRaw.seedsApplied === true,
+        seedVersion: Math.max(0, Math.round(Number(settingsRaw.seedVersion) || 0))
       },
       members: members,
       wishes: wishes,
@@ -3343,6 +3923,192 @@
       });
     });
     target.settings.seedsApplied = true;
+    return true;
+  }
+
+  /* V4 backfill: runs once per ledger generation, guarded by settings.seedVersion.
+     Stable ids make it safe even if the flag is lost (an older app writing the
+     same storage key, a hand-edited backup): a page that exists is never added
+     twice, and existing pages, wishes and events are never removed. */
+  function decemberIso(year, day, hour, minute) {
+    return new Date(year, 11, day, hour, minute, 0, 0).toISOString();
+  }
+
+  /* The backfill may only write dates that are already past (V4-W1-QA Low).
+     Before December the most recent December is last year's, so a ledger opened
+     in January 2027 gets December 2026, never 2027. In December only the days
+     before today are seeded - today stays open for a new report. */
+  function backfillWindow(now) {
+    const today = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+    const day = today.getDate();
+    if (month < 11) return { year: year - 1, lastDay: 16 };
+    return { year: year, lastDay: Math.min(16, day - 1) };
+  }
+
+  function reportSequenceStart(target) {
+    let seq = Math.max(0, Math.round(Number(target.reportSeq) || 0));
+    (target.reports || []).forEach((report) => {
+      const match = /-(\d{4})$/.exec(String((report && report.number) || ''));
+      if (match) seq = Math.max(seq, Number(match[1]));
+    });
+    return seq;
+  }
+
+  function seedPastEvents(target, year, createdAt, lastDay) {
+    let changed = false;
+    SEED_PAST_EVENTS.forEach((seed, i) => {
+      if (seed.day > lastDay) return;
+      const id = 'evt_seed_past_' + String(i + 1).padStart(2, '0');
+      if (target.events.some((event) => event && event.id === id)) return;
+      target.events.push({
+        id: id,
+        title: seed.title,
+        date: dateFromParts(year, 12, seed.day),
+        time: null,
+        note: '',
+        icon: seed.icon,
+        category: seed.category,
+        recurring: false,
+        seeded: true,
+        createdAt: createdAt,
+        updatedAt: createdAt
+      });
+      changed = true;
+    });
+    return changed;
+  }
+
+  function seedLetters(target, year, lastDay) {
+    const byName = (name) => target.members.find((m) => m && String(m.name || '').trim().toLowerCase() === name.toLowerCase()) || null;
+    const targets = [
+      { key: 'kid', member: target.members.find((m) => m && m.kind === 'kid') || null },
+      { key: 'mongo', member: byName('Mongo') },
+      { key: 'sophie', member: byName('Sophie') }
+    ];
+    const seen = new Set();
+    const pending = [];
+    targets.forEach((entry, targetIndex) => {
+      const member = entry.member;
+      if (!member || seen.has(member.id)) return;
+      seen.add(member.id);
+      /* One letter per day per member: a day the household already wrote
+         about is left exactly as it is. */
+      const taken = new Set();
+      target.reports.forEach((report) => {
+        if (!report || report.memberId !== member.id) return;
+        const when = toDate(report.createdAt);
+        if (when) taken.add(dateKey(when));
+      });
+      const plans = (SEED_LETTER_PLANS[entry.key] || []).filter((plan) => plan.day <= lastDay && !taken.has(dateFromParts(year, 12, plan.day)));
+      if (!plans.length) return;
+      const deeds = deedsFor(member);
+      let score = clamp(Math.round(Number(member.score) || 0), 0, 100);
+      /* Simulate the seeded run on its own knot state; a knot the household
+         already had is kept untouched and earns no mending bonus here. */
+      const keptKnot = member.openKnot ? Object.assign({}, member.openKnot) : null;
+      let openKnot = null;
+      plans.forEach((plan) => {
+        const tasks = plan.deeds.map((id) => deeds.find((deed) => deed.id === id)).filter(Boolean)
+          .map((deed) => ({ id: deed.id, label: deed.label, marks: deed.marks }));
+        const knot = plan.knot ? { note: cleanText(plan.knot.note, MAX_KNOT), repair: cleanText(plan.knot.repair, MAX_KNOT) } : null;
+        const hadKnot = !!openKnot;
+        let marks = tasks.reduce((sum, task) => sum + task.marks, 0);
+        if (knot) openKnot = { note: knot.note, repair: knot.repair, openedAt: decemberIso(year, plan.day, 8, 0) };
+        else if (hadKnot) { openKnot = null; marks += 5; }
+        const before = score;
+        score = clamp(before + marks, 0, 100);
+        pending.push({
+          member: member,
+          targetIndex: targetIndex,
+          day: plan.day,
+          tasks: tasks,
+          knot: knot,
+          delta: score - before,
+          createdAt: decemberIso(year, plan.day, 9 + targetIndex, (plan.day * 11) % 60),
+          elfId: ELVES[plan.elf] ? plan.elf : 'snowball',
+          comment: plan.comment
+        });
+      });
+      member.score = score;
+      /* An open knot the household already had is never cleared by a seed. */
+      if (!keptKnot) member.openKnot = openKnot;
+    });
+    if (!pending.length) return false;
+    pending.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.targetIndex - b.targetIndex);
+    let seq = reportSequenceStart(target);
+    const used = new Set(target.reports.map((report) => report && report.number));
+    pending.forEach((item) => {
+      let number;
+      do {
+        seq += 1;
+        number = 'NPC-' + year + '-' + String(seq).padStart(4, '0');
+      } while (used.has(number));
+      used.add(number);
+      target.reports.push({
+        id: 'rep_seed_' + item.member.id + '_' + String(item.day).padStart(2, '0'),
+        number: number,
+        memberId: item.member.id,
+        subjectName: null,
+        createdAt: item.createdAt,
+        tasks: item.tasks,
+        knot: item.knot,
+        comment: item.comment,
+        elfId: item.elfId,
+        scoreDelta: item.delta,
+        status: 'filed',
+        legacy: false,
+        legacyLetter: null
+      });
+    });
+    target.reportSeq = seq;
+    return true;
+  }
+
+  function seedDogWishes(target, year, lastDay) {
+    let changed = false;
+    ['Mongo', 'Sophie'].forEach((name) => {
+      const member = target.members.find((m) => m && String(m.name || '').trim().toLowerCase() === name.toLowerCase()) || null;
+      if (!member) return;
+      (SEED_DOG_WISHES[name] || []).forEach((wish, i) => {
+        const id = 'wish_seed_' + member.id + '_' + (i + 1);
+        if (target.wishes.some((existing) => existing && existing.id === id)) return;
+        const received = wish.status === 'received';
+        /* Both the wish and its receipt must be in the past, or the whole
+           wish waits for a later run - a half-seeded received wish could
+           never receive its date afterwards. */
+        if (wish.createdDay > lastDay || (received && wish.receivedDay > lastDay)) return;
+        target.wishes.push({
+          id: id,
+          memberId: member.id,
+          text: wish.text,
+          sticker: wish.sticker,
+          status: received ? 'received' : 'wished',
+          createdAt: decemberIso(year, wish.createdDay, 8, 15 + i),
+          receivedAt: received ? decemberIso(year, wish.receivedDay, 17, 5 + i) : null,
+          stampedBy: received ? 'grown-up' : null
+        });
+        changed = true;
+      });
+    });
+    return changed;
+  }
+
+  function applyBackfill(target) {
+    if (!target || !target.settings) return false;
+    const version = Math.max(0, Math.round(Number(target.settings.seedVersion) || 0));
+    if (version >= SEED_VERSION) return false;
+    const window = backfillWindow(new Date());
+    if (window.lastDay < 1) return false;
+    const createdAt = nowIso();
+    seedPastEvents(target, window.year, createdAt, window.lastDay);
+    seedLetters(target, window.year, window.lastDay);
+    seedDogWishes(target, window.year, window.lastDay);
+    /* The flag means the whole Dec 1-16 window has been written. Mid-December
+       the rest waits for a later open; stable ids keep every retry free of
+       duplicates. Outside December the window is always complete. */
+    if (window.lastDay >= 16) target.settings.seedVersion = SEED_VERSION;
     return true;
   }
 
@@ -3564,16 +4330,22 @@
     const tier = st.key === 'mending' ? 'Untangling' : score >= 70 ? 'Nice' : score >= 40 ? 'Steady' : 'Needs care';
     return '<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + score + '" aria-valuetext="' + score + ' out of 100, ' + esc(tier) + '" aria-label="' + esc(member.name) + ' rating">' +
       '<span class="meter-track" aria-hidden="true"><span class="meter-fill meter-' + st.key + '" style="width:' + score + '%"></span></span>' +
-      '<span class="meter-meta" aria-hidden="true"><strong>' + score + ' / 100</strong><span>' + esc(tier) + '</span></span>' +
+      '<span class="meter-meta" aria-hidden="true"><strong>' + score + ' / 100</strong><span><span class="pepper-pip"></span>' + esc(tier) + '</span></span>' +
       '</span>';
   }
 
   function avatar(member, extraClass) {
     const motif = member.kind === 'pet' ? (member.avatarMotif === 'bone' ? 'bone' : 'paw') : 'star';
-    const initial = (member.name || '?').trim().slice(0, 1).toUpperCase() || '?';
-    return '<span class="avatar ' + (extraClass || '') + '" aria-hidden="true">' +
-      '<span class="avatar-initial">' + esc(initial) + '</span>' +
-      '<svg class="avatar-icon"><use href="#i-' + motif + '"></use></svg>' +
+    const retired = isArchived(member);
+    return '<span class="avatar ' + (extraClass || '') + (retired ? ' is-retired' : '') + '" aria-hidden="true">' +
+      '<span class="avatar-cap"></span>' +
+      '<span class="avatar-globe">' +
+        '<span class="avatar-snow avatar-snow-1"></span>' +
+        '<span class="avatar-snow avatar-snow-2"></span>' +
+        '<span class="avatar-snow avatar-snow-3"></span>' +
+        '<span class="avatar-mound"></span>' +
+        '<svg class="avatar-motif"><use href="#i-' + motif + '"></use></svg>' +
+      '</span>' +
       '</span>';
   }
 
@@ -3604,7 +4376,8 @@
     const href = '#/archive/' + encodeURIComponent(report.id) + (filter ? '?member=' + encodeURIComponent(filter) : '');
     return '<li><a class="report-row" href="' + href + '"' + (current ? ' aria-current="page"' : '') + '>' +
       '<span class="report-number">' + esc(report.number) + '</span>' +
-      '<span class="report-main">' + fmtStamp(report.createdAt) + ' · ' + esc(subject) + ' · ' + elf.mark + ' ' + esc(elf.name) + ' · ' + deeds + ' ' + (deeds === 1 ? 'deed' : 'deeds') + '</span>' +
+      '<span class="report-main">' + fmtStamp(report.createdAt) + ' · ' + esc(subject) + ' · ' + elf.mark + ' ' + esc(elf.name) + ' · ' + deeds + ' ' + (deeds === 1 ? 'deed' : 'deeds') +
+        '<svg class="row-postmark" aria-hidden="true" focusable="false"><use href="#i-postmark-mini"></use></svg></span>' +
       '<span class="report-status">' + esc(status) + '</span>' +
       '<svg class="chevron icon" aria-hidden="true"><use href="#i-chevron"></use></svg>' +
       '</a></li>';
@@ -3617,9 +4390,9 @@
       '<div class="wish-body">' +
         '<p class="wish-text" dir="auto">' + esc(wish.text) + '</p>' +
         '<p class="wish-meta"><span class="wish-stamp ' + (received ? 'is-received' : 'is-wished') + '">' + (received ? 'Received' : 'Wished') + '</span> · ' +
-          fmtStamp(received ? wish.receivedAt : wish.createdAt) + (received ? ' · Stamped by a grown-up' : '') + '</p>' +
+          fmtStamp(received ? wish.receivedAt : wish.createdAt) + (received ? ' · Stamped by Santa Security' : '') + '</p>' +
       '</div>' +
-      (received ? '<span class="stamp-badge" aria-hidden="true">STAMPED</span>' : '') +
+      (received ? '<span class="stamp-badge" aria-hidden="true">DELIVERED</span>' : '') +
       '</li>';
   }
 
@@ -3629,6 +4402,11 @@
   /* ============================================================
      v3 console panels
      ============================================================ */
+  /* F03: a 16 px engraved bell, decorative and always next to its real count. */
+  function bellGlyph(extraClass) {
+    return '<svg class="icon bell ' + (extraClass || '') + '" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg>';
+  }
+
   function panelHead(id, title, meta, opts) {
     const o = opts || {};
     const plate = o.icon
@@ -3636,8 +4414,35 @@
       : '';
     return '<header class="panel-head">' + plate +
       '<h2 class="panel-title" id="panel-' + id + '-title">' + title + '</h2>' +
-      (meta ? '<span class="panel-meta">' + meta + '</span>' : '') +
+      (meta ? '<span class="panel-meta">' + (o.bell ? bellGlyph() : '') + meta + '</span>' : '') +
+      (o.elf ? peekElf() : '') +
       '</header>';
+  }
+
+  /* F12: six pairs of elf boot prints - atmosphere only, never a signal. */
+  function bootTrail() {
+    let marks = '';
+    for (let i = 1; i <= 6; i += 1) {
+      marks += '<svg class="boot-print boot-' + i + '" aria-hidden="true" focusable="false"><use href="#i-boot"></use></svg>';
+    }
+    return '<span class="boot-trail" aria-hidden="true">' + marks + '</span>';
+  }
+
+  /* F09: one elf per view, peeking over the wishes header - never on a member page. */
+  function peekElf() {
+    return '<svg class="peek-elf" viewBox="0 0 88 52" aria-hidden="true" focusable="false">' +
+      '<g class="peek-elf-hat">' +
+        '<path d="M36 30C34 16 44 6 58 4 50 10 47 19 49 30z" fill="var(--decor-elf-hat)" stroke="var(--decor-elf-ink)" stroke-width="1.5" stroke-linejoin="round"></path>' +
+        '<path d="M34 26c5-3 13-3 18 0l-1 4c-5-2-11-2-16 0z" fill="var(--decor-elf-trim)" stroke="var(--decor-elf-ink)" stroke-width="1.3" stroke-linejoin="round"></path>' +
+        '<circle cx="58.5" cy="4.5" r="3" fill="var(--decor-hat-bell)" stroke="var(--decor-elf-ink)" stroke-width="1.2"></circle>' +
+      '</g>' +
+      '<path d="M34 30c0-5 4-9 9-9h6c5 0 9 4 9 9v6c0 5-4 9-9 9h-6c-5 0-9-4-9-9z" fill="var(--decor-elf-trim)" stroke="var(--decor-elf-ink)" stroke-width="1.5"></path>' +
+      '<path d="M57 33c4-1 6 1 6 4s-2 5-6 4" fill="var(--decor-elf-trim)" stroke="var(--decor-elf-ink)" stroke-width="1.5"></path>' +
+      '<path d="M38 34q3-3 6 0M48 34q3-3 6 0" fill="none" stroke="var(--decor-elf-ink)" stroke-width="1.5" stroke-linecap="round"></path>' +
+      '<path d="M46 36v2M43 40q3 2.5 6 0" fill="none" stroke="var(--decor-elf-ink)" stroke-width="1.4" stroke-linecap="round"></path>' +
+      '<rect x="22" y="41" width="12" height="11" rx="5" fill="var(--decor-elf-trim)" stroke="var(--decor-elf-ink)" stroke-width="1.5"></rect>' +
+      '<rect x="56" y="41" width="12" height="11" rx="5" fill="var(--decor-elf-trim)" stroke="var(--decor-elf-ink)" stroke-width="1.5"></rect>' +
+    '</svg>';
   }
 
   function dutyPanel() {
@@ -3651,20 +4456,27 @@
         '<span class="panel-meta">' + dutySerial() + '</span>' +
       '</header>' +
       '<div class="panel-body duty-body">' +
-        '<p class="duty-name"><span class="enamel-badge is-duty"><span class="badge-mark" aria-hidden="true">' + elf.mark + '</span>' + esc(elf.name) + '</span>' +
-          '<span class="duty-until">until bedtime</span></p>' +
+        '<p class="duty-name"><span class="enamel-badge is-duty"><span class="badge-mark" aria-hidden="true">' + elf.mark + '</span>' + esc(elf.name) +
+          bellGlyph('badge-bell') + '</span>' +
+          '<span class="duty-until">' + bellGlyph('duty-bell') + 'until bedtime</span></p>' +
         '<p class="duty-line">&ldquo;' + esc(sign.line) + '&rdquo;</p>' +
+        '<p class="duty-aside">&ldquo;' + esc((ELF_ASIDES[elfId] || ELF_ASIDES.snowball)) + '&rdquo;</p>' +
         '<span class="duty-sign" aria-hidden="true">signed, ' + esc(elf.name) + '</span>' +
       '</div>' +
     '</section>';
   }
 
   function listPanel(key, title, members, emptyCopy) {
-    const meta = key === 'naughty' ? members.length + ' UNTANGLING' : members.length + ' ON FILE';
-    return '<section class="panel panel-' + (key === 'naughty' ? 'notice' : 'paper') + ' panel-' + key + ' list-panel list-' + key + '" aria-labelledby="panel-' + key + '-title">' +
-      panelHead(key, title, meta, { icon: key === 'naughty' ? 'seal' : 'star' }) +
+    const naughty = key === 'naughty';
+    const meta = naughty ? members.length + ' UNTANGLING' : members.length + ' ON FILE';
+    const empty = naughty
+      ? '<p class="empty">' + emptyCopy + '</p><span class="ink-stamp is-dry">DRY INK</span>'
+      : '<p class="empty">' + emptyCopy + '</p>';
+    return '<section class="panel panel-' + (naughty ? 'notice' : 'paper') + ' panel-' + key + ' list-panel list-' + key + '" aria-labelledby="panel-' + key + '-title">' +
+      panelHead(key, title, meta, { icon: naughty ? 'seal' : 'star', bell: naughty }) +
       '<div class="panel-body">' +
-        (members.length ? '<ul class="cards">' + members.map(memberCard).join('') + '</ul>' : '<p class="empty">' + emptyCopy + '</p>') +
+        (members.length ? '<ul class="cards">' + members.map(memberCard).join('') + '</ul>' : empty) +
+        (naughty ? '<span class="panel-watermark" aria-hidden="true"></span>' + bootTrail() : '') +
       '</div>' +
     '</section>';
   }
@@ -3672,9 +4484,9 @@
   function waitingPanel(waiting) {
     if (!waiting.length) return '';
     return '<section class="panel panel-paper panel-waiting" aria-labelledby="panel-waiting-title">' +
-      panelHead('waiting', 'Waiting for a first report', waiting.length + ' PENDING', { icon: 'bell' }) +
+      panelHead('waiting', 'Waiting for a first report', waiting.length + ' PENDING', { icon: 'bell', bell: true }) +
       '<div class="panel-body"><p class="waiting-strip">' +
-        '<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>' +
+        '<svg class="icon" aria-hidden="true"><use href="#i-stocking"></use></svg>' +
         '<strong>Waiting for a first report</strong>' +
         waiting.map((m) => '<span>' + esc(m.name) + ' - awaiting a first page</span>').join('') +
       '</p></div></section>';
@@ -3718,6 +4530,15 @@
     '</section>';
   }
 
+  function christmasStar() {
+    return '<span class="cal-star" aria-hidden="true"><span class="cal-star-glyph">★</span>' +
+      '<svg class="cal-hat" viewBox="0 0 20 14" focusable="false">' +
+        '<path d="M5 9C5 4.5 8.5 1.5 14 1.2c-3.2 1.7-4.2 4-4.2 7.8z" fill="var(--decor-hat-surface)" stroke="var(--decor-elf-ink)" stroke-width="0.8" stroke-linejoin="round"></path>' +
+        '<path d="M4 9.6c3-1.4 6.6-1.4 9.6 0l-.6 2c-2.8-1.1-5.6-1.1-8.4 0z" fill="var(--decor-hat-trim)" stroke="var(--decor-elf-ink)" stroke-width="0.7" stroke-linejoin="round"></path>' +
+        '<circle cx="14" cy="1.6" r="1.3" fill="var(--decor-hat-bell)"></circle>' +
+      '</svg></span>';
+  }
+
   function calendarDots(events) {
     const max = 3;
     const shown = events.slice(0, max).map((e) => '<span class="cal-dot event-' + e.category + '"></span>').join('');
@@ -3731,7 +4552,7 @@
     const isXmas = c.month === 12 && c.day === 25;
     return '<span class="cal-cell' + (c.outside ? ' is-outside' : '') + (isToday ? ' is-today' : '') + '">' +
       '<span class="cal-num">' + c.day + '</span>' +
-      (isXmas ? '<span class="cal-star" aria-hidden="true">★</span>' : '') +
+      (isXmas ? christmasStar() : '') +
       (isToday ? '<span class="cal-today-stamp" aria-hidden="true">TODAY</span>' : '') +
       (events.length ? '<span class="cal-dots">' + calendarDots(events) + '</span>' : '') +
     '</span>';
@@ -3782,7 +4603,7 @@
     const firstWithWishes = activeMembers().find((m) => wishesFor(m.id).length);
     const href = firstWithWishes ? '#/member/' + encodeURIComponent(firstWithWishes.id) : '#/archive';
     return '<section class="panel panel-paper panel-wishes" aria-labelledby="panel-wishes-title">' +
-      panelHead('wishes', 'Wish Registry', (wished.length + received.length) + ' ON FILE', { icon: 'star' }) +
+      panelHead('wishes', 'Wish Registry', (wished.length + received.length) + ' ON FILE', { icon: 'star', elf: true }) +
       '<div class="panel-body">' +
         '<div class="wish-stats">' +
           '<span class="wish-stat">Wished <strong>' + wished.length + '</strong></span>' +
@@ -3822,8 +4643,8 @@
       welcome +
       '<div class="console">' +
         dutyPanel() +
-        listPanel('nice', 'Nice List', nice, 'No pages on the Nice List yet.') +
-        listPanel('naughty', 'Naughty List', naughty, 'Nobody here. The ink is dry.') +
+        listPanel('nice', 'Nice List', nice, 'No pages on the Nice List yet. The elves have a fresh pot of ink.') +
+        listPanel('naughty', 'Naughty List', naughty, 'Nobody here. The ink is dry. The elves are having cocoa.') +
         actionPanel() +
         waitingPanel(waiting) +
         eventsPanel() +
@@ -3937,7 +4758,7 @@
             (isToday ? ' aria-current="date"' : '') + '>' +
             '<span class="sr-only">' + esc(calendarCellLabel(c, month)) + '. </span>' +
             '<span class="cal-num">' + c.day + '</span>' +
-            (isXmas ? '<span class="cal-star" aria-hidden="true">★</span>' : '') +
+            (isXmas ? christmasStar() : '') +
             (isToday ? '<span class="cal-today-stamp" aria-hidden="true">TODAY</span>' : '') +
             (events.length ? '<span class="cal-dots">' + calendarDots(events) + '</span>' : '') +
           '</button></td>';
@@ -4074,7 +4895,7 @@
           '<h1 tabindex="-1" data-letter-head>Report ' + esc(report.number) + '</h1>' +
           '<p class="letter-meta">' + fmtLongDate(report.createdAt) + ' · Filed by ' + elf.mark + ' ' + esc(elf.name) + '</p>' +
         '</header>' +
-        '<p class="letter-postmark">Postmarked ' + fmtStamp(report.createdAt) + ' · Kept on this device</p>' +
+        '<p class="letter-postmark"><svg class="letter-postmark-round" aria-hidden="true" focusable="false"><use href="#i-postmark-mini"></use></svg> Postmarked ' + fmtStamp(report.createdAt) + ' · Kept on this device</p>' +
         '<p class="letter-subject">Subject: <strong>' + esc(subject) + '</strong></p>' +
         (report.legacy ? '<p class="letter-legacy">Bound in from the old Command Center ledger. Nothing on this page was thrown away.</p>' : '') +
         '<div class="letter-body">' + tasks + knot +
@@ -4372,7 +5193,7 @@
 
   function pinTitle() {
     const hasPin = !!state.settings.grownUpPin;
-    if (!hasPin) return 'Set a grown-up PIN';
+    if (!hasPin) return 'Set a Santa Security PIN';
     if (session.forgotStage === 'phrase') return 'Forgot the PIN?';
     if (session.forgotStage === 'newpin') return 'Choose a new PIN';
     return 'The brass drawer is locked';
@@ -4391,7 +5212,7 @@
         '</form>';
     }
     if (session.forgotStage === 'phrase') {
-      return '<p>A grown-up can reset it: type <strong>NORTH POLE</strong>, then choose a new PIN.</p>' +
+      return '<p>Santa Security can reset it: type <strong>NORTH POLE</strong>, then choose a new PIN.</p>' +
         '<form data-form="pin-forgot" novalidate>' +
           '<div class="field"><label for="forgotPhrase">The words</label><input id="forgotPhrase" name="forgotPhrase" type="text" autocomplete="off" required></div>' +
           error +
@@ -4399,7 +5220,7 @@
         '</form>';
     }
     const misses = session.misses;
-    return '<p>Grown-ups only. Enter the four-digit PIN.</p>' +
+    return '<p>Santa Security only. Enter the four-digit PIN.</p>' +
       '<form data-form="pin-enter" novalidate>' +
         '<div class="field"><label for="pin">PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required></div>' +
         error +
@@ -4414,7 +5235,7 @@
   function viewGrownups() {
     if (session.unlocked) return viewDrawer();
     return '<section class="view pin-view" data-view="pin-gate">' +
-      '<div class="view-head"><p class="kicker">Private · for grown-ups</p><h1 tabindex="-1">' + pinTitle() + '</h1></div>' +
+      '<div class="view-head"><p class="kicker">Private · Santa Security</p><h1 tabindex="-1">' + pinTitle() + '</h1></div>' +
       '<div class="pin-card">' + pinBody() +
         '<p class="pin-note">A PIN is a privacy curtain, not encryption. <a href="#/">Back to the ledger</a></p>' +
       '</div>' +
@@ -4485,7 +5306,7 @@
     ).join('');
     const soundOn = state.settings.sound;
     return '<section class="view grownups-view" data-view="grownups">' +
-      '<div class="view-head"><p class="kicker">Private · for grown-ups</p><h1 tabindex="-1">The Grown-ups Drawer</h1><p class="lede">The brass drawer is open. The child board stays exactly as it was.</p></div>' +
+      '<div class="view-head"><p class="kicker">Private · Santa Security</p><h1 tabindex="-1">The Santa Security Drawer</h1><p class="lede">The brass drawer is open. The child board stays exactly as it was.</p></div>' +
       '<div class="drawer-grid">' +
 
         '<section class="drawer-card" aria-labelledby="drawer-backup"><h2 id="drawer-backup">Backup &amp; restore</h2>' +
@@ -4709,7 +5530,7 @@
     document.body.classList.toggle('elf-mode', on);
     const badge = $('#elfBadge');
     if (badge) badge.hidden = !on;
-    const postmark = $('#postmark');
+    const postmark = $('#postmarkText');
     if (postmark) postmark.textContent = on ? 'Secret Elf Mode · filing quietly.' : 'Filed on this device.';
     updateStatusLights();
   }
@@ -4725,6 +5546,14 @@
       const n = sleepsUntilChristmas(now);
       sleeps.textContent = n === 0 ? 'Merry Christmas - the sleigh has left.' : n + (n === 1 ? ' sleep' : ' sleeps') + ' until Christmas';
     }
+    const poleNote = $('#poleNote');
+    if (poleNote) {
+      const startOfYear = new Date(now.getFullYear(), 0, 1);
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000);
+      poleNote.textContent = POLE_NOTES[((dayOfYear % POLE_NOTES.length) + POLE_NOTES.length) % POLE_NOTES.length];
+    }
+    const postmarkDate = $('#postmarkDate');
+    if (postmarkDate) postmarkDate.textContent = MONTH_SHORT[now.getMonth()] + ' ' + now.getDate();
     updateStatusLights();
   }
 
@@ -4784,11 +5613,27 @@
     }
     currentRoute = route;
     renderRoute();
+    updateSignpost(route);
     /* A link to one day lands on that day's page, not at the top of the month. */
     if (route.name === 'calendar' && route.day && parseCalendarDate(route.day)) {
       const heading = $('#calendar-detail-title');
       if (heading) heading.focus();
     }
+  }
+
+  /* F11: the signpost is static navigation; only the HERE plate follows the route. */
+  function updateSignpost(route) {
+    const nav = document.querySelector('.signpost');
+    if (!nav) return;
+    const name = route ? route.name : 'board';
+    const current = name === 'board' ? 'front' : name === 'calendar' ? 'calendar' : name === 'archive' ? 'archive' : null;
+    nav.querySelectorAll('.signpost-link').forEach((link) => {
+      const isCurrent = current !== null && link.getAttribute('data-sign') === current;
+      const plate = link.querySelector('.here-plate');
+      if (isCurrent) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+      if (plate) plate.hidden = !isCurrent;
+    });
   }
 
   function leaveCompose(target) {
@@ -4854,7 +5699,7 @@
         }
         case 'grownups':
           html = viewGrownups();
-          title = session.unlocked ? 'The Grown-ups Drawer' : 'Grown-ups';
+          title = session.unlocked ? 'The Santa Security Drawer' : 'Santa Security';
           break;
         case 'calendar':
           html = viewCalendar();
@@ -4867,7 +5712,7 @@
       }
     } catch (err) {
       console.warn('North Pole page failed to render.', err);
-      html = problemView('The ledger page is stuck.', 'Nothing has been deleted. Try again, or ask a grown-up to restore a backup.');
+      html = problemView('The ledger page is stuck.', 'Nothing has been deleted. Try again, or ask Santa Security to restore a backup.');
       title = 'The ledger is stuck';
     }
     const main = $('#main');
@@ -4926,14 +5771,14 @@
   function requireGrownups() {
     if (session.unlocked) return true;
     closeModal();
-    toast('The drawer closed. Ask a grown-up to open it again.', 'error');
+    toast('The drawer closed. Ask Santa Security to open it again.', 'error');
     return false;
   }
 
   function openWishModal(id, memberId) {
     const wish = id ? state.wishes.find((w) => w.id === id) : null;
     if (id && (!wish || wish.status !== 'wished')) {
-      toast('Filed in ink. Ask a grown-up to change it.', 'error');
+      toast('Filed in ink. Ask Santa Security to change it.', 'error');
       return;
     }
     const member = memberId ? memberById(memberId) : (wish ? memberById(wish.memberId) : null);
@@ -5070,7 +5915,7 @@
     ).join('');
     openModal(
       '<h2 id="dialogTitle">' + (event ? 'Edit this event' : 'Add an event') + '</h2>' +
-      '<p class="modal-lede">' + (event ? 'Pinned to the Elf Calendar by a grown-up.' : 'Pin a new event to the Elf Calendar.') + '</p>' +
+      '<p class="modal-lede">' + (event ? 'Pinned to the Elf Calendar by Santa Security.' : 'Pin a new event to the Elf Calendar.') + '</p>' +
       '<form data-form="event" data-id="' + (event ? esc(event.id) : '') + '" novalidate>' +
         '<div class="field"><label for="eventTitle">Title</label><input id="eventTitle" name="eventTitle" type="text" maxlength="60" autocomplete="off" value="' + (event ? esc(event.title) : '') + '" required></div>' +
         '<div class="field"><label for="eventDate">Date</label><input id="eventDate" name="eventDate" type="date" value="' + esc(date) + '" required></div>' +
@@ -5476,9 +6321,10 @@
     if (!pendingImport) return;
     const previous = state;
     state = pendingImport;
-    /* A v2 backup carries no events; pin the seeded December calendar once. */
-    seedEvents(state);
+    /* An older backup carries no v3/v4 seeds: pin them once, in place. */
     const repair = ensureUsableRoster(state);
+    seedEvents(state);
+    applyBackfill(state);
     if (!persist()) {
       state = previous;
       renderImportError('storage');
@@ -5566,7 +6412,7 @@
   function handlePinForgot(form) {
     const phrase = String(form.elements.forgotPhrase.value || '').trim().toUpperCase();
     if (phrase !== 'NORTH POLE') {
-      showFormError($('#pinError'), 'That is not the phrase. Ask a grown-up for the words.');
+      showFormError($('#pinError'), 'That is not the phrase. Ask Santa Security for the words.');
       return;
     }
     session.forgotStage = 'newpin';
@@ -5581,7 +6427,7 @@
     const id = form.dataset.id;
     if (id) {
       const wish = state.wishes.find((w) => w.id === id);
-      if (!wish || wish.status !== 'wished') { closeModal(); toast('Filed in ink. Ask a grown-up to change it.', 'error'); return; }
+      if (!wish || wish.status !== 'wished') { closeModal(); toast('Filed in ink. Ask Santa Security to change it.', 'error'); return; }
       wish.text = text;
       wish.sticker = sticker;
     } else {
@@ -6053,11 +6899,12 @@
     if (loaded.readError) showSaveError(loaded.readError);
     if (loaded.problem) { renderBootProblem(loaded.problem); return; }
     /* If storage could not be read, never write over it - the error banner is enough. */
-    const seeded = loaded.readError ? false : seedEvents(state);
     /* A saved ledger that somehow arrives with no active page is repaired on
        boot too, not only on import - the Center always keeps one subject. */
     const repair = loaded.readError ? null : ensureUsableRoster(state);
-    const repaired = (loaded.migrated || seeded || repair) ? persist() : false;
+    const seeded = loaded.readError ? false : seedEvents(state);
+    const backfilled = loaded.readError ? false : applyBackfill(state);
+    const repaired = (loaded.migrated || seeded || backfilled || repair) ? persist() : false;
     if (location.hash && location.hash.indexOf('#/') !== 0) {
       try { history.replaceState(null, '', '#/'); } catch (err) { location.hash = '#/'; }
     }
