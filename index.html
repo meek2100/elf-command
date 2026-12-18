@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The North Pole Reporting Center: a single-file, offline Christmas ledger for the child, Mongo and Sophie. Nice and Naughty lists, wishes, and letters filed by elves.">
-<title>North Pole Reporting Center</title>
+<meta name="description" content="The Elf Command Center: a single-file, offline North Pole ledger for the child, Mongo and Sophie. Nice and Naughty lists, wishes, the Elf Calendar and letters filed by elves.">
+<title>Elf Command Center · North Pole Reporting Center</title>
 <script>
   /* Set the saved theme before the first paint so the page never flashes the wrong lamp. */
   try {
@@ -48,6 +48,130 @@
     --chip-neutral-surface: #F6ECD3;
     --chip-neutral-text: #6E5416;
 
+    /* v3 Elf Command Center tokens */
+    --masthead-surface: #1D3A2C;
+    --masthead-text: #FFFDF7;
+    --masthead-meta: #F4E3AE;
+    --masthead-plate-surface: #F4E3AE;
+    --masthead-plate-text: #6E5416;
+    --masthead-border: #9A7822;
+    --plate-surface: #F6ECD3;
+    --plate-text: #6E5416;
+    --plate-border: #9A7822;
+
+    --panel-paper-surface: #FFFDF7;
+    --panel-paper-header: #F6ECD3;
+    --panel-paper-header-text: #6E5416;
+    --panel-paper-header-meta: #6E5416;
+    --panel-paper-border: #E2D2B6;
+    --panel-paper-footer: #5A665E;
+    --panel-felt-surface: #E3F0E8;
+    --panel-felt-header: #14603C;
+    --panel-felt-header-text: #FFFDF7;
+    --panel-felt-header-meta: #F4E3AE;
+    --panel-felt-border: #2A8055;
+    --panel-felt-body: #14603C;
+    --panel-felt-footer: #14603C;
+    --panel-wood-surface: #FFFDF7;
+    --panel-wood-header: #4E2F1F;
+    --panel-wood-header-text: #F0E2D6;
+    --panel-wood-header-meta: #F0E2D6;
+    --panel-wood-border: #C9A183;
+    --panel-wood-footer: #4E2F1F;
+    --panel-night-surface: #0F1E18;
+    --panel-night-header: #152A21;
+    --panel-night-header-text: #E3C36A;
+    --panel-night-header-meta: #F4E3AE;
+    --panel-night-border: #1D3A2C;
+    --panel-night-body: #FFFDF7;
+    --panel-night-footer: #B7C4BB;
+    --panel-notice-surface: #FBE7E4;
+    --panel-notice-header: #8C1D18;
+    --panel-notice-header-text: #FFFDF7;
+    --panel-notice-header-meta: #FFD7D1;
+    --panel-notice-border: #F0A8A1;
+    --panel-notice-body: #8C1D18;
+    --panel-notice-footer: #8C1D18;
+
+    --badge-duty-surface: #1D3A2C;
+    --badge-duty-text: #F4E3AE;
+    --badge-duty-border: #9A7822;
+    --badge-crew-surface: #FFFDF7;
+    --badge-crew-text: #6E5416;
+    --badge-crew-border: #9A7822;
+    --badge-retired-surface: #EFE3CD;
+    --badge-retired-text: #38453D;
+    --badge-retired-border: #E2D2B6;
+
+    --calendar-surface: #FFFDF7;
+    --calendar-weekday: #5A665E;
+    --calendar-day: #1A2720;
+    --calendar-outside: #5A665E;
+    --calendar-gridline: #E2D2B6;
+    --calendar-today-surface: #FBE7E4;
+    --calendar-today-text: #8C1D18;
+    --calendar-today-ring: #8C1D18;
+    --calendar-event-dot: #14603C;
+    --calendar-more: #5A665E;
+    --calendar-selected-surface: #8C1D18;
+    --calendar-selected-text: #FFFDF7;
+
+    --event-workshop-dot: #9A7822;
+    --event-workshop-text: #6E5416;
+    --event-workshop-surface: #FDF1DA;
+    --event-workshop-border: #E3C36A;
+    --event-mail-dot: #1D4E89;
+    --event-mail-text: #1D4E89;
+    --event-mail-surface: #E7F1FA;
+    --event-mail-border: #5B9BD5;
+    --event-sleigh-dot: #8C1D18;
+    --event-sleigh-text: #8C1D18;
+    --event-sleigh-surface: #FBE7E4;
+    --event-sleigh-border: #C94A40;
+    --event-kitchen-dot: #D98E2B;
+    --event-kitchen-text: #6E5416;
+    --event-kitchen-surface: #FDF1DA;
+    --event-kitchen-border: #E3C36A;
+    --event-reindeer-dot: #7A4A31;
+    --event-reindeer-text: #4E2F1F;
+    --event-reindeer-surface: #F0E2D6;
+    --event-reindeer-border: #C9A183;
+    --event-mischief-dot: #7A1620;
+    --event-mischief-text: #7A1620;
+    --event-mischief-surface: #FBE4E7;
+    --event-mischief-border: #E79099;
+    --event-weather-dot: #1D4E89;
+    --event-weather-text: #1D4E89;
+    --event-weather-surface: #E7F1FA;
+    --event-weather-border: #5B9BD5;
+    --event-celebration-dot: #8C1D18;
+    --event-celebration-text: #8C1D18;
+    --event-celebration-surface: #FBE7E4;
+    --event-celebration-border: #C94A40;
+    --event-star-dot: #6E5416;
+    --event-star-text: #6E5416;
+    --event-star-surface: #F6ECD3;
+    --event-star-border: #9A7822;
+
+    --stamp-filed-ink: #1D4E89;
+    --stamp-approved-ink: #14603C;
+    --stamp-sealed-ink: #8C1D18;
+    --stamp-archived-ink: #5A665E;
+
+    --elf-snowball-ink: #1D4E89;
+    --elf-snowball-surface: #E7F1FA;
+    --elf-snowflake-ink: #14603C;
+    --elf-snowflake-surface: #E3F0E8;
+    --elf-flower-ink: #8C1D18;
+    --elf-flower-surface: #FBE7E4;
+
+    --decor-bulb-red: #B3261E;
+    --decor-bulb-gold: #E3C36A;
+    --decor-bulb-green: #7FC8A3;
+    --decor-bulb-ice: #B7D8F2;
+    --holly-berry: #B3261E;
+    --dur-twinkle: 4000ms;
+
     --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -80,7 +204,7 @@
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
 
     --touch-min: 44px;
-    --content-max: 1200px;
+    --content-max: 1440px;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -114,6 +238,120 @@
       --chip-naughty-text: #F0A8A1;
       --chip-neutral-surface: #152A21;
       --chip-neutral-text: #E3C36A;
+      --masthead-surface: #152A21;
+      --masthead-text: #FFFDF7;
+      --masthead-meta: #E3C36A;
+      --masthead-plate-surface: #1D3A2C;
+      --masthead-plate-text: #E3C36A;
+      --masthead-border: #9A7822;
+      --plate-surface: #1D3A2C;
+      --plate-text: #E3C36A;
+      --plate-border: #9A7822;
+      --panel-paper-surface: #0F1E18;
+      --panel-paper-header: #1D3A2C;
+      --panel-paper-header-text: #E3C36A;
+      --panel-paper-header-meta: #E3C36A;
+      --panel-paper-border: #275440;
+      --panel-paper-footer: #B7C4BB;
+      --panel-felt-surface: #152A21;
+      --panel-felt-header: #14603C;
+      --panel-felt-header-text: #F4E3AE;
+      --panel-felt-header-meta: #F4E3AE;
+      --panel-felt-border: #2A8055;
+      --panel-felt-body: #7FC8A3;
+      --panel-felt-footer: #7FC8A3;
+      --panel-wood-surface: #0F1E18;
+      --panel-wood-header: #4E2F1F;
+      --panel-wood-header-text: #F0E2D6;
+      --panel-wood-header-meta: #C9A183;
+      --panel-wood-border: #7A4A31;
+      --panel-wood-footer: #C9A183;
+      --panel-night-surface: #0A1511;
+      --panel-night-header: #152A21;
+      --panel-night-header-text: #E3C36A;
+      --panel-night-header-meta: #E3C36A;
+      --panel-night-border: #1D3A2C;
+      --panel-night-body: #FFFDF7;
+      --panel-night-footer: #B7C4BB;
+      --panel-notice-surface: #35110E;
+      --panel-notice-header: #B3261E;
+      --panel-notice-header-text: #FFFDF7;
+      --panel-notice-header-meta: #FFD7D1;
+      --panel-notice-border: #8C1D18;
+      --panel-notice-body: #F0A8A1;
+      --panel-notice-footer: #F0A8A1;
+      --badge-duty-surface: #E3C36A;
+      --badge-duty-text: #0A1511;
+      --badge-duty-border: #F4E3AE;
+      --badge-crew-surface: #0F1E18;
+      --badge-crew-text: #E3C36A;
+      --badge-crew-border: #9A7822;
+      --badge-retired-surface: #1D3A2C;
+      --badge-retired-text: #B7C4BB;
+      --badge-retired-border: #2F6B50;
+      --calendar-surface: #0F1E18;
+      --calendar-weekday: #B7C4BB;
+      --calendar-day: #FFFDF7;
+      --calendar-outside: #B7C4BB;
+      --calendar-gridline: #1D3A2C;
+      --calendar-today-surface: #35110E;
+      --calendar-today-text: #F0A8A1;
+      --calendar-today-ring: #F0A8A1;
+      --calendar-event-dot: #7FC8A3;
+      --calendar-more: #B7C4BB;
+      --calendar-selected-surface: #E3C36A;
+      --calendar-selected-text: #0A1511;
+      --event-workshop-dot: #E3C36A;
+      --event-workshop-text: #E3C36A;
+      --event-workshop-surface: #152A21;
+      --event-workshop-border: #9A7822;
+      --event-mail-dot: #B7D8F2;
+      --event-mail-text: #B7D8F2;
+      --event-mail-surface: #152A21;
+      --event-mail-border: #5B9BD5;
+      --event-sleigh-dot: #F0A8A1;
+      --event-sleigh-text: #F0A8A1;
+      --event-sleigh-surface: #152A21;
+      --event-sleigh-border: #C94A40;
+      --event-kitchen-dot: #F2C879;
+      --event-kitchen-text: #F2C879;
+      --event-kitchen-surface: #152A21;
+      --event-kitchen-border: #9A7822;
+      --event-reindeer-dot: #C9A183;
+      --event-reindeer-text: #C9A183;
+      --event-reindeer-surface: #152A21;
+      --event-reindeer-border: #7A4A31;
+      --event-mischief-dot: #E79099;
+      --event-mischief-text: #E79099;
+      --event-mischief-surface: #152A21;
+      --event-mischief-border: #8C1D18;
+      --event-weather-dot: #B7D8F2;
+      --event-weather-text: #B7D8F2;
+      --event-weather-surface: #152A21;
+      --event-weather-border: #5B9BD5;
+      --event-celebration-dot: #F0A8A1;
+      --event-celebration-text: #F0A8A1;
+      --event-celebration-surface: #152A21;
+      --event-celebration-border: #C94A40;
+      --event-star-dot: #F2C879;
+      --event-star-text: #F2C879;
+      --event-star-surface: #152A21;
+      --event-star-border: #9A7822;
+      --stamp-filed-ink: #B7D8F2;
+      --stamp-approved-ink: #7FC8A3;
+      --stamp-sealed-ink: #F0A8A1;
+      --stamp-archived-ink: #B7C4BB;
+      --elf-snowball-ink: #B7D8F2;
+      --elf-snowball-surface: #152A21;
+      --elf-snowflake-ink: #7FC8A3;
+      --elf-snowflake-surface: #152A21;
+      --elf-flower-ink: #F0A8A1;
+      --elf-flower-surface: #152A21;
+      --decor-bulb-red: #F0A8A1;
+      --decor-bulb-gold: #E3C36A;
+      --decor-bulb-green: #7FC8A3;
+      --decor-bulb-ice: #B7D8F2;
+      --holly-berry: #F0A8A1;
       --shadow-raised: 0 4px 16px rgba(0, 0, 0, 0.45);
       --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
@@ -149,6 +387,120 @@
     --chip-naughty-text: #F0A8A1;
     --chip-neutral-surface: #152A21;
     --chip-neutral-text: #E3C36A;
+    --masthead-surface: #152A21;
+    --masthead-text: #FFFDF7;
+    --masthead-meta: #E3C36A;
+    --masthead-plate-surface: #1D3A2C;
+    --masthead-plate-text: #E3C36A;
+    --masthead-border: #9A7822;
+    --plate-surface: #1D3A2C;
+    --plate-text: #E3C36A;
+    --plate-border: #9A7822;
+    --panel-paper-surface: #0F1E18;
+    --panel-paper-header: #1D3A2C;
+    --panel-paper-header-text: #E3C36A;
+    --panel-paper-header-meta: #E3C36A;
+    --panel-paper-border: #275440;
+    --panel-paper-footer: #B7C4BB;
+    --panel-felt-surface: #152A21;
+    --panel-felt-header: #14603C;
+    --panel-felt-header-text: #F4E3AE;
+    --panel-felt-header-meta: #F4E3AE;
+    --panel-felt-border: #2A8055;
+    --panel-felt-body: #7FC8A3;
+    --panel-felt-footer: #7FC8A3;
+    --panel-wood-surface: #0F1E18;
+    --panel-wood-header: #4E2F1F;
+    --panel-wood-header-text: #F0E2D6;
+    --panel-wood-header-meta: #C9A183;
+    --panel-wood-border: #7A4A31;
+    --panel-wood-footer: #C9A183;
+    --panel-night-surface: #0A1511;
+    --panel-night-header: #152A21;
+    --panel-night-header-text: #E3C36A;
+    --panel-night-header-meta: #E3C36A;
+    --panel-night-border: #1D3A2C;
+    --panel-night-body: #FFFDF7;
+    --panel-night-footer: #B7C4BB;
+    --panel-notice-surface: #35110E;
+    --panel-notice-header: #B3261E;
+    --panel-notice-header-text: #FFFDF7;
+    --panel-notice-header-meta: #FFD7D1;
+    --panel-notice-border: #8C1D18;
+    --panel-notice-body: #F0A8A1;
+    --panel-notice-footer: #F0A8A1;
+    --badge-duty-surface: #E3C36A;
+    --badge-duty-text: #0A1511;
+    --badge-duty-border: #F4E3AE;
+    --badge-crew-surface: #0F1E18;
+    --badge-crew-text: #E3C36A;
+    --badge-crew-border: #9A7822;
+    --badge-retired-surface: #1D3A2C;
+    --badge-retired-text: #B7C4BB;
+    --badge-retired-border: #2F6B50;
+    --calendar-surface: #0F1E18;
+    --calendar-weekday: #B7C4BB;
+    --calendar-day: #FFFDF7;
+    --calendar-outside: #B7C4BB;
+    --calendar-gridline: #1D3A2C;
+    --calendar-today-surface: #35110E;
+    --calendar-today-text: #F0A8A1;
+    --calendar-today-ring: #F0A8A1;
+    --calendar-event-dot: #7FC8A3;
+    --calendar-more: #B7C4BB;
+    --calendar-selected-surface: #E3C36A;
+    --calendar-selected-text: #0A1511;
+    --event-workshop-dot: #E3C36A;
+    --event-workshop-text: #E3C36A;
+    --event-workshop-surface: #152A21;
+    --event-workshop-border: #9A7822;
+    --event-mail-dot: #B7D8F2;
+    --event-mail-text: #B7D8F2;
+    --event-mail-surface: #152A21;
+    --event-mail-border: #5B9BD5;
+    --event-sleigh-dot: #F0A8A1;
+    --event-sleigh-text: #F0A8A1;
+    --event-sleigh-surface: #152A21;
+    --event-sleigh-border: #C94A40;
+    --event-kitchen-dot: #F2C879;
+    --event-kitchen-text: #F2C879;
+    --event-kitchen-surface: #152A21;
+    --event-kitchen-border: #9A7822;
+    --event-reindeer-dot: #C9A183;
+    --event-reindeer-text: #C9A183;
+    --event-reindeer-surface: #152A21;
+    --event-reindeer-border: #7A4A31;
+    --event-mischief-dot: #E79099;
+    --event-mischief-text: #E79099;
+    --event-mischief-surface: #152A21;
+    --event-mischief-border: #8C1D18;
+    --event-weather-dot: #B7D8F2;
+    --event-weather-text: #B7D8F2;
+    --event-weather-surface: #152A21;
+    --event-weather-border: #5B9BD5;
+    --event-celebration-dot: #F0A8A1;
+    --event-celebration-text: #F0A8A1;
+    --event-celebration-surface: #152A21;
+    --event-celebration-border: #C94A40;
+    --event-star-dot: #F2C879;
+    --event-star-text: #F2C879;
+    --event-star-surface: #152A21;
+    --event-star-border: #9A7822;
+    --stamp-filed-ink: #B7D8F2;
+    --stamp-approved-ink: #7FC8A3;
+    --stamp-sealed-ink: #F0A8A1;
+    --stamp-archived-ink: #B7C4BB;
+    --elf-snowball-ink: #B7D8F2;
+    --elf-snowball-surface: #152A21;
+    --elf-snowflake-ink: #7FC8A3;
+    --elf-snowflake-surface: #152A21;
+    --elf-flower-ink: #F0A8A1;
+    --elf-flower-surface: #152A21;
+    --decor-bulb-red: #F0A8A1;
+    --decor-bulb-gold: #E3C36A;
+    --decor-bulb-green: #7FC8A3;
+    --decor-bulb-ice: #B7D8F2;
+    --holly-berry: #F0A8A1;
     --shadow-raised: 0 4px 16px rgba(0, 0, 0, 0.45);
     --shadow-floating: 0 12px 32px rgba(0, 0, 0, 0.55);
   }
@@ -243,7 +595,7 @@
     padding: var(--space-xs) 0 var(--space-lg);
     border-bottom: 3px double var(--border-subtle);
   }
-  .masthead-home { color: inherit; text-decoration: none; display: inline-flex; border-radius: var(--radius-pill); }
+  .masthead-home { color: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch-min); min-height: var(--touch-min); border-radius: var(--radius-pill); }
   .crest { width: 56px; height: 56px; color: var(--text-brass); }
   .masthead-text { flex: 1; min-width: 0; }
   .masthead-kicker {
@@ -858,6 +1210,38 @@
   .drawer-member-name, .drawer-wish-text { flex: 1; min-width: 120px; font-weight: 600; overflow-wrap: anywhere; }
   .drawer-wish-member { font-family: var(--font-mono); font-size: 0.875rem; text-transform: uppercase; color: var(--text-muted); }
   .received-count { font-family: var(--font-mono); font-size: 0.875rem; color: var(--text-muted); }
+  .drawer-member-count { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+  .retired-pages { margin-top: var(--space-sm); }
+  .retired-pages > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-min);
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--text-accent);
+  }
+  .drawer-events { list-style: none; margin: 0 0 var(--space-sm); padding: 0; display: grid; gap: 2px; }
+  .drawer-event {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--border-subtle);
+  }
+  .event-glyph { font-size: 1.25rem; line-height: 1; }
+  .drawer-event-body { flex: 1; min-width: 140px; display: grid; gap: 1px; }
+  .drawer-event-title { font-weight: 600; overflow-wrap: anywhere; }
+  .event-meta {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .event-note { font-size: 0.9rem; color: var(--text-secondary); }
+  .plain-list { margin: 0 0 var(--space-sm); padding-left: 1.2em; }
+  .plain-list li { margin-bottom: 2px; }
 
   .import-zone {
     margin-top: var(--space-sm);
@@ -1220,6 +1604,776 @@
   .letter-seal-line { position: relative; margin-top: var(--space-sm); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 
   /* ============================================================
+     v3 Elf Command Center - command bar, stamped panels, calendar
+     ============================================================ */
+
+  /* Command bar ------------------------------------------------- */
+  .masthead {
+    position: relative;
+    padding: var(--space-md) var(--space-lg) calc(var(--space-lg) + 4px);
+    border: 1px solid var(--masthead-border);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+    background: var(--masthead-surface);
+    color: var(--masthead-text);
+    box-shadow: var(--shadow-raised);
+  }
+  .masthead::after {
+    content: "";
+    position: absolute;
+    left: var(--space-lg);
+    right: var(--space-lg);
+    bottom: -7px;
+    height: 14px;
+    background-image:
+      radial-gradient(circle at 10px 7px, var(--decor-bulb-red) 0 3px, transparent 3.5px),
+      radial-gradient(circle at 34px 7px, var(--decor-bulb-gold) 0 3px, transparent 3.5px),
+      radial-gradient(circle at 58px 7px, var(--decor-bulb-green) 0 3px, transparent 3.5px),
+      radial-gradient(circle at 82px 7px, var(--decor-bulb-ice) 0 3px, transparent 3.5px);
+    background-size: 96px 14px;
+    background-repeat: repeat-x;
+    animation: festoon-glow var(--dur-twinkle) ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes festoon-glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+  .masthead-home { color: var(--masthead-meta); }
+  .crest { color: var(--masthead-meta); width: 48px; height: 48px; }
+  .masthead-kicker { color: var(--masthead-meta); }
+  .masthead-title { color: var(--masthead-text); }
+  .masthead-dateline {
+    display: inline-block;
+    margin: var(--space-2xs) 0 0;
+    padding: 2px 10px;
+    border: 1px solid var(--masthead-border);
+    border-radius: var(--radius-xs);
+    background: var(--masthead-plate-surface);
+    color: var(--masthead-plate-text);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .sleeps {
+    border-color: var(--masthead-border);
+    color: var(--masthead-meta);
+    background: rgba(255, 253, 247, 0.05);
+  }
+  .masthead-link { color: var(--masthead-meta); }
+  .masthead-link:hover { background: rgba(255, 253, 247, 0.1); }
+  .elf-badge { border-color: var(--masthead-border); color: var(--masthead-meta); }
+  .masthead-status {
+    margin: var(--space-xs) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-sm);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    color: var(--masthead-meta);
+  }
+  .status-light { display: inline-flex; align-items: center; gap: 6px; }
+  .status-light::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--decor-bulb-green);
+    box-shadow: 0 0 0 1px var(--masthead-border);
+  }
+  .status-light.is-dim::before { background: var(--decor-bulb-gold); }
+  .site-footer { border-top: 1px solid var(--panel-paper-border); }
+  .footer-volume {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.12em;
+    color: var(--text-brass);
+  }
+
+  /* The console grid ------------------------------------------- */
+  .console {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-md);
+    align-items: start;
+  }
+  .console > * { grid-column: 1 / -1; }
+  @media (min-width: 768px) {
+    .console .panel-nice, .console .panel-naughty { grid-column: span 6; }
+    .console .panel-events, .console .panel-calendar { grid-column: span 6; }
+  }
+  @media (min-width: 1024px) {
+    .console .panel-nice, .console .panel-naughty, .console .panel-action { grid-column: span 4; }
+    .console .panel-events { grid-column: span 4; }
+    .console .panel-calendar { grid-column: span 5; }
+    .console .panel-wishes { grid-column: span 3; }
+  }
+  .board-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+  .board-head .lede { max-width: 62ch; }
+
+  /* Panels ----------------------------------------------------- */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--panel-paper-border);
+    border-radius: var(--radius-lg);
+    background: var(--panel-paper-surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-raised);
+    overflow: hidden;
+  }
+  .panel-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 48px;
+    padding: var(--space-2xs) var(--space-sm);
+    background: var(--panel-paper-header);
+    color: var(--panel-paper-header-text);
+    border-bottom: 1px solid var(--panel-paper-border);
+  }
+  .panel-plate {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border: 1px solid var(--plate-border);
+    border-radius: var(--radius-xs);
+    background: var(--plate-surface);
+    color: var(--plate-text);
+    box-shadow: inset 0 0 0 1px rgba(255, 253, 247, 0.35);
+  }
+  .panel-plate .icon { width: 20px; height: 20px; }
+  .panel-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .panel-meta {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--panel-paper-header-meta);
+  }
+  .panel-body {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    min-width: 0;
+  }
+  .panel-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    padding: var(--space-xs) var(--space-md) var(--space-sm);
+    border-top: 1px dashed var(--panel-paper-border);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    color: var(--panel-paper-footer);
+  }
+  .panel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--touch-min);
+    font-weight: 700;
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+  .panel-link .icon { width: 18px; height: 18px; }
+  .panel-note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .panel-paper { background-image: repeating-linear-gradient(0deg, rgba(26, 39, 32, 0.018) 0 1px, transparent 1px 3px); }
+  .panel-paper .panel-head { background-image: linear-gradient(180deg, rgba(255, 253, 247, 0.22), transparent); }
+
+  .panel-felt {
+    border-color: var(--panel-felt-border);
+    background: var(--panel-felt-surface);
+    background-image:
+      repeating-linear-gradient(45deg, rgba(20, 96, 60, 0.05) 0 2px, transparent 2px 5px),
+      repeating-linear-gradient(-45deg, rgba(255, 253, 247, 0.05) 0 2px, transparent 2px 5px);
+  }
+  .panel-felt .panel-head {
+    background: var(--panel-felt-header);
+    color: var(--panel-felt-header-text);
+    border-bottom: 3px double var(--panel-felt-border);
+  }
+  .panel-felt .panel-head .panel-meta { color: var(--panel-felt-header-meta); }
+  .panel-felt .panel-plate { border-color: var(--panel-felt-header-meta); }
+  .panel-felt .panel-body { color: var(--panel-felt-body); }
+  .panel-felt .panel-foot { color: var(--panel-felt-footer); border-top-color: var(--panel-felt-border); }
+
+  .panel-wood { border-color: var(--panel-wood-border); background: var(--panel-wood-surface); }
+  .panel-wood .panel-head {
+    background: var(--panel-wood-header);
+    color: var(--panel-wood-header-text);
+    border-bottom: 1px solid var(--panel-wood-border);
+    background-image: repeating-linear-gradient(90deg, rgba(255, 253, 247, 0.05) 0 1px, transparent 1px 5px);
+  }
+  .panel-wood .panel-head .panel-meta { color: var(--panel-wood-header-meta); }
+  .panel-wood .panel-foot { color: var(--panel-wood-footer); border-top-color: var(--panel-wood-border); }
+  .panel-wood .panel-link { color: var(--panel-wood-footer); }
+
+  .panel-night {
+    border-color: var(--panel-night-border);
+    background: var(--panel-night-surface);
+    color: var(--panel-night-body);
+  }
+  .panel-night .panel-head {
+    background: var(--panel-night-header);
+    color: var(--panel-night-header-text);
+    border-bottom: 1px solid var(--panel-night-border);
+  }
+  .panel-night .panel-head .panel-meta { color: var(--panel-night-header-meta); }
+  .panel-night .panel-plate {
+    border-color: var(--panel-night-header-meta);
+    background: var(--panel-night-surface);
+    color: var(--panel-night-header-text);
+    box-shadow: none;
+  }
+  .panel-night .panel-foot { color: var(--panel-night-footer); border-top-color: var(--panel-night-border); }
+  .panel-night .panel-link { color: var(--panel-night-header-text); }
+
+  .panel-notice {
+    border-color: var(--panel-notice-border);
+    background: var(--panel-notice-surface);
+    color: var(--panel-notice-body);
+  }
+  .panel-notice .panel-head {
+    background: var(--panel-notice-header);
+    color: var(--panel-notice-header-text);
+    border-bottom: 1px solid var(--panel-notice-border);
+  }
+  .panel-notice .panel-head .panel-meta { color: var(--panel-notice-header-meta); }
+  .panel-notice .panel-plate { border-color: var(--panel-notice-header-meta); }
+  .panel-notice .panel-foot { color: var(--panel-notice-footer); border-top-color: var(--panel-notice-border); }
+  .panel-notice .panel-link { color: var(--panel-notice-footer); }
+
+  /* Stamps, plates and enamel badges ----------------------------- */
+  .ink-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 28px;
+    padding: 1px 10px;
+    border: 2px double currentColor;
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+    white-space: nowrap;
+  }
+  .ink-stamp.is-filed { color: var(--stamp-filed-ink); }
+  .ink-stamp.is-approved { color: var(--stamp-approved-ink); }
+  .ink-stamp.is-sealed { color: var(--stamp-sealed-ink); }
+  .ink-stamp.is-archived { color: var(--stamp-archived-ink); }
+  .enamel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding: 1px 10px;
+    border: 1px solid var(--badge-crew-border);
+    border-radius: var(--radius-pill);
+    background: var(--badge-crew-surface);
+    color: var(--badge-crew-text);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .enamel-badge.is-duty { border-color: var(--badge-duty-border); background: var(--badge-duty-surface); color: var(--badge-duty-text); }
+  .enamel-badge.is-retired { border-color: var(--badge-retired-border); background: var(--badge-retired-surface); color: var(--badge-retired-text); }
+  .enamel-badge .badge-mark { font-size: 1rem; line-height: 1; }
+
+  /* Duty strip -------------------------------------------------- */
+  .duty-body { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+  .duty-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+  }
+  .duty-until {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .duty-line {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+  }
+  .duty-sign {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Report action ----------------------------------------------- */
+  .action-panel { justify-items: stretch; }
+  .action-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 56px;
+    width: 100%;
+    padding: 10px var(--space-lg);
+    border-radius: var(--radius-pill);
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--shadow-raised);
+  }
+  .action-stamp {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* North Pole Events feed -------------------------------------- */
+  .feed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+  .feed-card { min-width: 0; }
+  .feed-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--touch-min);
+    padding: var(--space-2xs) var(--space-xs);
+    border: 1px solid var(--panel-night-border);
+    border-radius: var(--radius-sm);
+    background: rgba(255, 253, 247, 0.04);
+    color: var(--panel-night-body);
+    text-decoration: none;
+  }
+  .feed-row:hover { border-color: var(--panel-night-header-meta); text-decoration: none; }
+  .feed-glyph { font-size: 1.15rem; line-height: 1; }
+  .feed-stamp {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+    color: var(--panel-night-header-text);
+    white-space: nowrap;
+  }
+  .feed-body { min-width: 0; display: grid; gap: 1px; }
+  .feed-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed-cat {
+    justify-self: start;
+    padding: 0 8px;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--panel-night-header-text);
+  }
+  .feed-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--event-star-dot); }
+  .event-workshop .feed-dot { background: var(--event-workshop-dot); }
+  .event-mail .feed-dot { background: var(--event-mail-dot); }
+  .event-sleigh .feed-dot { background: var(--event-sleigh-dot); }
+  .event-kitchen .feed-dot { background: var(--event-kitchen-dot); }
+  .event-reindeer .feed-dot { background: var(--event-reindeer-dot); }
+  .event-mischief .feed-dot { background: var(--event-mischief-dot); }
+  .event-weather .feed-dot { background: var(--event-weather-dot); }
+  .event-celebration .feed-dot { background: var(--event-celebration-dot); }
+  .event-star .feed-dot { background: var(--event-star-dot); }
+  .panel-night .empty { color: var(--panel-night-footer); }
+
+  /* Elf Calendar ------------------------------------------------ */
+  .cal-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    flex-wrap: wrap;
+  }
+  .cal-month {
+    flex: 1;
+    min-width: 110px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    text-align: center;
+  }
+  .cal-nav {
+    display: grid;
+    place-items: center;
+    width: var(--touch-min);
+    height: var(--touch-min);
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .cal-nav:hover { background: var(--surface-sunken); }
+  .cal-chevron { width: 18px; height: 18px; }
+  .cal-chevron.is-prev { transform: rotate(180deg); }
+  .cal-today {
+    min-height: var(--touch-min);
+    padding: 4px 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .cal-today:hover { background: var(--surface-sunken); }
+  .cal-count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-brass);
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--calendar-gridline);
+    border-radius: var(--radius-sm);
+    background: var(--calendar-gridline);
+    overflow: hidden;
+    color: var(--calendar-day);
+  }
+  .cal-grid > * { background: var(--calendar-surface); }
+  .cal-weekday {
+    padding: 6px 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    color: var(--calendar-weekday);
+  }
+  .cal-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 3px 1px;
+    text-align: center;
+  }
+  .cal-num { font-family: var(--font-mono); font-size: 1rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .cal-cell.is-outside { color: var(--calendar-outside); }
+  .cal-cell.is-today { background: var(--calendar-today-surface); color: var(--calendar-today-text); box-shadow: inset 0 0 0 2px var(--calendar-today-ring); }
+  .cal-today-stamp { display: none; font-family: var(--font-mono); font-size: 0.875rem; letter-spacing: 0.04em; }
+  .cal-dots { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 8px; flex-wrap: wrap; }
+  .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--calendar-event-dot); }
+  .cal-dot.event-workshop { background: var(--event-workshop-dot); }
+  .cal-dot.event-mail { background: var(--event-mail-dot); }
+  .cal-dot.event-sleigh { background: var(--event-sleigh-dot); }
+  .cal-dot.event-kitchen { background: var(--event-kitchen-dot); }
+  .cal-dot.event-reindeer { background: var(--event-reindeer-dot); }
+  .cal-dot.event-mischief { background: var(--event-mischief-dot); }
+  .cal-dot.event-weather { background: var(--event-weather-dot); }
+  .cal-dot.event-celebration { background: var(--event-celebration-dot); }
+  .cal-dot.event-star { background: var(--event-star-dot); }
+  .cal-more { font-family: var(--font-mono); font-size: 0.875rem; color: var(--calendar-more); }
+  .cal-star { color: var(--event-star-dot); font-size: 0.9rem; line-height: 1; }
+  .cal-today-line { display: block; margin: 4px 0 0; font-size: 1rem; }
+  .cal-preview-link { display: block; border-radius: var(--radius-sm); }
+  .cal-preview-link:hover .cal-grid { border-color: var(--border-strong); }
+  .cal-preview .cal-cell { min-height: 44px; }
+
+  /* Calendar page ----------------------------------------------- */
+  .calendar-layout { display: grid; gap: var(--space-md); align-items: start; }
+  .calendar-sheet .panel-body { gap: var(--space-md); }
+  .cal-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: var(--calendar-surface);
+    color: var(--calendar-day);
+    border: 1px solid var(--calendar-gridline);
+  }
+  .cal-table caption { text-align: left; }
+  .cal-table th {
+    padding: 6px 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--calendar-weekday);
+    background: var(--calendar-surface);
+    border: 1px solid var(--calendar-gridline);
+  }
+  .cal-table td { padding: 0; border: 1px solid var(--calendar-gridline); vertical-align: top; }
+  .cal-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 48px;
+    padding: 3px 1px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+  }
+  .cal-day:hover { background: var(--surface-sunken); }
+  .cal-day:focus-visible { outline: 3px solid var(--border-focus); outline-offset: -3px; }
+  .cal-day.is-outside { color: var(--calendar-outside); }
+  .cal-day.is-today { background: var(--calendar-today-surface); color: var(--calendar-today-text); box-shadow: inset 0 0 0 2px var(--calendar-today-ring); }
+  .cal-day.is-selected { background: var(--calendar-selected-surface); color: var(--calendar-selected-text); }
+  .cal-day.is-selected .cal-dot { background: var(--calendar-selected-text); }
+  .cal-day.is-selected .cal-star, .cal-day.is-selected .cal-more { color: var(--calendar-selected-text); }
+  .cal-day.is-selected .cal-today-stamp { color: inherit; }
+  .cal-detail-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+  }
+  .cal-detail-head h2 { margin: 0; }
+  #calendar-detail-title:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+  .cal-detail-count {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-brass);
+  }
+  .calendar-rail { display: grid; gap: var(--space-md); }
+  .next-up-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+  .next-up-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--touch-min);
+    padding: var(--space-2xs) var(--space-xs);
+    border: 1px solid var(--panel-night-border);
+    border-radius: var(--radius-sm);
+    color: var(--panel-night-body);
+    text-decoration: none;
+  }
+  .next-up-row:hover { border-color: var(--panel-night-header-meta); text-decoration: none; }
+  .next-up-date { font-family: var(--font-mono); font-size: 0.875rem; letter-spacing: 0.06em; color: var(--panel-night-header-text); white-space: nowrap; }
+  .next-up-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .next-up-time { font-family: var(--font-mono); font-size: 0.875rem; color: var(--panel-night-footer); }
+  .calendar-actions { display: flex; justify-content: flex-end; margin-top: var(--space-md); }
+
+  /* Event cards ------------------------------------------------- */
+  .event-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+  .event-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-xs) var(--space-sm);
+    padding: var(--space-sm);
+    border: 1px solid var(--event-star-border);
+    border-left: 6px solid var(--event-star-dot);
+    border-radius: var(--radius-md);
+    background: var(--event-star-surface);
+    color: var(--event-star-text);
+  }
+  .event-card.event-workshop { border-color: var(--event-workshop-border); border-left-color: var(--event-workshop-dot); background: var(--event-workshop-surface); color: var(--event-workshop-text); }
+  .event-card.event-mail { border-color: var(--event-mail-border); border-left-color: var(--event-mail-dot); background: var(--event-mail-surface); color: var(--event-mail-text); }
+  .event-card.event-sleigh { border-color: var(--event-sleigh-border); border-left-color: var(--event-sleigh-dot); background: var(--event-sleigh-surface); color: var(--event-sleigh-text); }
+  .event-card.event-kitchen { border-color: var(--event-kitchen-border); border-left-color: var(--event-kitchen-dot); background: var(--event-kitchen-surface); color: var(--event-kitchen-text); }
+  .event-card.event-reindeer { border-color: var(--event-reindeer-border); border-left-color: var(--event-reindeer-dot); background: var(--event-reindeer-surface); color: var(--event-reindeer-text); }
+  .event-card.event-mischief { border-color: var(--event-mischief-border); border-left-color: var(--event-mischief-dot); background: var(--event-mischief-surface); color: var(--event-mischief-text); }
+  .event-card.event-weather { border-color: var(--event-weather-border); border-left-color: var(--event-weather-dot); background: var(--event-weather-surface); color: var(--event-weather-text); }
+  .event-card.event-celebration { border-color: var(--event-celebration-border); border-left-color: var(--event-celebration-dot); background: var(--event-celebration-surface); color: var(--event-celebration-text); }
+  .event-card.event-star { border-color: var(--event-star-border); border-left-color: var(--event-star-dot); background: var(--event-star-surface); color: var(--event-star-text); }
+  .event-plate {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-xs);
+    font-size: 1.1rem;
+  }
+  .event-body { min-width: 0; display: grid; gap: 2px; }
+  .event-title { margin: 0; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .event-meta { margin: 0; font-family: var(--font-mono); font-size: 0.875rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .event-note { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+  .event-actions { grid-column: 1 / -1; display: flex; gap: var(--space-xs); flex-wrap: wrap; justify-content: flex-end; }
+  .event-actions .btn { min-height: var(--touch-min); }
+  .event-card .btn-quiet { color: inherit; border-color: currentColor; }
+  .event-card .btn-danger { color: inherit; border-color: currentColor; }
+  .event-card .btn-danger:hover { background: rgba(255, 253, 247, 0.18); }
+  .cal-detail-empty { margin: 0; }
+
+  /* Category choice chips --------------------------------------- */
+  .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-xs); margin-top: var(--space-xs); }
+  .category-choice { position: relative; display: flex; }
+  .category-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .category-face {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: var(--touch-min);
+    padding: 4px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .category-choice input:checked + .category-face { border-color: var(--surface-accent); box-shadow: inset 0 0 0 2px var(--surface-accent); background: var(--surface-accent-soft); }
+  .category-choice input:focus-visible + .category-face { outline: 3px solid var(--border-focus); outline-offset: 2px; }
+  .category-glyph { font-size: 1.1rem; line-height: 1; }
+
+  /* Wish registry summary --------------------------------------- */
+  .wish-stats { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
+  .wish-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 2px 10px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .wish-stat strong { font-size: 1.05rem; color: var(--text-primary); }
+  .wish-stat.is-brass { border-style: solid; border-color: var(--text-brass); color: var(--text-brass); }
+  .wish-stat.is-brass strong { color: var(--text-brass); }
+  .wish-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2xs); }
+  .wish-line { display: flex; align-items: center; gap: var(--space-xs); min-width: 0; padding: 2px 0; border-bottom: 1px dotted var(--border-subtle); }
+  .wish-line:last-child { border-bottom: 0; }
+  .wish-line-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wish-line-member { font-family: var(--font-mono); font-size: 0.875rem; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+
+  /* Member page v3 ---------------------------------------------- */
+  .member-file {
+    padding: var(--space-md);
+    border: 1px solid var(--panel-paper-border);
+    border-radius: var(--radius-lg);
+    background: var(--panel-paper-surface);
+    box-shadow: var(--shadow-raised);
+  }
+  .member-file-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+    padding-bottom: var(--space-xs);
+    margin-bottom: var(--space-sm);
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+  .member-serial { font-family: var(--font-mono); font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .member-hero { display: flex; align-items: center; gap: var(--space-md); margin: 0; flex-wrap: wrap; }
+  .member-hero-text { min-width: 0; flex: 1; }
+  .member-hero h1 { margin-bottom: var(--space-2xs); overflow-wrap: anywhere; }
+  .member-stamps { display: flex; gap: var(--space-xs); flex-wrap: wrap; align-items: center; }
+  .member-console { display: grid; gap: var(--space-md); margin-top: var(--space-md); align-items: start; }
+  @media (min-width: 1024px) {
+    .member-console { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .member-console .panel-meter { grid-column: 1 / -1; }
+  }
+  .member-meter-line { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+  .member-meter-line .meter { flex: 1; min-width: 180px; }
+  .panel-wishes .wish-item { background: transparent; }
+  .panel-wishes .group-title { margin: var(--space-xs) 0 0; font-family: var(--font-mono); font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-brass); }
+  .panel-reports .report-row { background: var(--surface-raised); }
+
+  .waiting-strip {
+    flex-wrap: wrap;
+    border-radius: var(--radius-md);
+    margin: 0;
+  }
+  .waiting-strip span { white-space: nowrap; }
+
+  /* 320 px: the calendar is the single full-bleed element -------- */
+  @media (max-width: 479px) {
+    .masthead { padding: var(--space-sm) var(--space-md) var(--space-md); }
+    .masthead::after { display: none; }
+    .crest { width: 36px; height: 36px; }
+    .panel-calendar, .calendar-sheet { margin-inline: -10px; border-inline: 0; border-radius: 0; }
+    .panel-calendar .panel-body, .calendar-sheet .panel-body { padding-inline: 0; }
+    .panel-calendar .cal-toolbar, .panel-calendar .cal-today-line, .panel-calendar .cal-preview-link .cal-today-line, .panel-calendar .panel-link,
+    .calendar-sheet .cal-toolbar, .calendar-sheet .cal-today-line { margin-inline: var(--space-md); }
+    .panel-calendar .cal-grid, .calendar-sheet .cal-table { border-inline: 0; border-radius: 0; }
+    .cal-count { margin-left: 0; }
+    .feed-row { grid-template-columns: auto auto minmax(0, 1fr); }
+    .feed-cat { display: none; }
+    .panel-foot { padding-inline: var(--space-sm); }
+    .console { gap: var(--space-sm); }
+  }
+  @media (min-width: 480px) {
+    .cal-cell.is-today .cal-today-stamp, .cal-day.is-today .cal-today-stamp { display: block; }
+    .cal-cell, .cal-day { min-height: 52px; }
+  }
+  @media (min-width: 768px) {
+    .cal-detail-head { align-items: center; }
+    .cal-cell, .cal-day { min-height: 56px; }
+  }
+  @media (min-width: 1024px) {
+    .calendar-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .calendar-rail {
+      position: sticky;
+      top: var(--space-md);
+      max-height: calc(100dvh - 48px);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .panel, .cal-table, .member-file { border-width: 2px; }
+  }
+  @media (forced-colors: active) {
+    .panel, .panel-head, .panel-plate, .cal-table, .cal-day, .event-card, .ink-stamp, .enamel-badge { border: 1px solid CanvasText; }
+  }
+
+  /* ============================================================
      Motion, contrast, print
      ============================================================ */
   @media (prefers-reduced-motion: reduce) {
@@ -1291,7 +2445,7 @@
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to the ledger</a>
+<a class="skip-link" href="#main">Skip to the console</a>
 
 <svg class="sprite" aria-hidden="true" focusable="false">
   <defs>
@@ -1338,18 +2492,88 @@
       <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
       <path d="M12 6.5l1.6 3.4 3.7.5-2.7 2.5.7 3.6-3.3-1.8-3.3 1.8.7-3.6-2.7-2.5 3.7-.5L12 6.5z" fill="currentColor"></path>
     </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <path d="M3.5 9.5h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      <path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-envelope" viewBox="0 0 24 24">
+      <rect x="3" y="5.5" width="18" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-hammer" viewBox="0 0 24 24">
+      <path d="M13.5 3.5l7 7-2.5 2.5-7-7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M12 7l-8.5 8.5a1.8 1.8 0 002.5 2.5L14.5 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-sleigh" viewBox="0 0 24 24">
+      <path d="M4 5v9.5c0 2 1.5 3.5 3.5 3.5H19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      <path d="M4 8h11l3 4H4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M19 18c1.6 0 2.5-1 2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-mug" viewBox="0 0 24 24">
+      <path d="M5 7h11v8.5A4.5 4.5 0 0111.5 20h-2A4.5 4.5 0 015 15.5V7z" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      <path d="M16 9h2a2.5 2.5 0 010 5h-2" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      <path d="M8 3.5c-.8 1 .8 1.7 0 3M11.5 3.5c-.8 1 .8 1.7 0 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 4.5h6a2 2 0 012 2v13a2 2 0 00-2-2H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M20 4.5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-antler" viewBox="0 0 24 24">
+      <path d="M12 21v-7M12 14c0-3-2-4-5-5M12 14c0-3 2-4 5-5M7 9V5M17 9V5M7 7L4 4M17 7l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24">
+      <path d="M12 3a6 6 0 00-3.5 10.9c.8.6 1 1.3 1 2.1h5c0-.8.2-1.5 1-2.1A6 6 0 0012 3z" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      <path d="M9.5 18.5h5M10 21h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <path d="M4.5 9v9.5A1.5 1.5 0 006 20h12a1.5 1.5 0 001.5-1.5V9" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      <path d="M9.5 13h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-quill" viewBox="0 0 24 24">
+      <path d="M20 4c-6 .5-10 3-12 7-1 2-1.5 4-1.5 5.5L4.5 19.5 7 18c1.5 0 3.5-.5 5.5-1.5 4-2 6.5-6 7.5-12.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M8 16c2-4 5-7 9-9" fill="none" stroke="currentColor" stroke-width="1.2"></path>
+    </symbol>
+    <symbol id="i-snowflake" viewBox="0 0 24 24">
+      <path d="M12 2v20M4 7l16 10M20 7L4 17M12 6l-3-2M12 6l3-2M12 18l-3 2M12 18l3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-crystal" viewBox="0 0 24 24">
+      <path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      <circle cx="12" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+    </symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <circle cx="12" cy="7" r="2.2"></circle>
+        <circle cx="16.8" cy="10.5" r="2.2"></circle>
+        <circle cx="15" cy="16" r="2.2"></circle>
+        <circle cx="9" cy="16" r="2.2"></circle>
+        <circle cx="7.2" cy="10.5" r="2.2"></circle>
+      </g>
+      <circle cx="12" cy="12" r="1.8" fill="none" stroke="currentColor" stroke-width="1.2"></circle>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M6 17h12l-1.2-3.2V10a4.8 4.8 0 00-9.6 0v3.8L6 17z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+      <path d="M10 20a2 2 0 004 0" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+    </symbol>
   </defs>
 </svg>
 
 <div class="site">
   <header class="masthead">
-    <a class="masthead-home" href="#/" aria-label="North Pole Reporting Center - the front desk">
+    <a class="masthead-home" href="#/" aria-label="Elf Command Center - the front desk">
       <svg class="crest icon" aria-hidden="true"><use href="#i-crest"></use></svg>
     </a>
     <div class="masthead-text">
-      <p class="masthead-kicker">Office of Records &amp; Wishes</p>
-      <p class="masthead-title">North Pole Reporting Center</p>
+      <p class="masthead-kicker">North Pole Reporting Center · Office of Records &amp; Wishes</p>
+      <p class="masthead-title">Elf Command Center</p>
       <p class="masthead-dateline" id="dateline">North Pole Time</p>
+      <p class="masthead-status" aria-hidden="true">
+        <span class="status-light" id="statusStorage">Storage ready</span>
+        <span class="status-light is-dim" id="statusSound">Sound off</span>
+        <span class="status-light" id="statusDuty">Elf on duty</span>
+      </p>
+      <p class="sr-only" id="statusSummary">Storage ready. Sound off. Elf on duty.</p>
     </div>
     <div class="masthead-aside">
       <p class="sleeps" id="sleeps">Counting the sleeps…</p>
@@ -1364,6 +2588,7 @@
 
   <footer class="site-footer">
     <p class="postmark" id="postmark">Filed on this device.</p>
+    <span class="footer-volume" aria-hidden="true">VOL. IV</span>
     <a class="keyhole" href="#/grownups">
       <svg class="icon" aria-hidden="true"><use href="#i-keyhole"></use></svg>
       Grown-ups
@@ -1386,7 +2611,9 @@
      ============================================================ */
   const STORAGE_KEY = 'north-pole-command-center:v1';
   const APP_ID = 'north-pole-reporting-center';
-  const SCHEMA_VERSION = 1;
+  /* v3: events, retired members and the seed flag are additive; v2 payloads
+     (schemaVersion 1) still load and are upgraded in place. */
+  const SCHEMA_VERSION = 2;
   const RESCUE_KEY = 'north-pole-command-center:rescued';
   const MAX_IMPORT = 2 * 1024 * 1024;
 
@@ -1403,6 +2630,49 @@
   };
 
   const ELF_ORDER = ['snowball', 'snowflake', 'flower'];
+
+  const MONTH_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const WEEKDAY_SHORT = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const WEEKDAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  /* Elf signatures: engraved marks, never faces. */
+  const ELF_SIGNS = {
+    snowball: { icon: 'i-snowflake', line: 'Ink pots warm, cocoa hot. Everything gets a second look.' },
+    snowflake: { icon: 'i-crystal', line: 'Numbers checked twice. The calendar is honest.' },
+    flower: { icon: 'i-flower', line: 'Watching the door - and the dogs. Mostly the dogs.' }
+  };
+
+  const EVENT_CATEGORIES = [
+    { id: 'workshop', label: 'Workshop', icon: '🔨' },
+    { id: 'mail', label: 'Mail', icon: '✉️' },
+    { id: 'sleigh', label: 'Sleigh', icon: '🛷' },
+    { id: 'kitchen', label: 'Kitchen', icon: '🍪' },
+    { id: 'reindeer', label: 'Reindeer', icon: '🦌' },
+    { id: 'mischief', label: 'Mischief', icon: '🖋️' },
+    { id: 'weather', label: 'Weather', icon: '❄️' },
+    { id: 'celebration', label: 'Celebration', icon: '🎶' },
+    { id: 'star', label: 'Star', icon: '⭐' }
+  ];
+
+  /* Seeded December events from V3-UXR-01. Dates are the 2026 canonical
+     calendar; `recurring` events repeat every December. Seeded once. */
+  const SEED_EVENTS = [
+    { title: 'Workshop bell opens the toy season', date: '2026-12-01', icon: '🎄', category: 'workshop', recurring: true },
+    { title: 'Reindeer grooming day', date: '2026-12-03', icon: '🦌', category: 'reindeer', recurring: true },
+    { title: 'Cookie tasting in the kitchen', date: '2026-12-05', icon: '🍪', category: 'kitchen', recurring: true },
+    { title: 'Sleigh runners polished', date: '2026-12-08', icon: '🛷', category: 'sleigh', recurring: true },
+    { title: 'Ink spill leaves blue footprints', date: '2026-12-10', icon: '🖋️', category: 'mischief', recurring: false },
+    { title: 'Every snow globe shaken once', date: '2026-12-12', icon: '❄️', category: 'weather', recurring: true },
+    { title: 'Elf choir rehearses the jingle', date: '2026-12-15', icon: '🎶', category: 'celebration', recurring: true },
+    { title: 'The mailbag tips over', date: '2026-12-17', icon: '✉️', category: 'mischief', recurring: false },
+    { title: 'Reindeer flying drills', date: '2026-12-19', icon: '🦌', category: 'reindeer', recurring: true },
+    { title: 'Cocoa night for the night shift', date: '2026-12-21', icon: '☕', category: 'kitchen', recurring: true },
+    { title: 'First parcel loaded on the sleigh', date: '2026-12-23', icon: '🛷', category: 'sleigh', recurring: true },
+    { title: 'Sleigh leaves at midnight', date: '2026-12-24', icon: '⭐', category: 'celebration', recurring: true },
+    { title: 'Thank-you letters read aloud', date: '2026-12-26', icon: '✉️', category: 'workshop', recurring: true },
+    { title: 'Frost festival on the roof', date: '2026-12-30', icon: '🌨️', category: 'weather', recurring: false }
+  ];
 
   const KID_DEEDS = [
     { id: 'kid-help', label: 'Helped someone without being asked', marks: 5 },
@@ -1437,7 +2707,7 @@
     'not-json': 'That is not valid JSON. Check the file and try again.',
     'not-backup': 'This file is not a Reporting Center backup.',
     newer: 'This backup was made by a newer version of the Center. Update the app first.',
-    'no-data': 'The backup has no members, wishes or letters in it.',
+    'no-data': 'The backup has no members, wishes, letters or events in it.',
     storage: 'The mailbag is full, so the backup was not restored. Your ledger is unchanged.'
   };
 
@@ -1489,6 +2759,220 @@
     const when = d || new Date();
     return when.getFullYear() + '-' + String(when.getMonth() + 1).padStart(2, '0') + '-' + String(when.getDate()).padStart(2, '0');
   }
+
+  /* Calendar dates stay plain YYYY-MM-DD strings - never a UTC Date - so a
+     December event cannot drift into November on another device. The range
+     check is a real calendar check: Feb 31 and Feb 29 outside a leap year are
+     rejected, never stored as if they were days. */
+  function isLeapYear(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  }
+
+  function daysInMonth(year, month) {
+    return [31, isLeapYear(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] || 0;
+  }
+
+  function parseCalendarDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+    if (!match) return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (year < 1000 || month < 1 || month > 12 || day < 1) return null;
+    if (day > daysInMonth(year, month)) return null;
+    return { year: year, month: month, day: day };
+  }
+
+  function dateFromParts(year, month, day) {
+    return String(year).padStart(4, '0') + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  }
+
+  function todayKey() { return dateKey(new Date()); }
+
+  function weekdayOf(parts) {
+    return new Date(parts.year, parts.month - 1, parts.day).getDay();
+  }
+
+  /* Full weeks of the month, including the outside days that fill the grid. */
+  function monthGridCells(year, month) {
+    const offset = new Date(year, month - 1, 1).getDay();
+    const total = daysInMonth(year, month);
+    const rows = Math.ceil((offset + total) / 7);
+    const cells = [];
+    for (let i = 0; i < rows * 7; i += 1) {
+      const d = new Date(year, month - 1, 1 - offset + i);
+      cells.push({
+        key: dateFromParts(d.getFullYear(), d.getMonth() + 1, d.getDate()),
+        day: d.getDate(),
+        year: d.getFullYear(),
+        month: d.getMonth() + 1,
+        outside: d.getMonth() !== month - 1
+      });
+    }
+    return cells;
+  }
+
+  function shiftMonth(monthRef, delta) {
+    const raw = monthRef.month - 1 + delta;
+    const year = monthRef.year + Math.floor(raw / 12);
+    const month = ((raw % 12) + 12) % 12 + 1;
+    return { year: year, month: month };
+  }
+
+  function monthKey(monthRef) {
+    return MONTH_SHORT[monthRef.month - 1] + ' ' + monthRef.year;
+  }
+
+  function monthLong(monthRef) {
+    return MONTH_LONG[monthRef.month - 1] + ' ' + monthRef.year;
+  }
+
+  function fmtTimeFriendly(time) {
+    if (!time) return '';
+    const match = /^(\d{2}):(\d{2})$/.exec(time);
+    if (!match) return time;
+    const hour = Number(match[1]);
+    const minute = match[2];
+    const suffix = hour < 12 ? 'am' : 'pm';
+    const h = hour % 12 === 0 ? 12 : hour % 12;
+    return minute === '00' ? h + ' ' + suffix : h + ':' + minute + ' ' + suffix;
+  }
+
+  const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  function countWord(n) {
+    return n >= 0 && n < COUNT_WORDS.length ? COUNT_WORDS[n] : String(n);
+  }
+
+  /* The board lede is derived from the roster, never hardcoded: add or retire a
+     member and the sentence follows. */
+  function rosterLede() {
+    const roster = activeMembers();
+    if (!roster.length) return 'Reporting on an empty roster, by elf order.';
+    const kids = roster.filter((m) => m.kind === 'kid').length;
+    const pets = roster.filter((m) => m.kind !== 'kid');
+    const parts = [];
+    if (kids) parts.push(countWord(kids) + (kids === 1 ? ' child' : ' children'));
+    if (pets.length) {
+      const allDogs = pets.every((m) => m.species === 'dog');
+      parts.push(countWord(pets.length) + (pets.length === 1 ? (allDogs ? ' dog' : ' pet') : (allDogs ? ' dogs' : ' pets')));
+    }
+    const joined = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+    return 'Reporting on ' + joined + ', by elf order.';
+  }
+
+  /* The duty clerk rotates with the date - deterministic, never random. */
+  function dutyElf(now) {
+    const when = now || new Date();
+    const start = new Date(when.getFullYear(), 0, 1);
+    const dayOfYear = Math.floor((when - start) / 86400000);
+    return ELF_ORDER[((dayOfYear % ELF_ORDER.length) + ELF_ORDER.length) % ELF_ORDER.length];
+  }
+
+  function dutySerial(now) {
+    const when = now || new Date();
+    return 'DUTY-' + String(when.getMonth() + 1).padStart(2, '0') + String(when.getDate()).padStart(2, '0');
+  }
+
+  function fmtCalendarStamp(value) {
+    const parts = parseCalendarDate(value);
+    return parts ? MONTH_SHORT[parts.month - 1] + ' ' + parts.day : 'NO DATE';
+  }
+
+  /* The year is added only when the occurrence is not in this calendar year,
+     so a rolled-over recurring event never reads as a past date. */
+  function fmtOccurrenceStamp(value) {
+    const parts = parseCalendarDate(value);
+    if (!parts) return 'NO DATE';
+    return fmtCalendarStamp(value) + (parts.year === new Date().getFullYear() ? '' : ' ' + parts.year);
+  }
+
+  function fmtCalendarLong(value) {
+    const parts = parseCalendarDate(value);
+    return parts ? MONTH_LONG[parts.month - 1] + ' ' + parts.day + ', ' + parts.year : 'No date';
+  }
+
+  function fmtCalendarDayHeading(value) {
+    const parts = parseCalendarDate(value);
+    if (!parts) return 'No day selected';
+    return WEEKDAY_LONG[weekdayOf(parts)] + ', ' + MONTH_LONG[parts.month - 1] + ' ' + parts.day;
+  }
+
+  /* A recurring event keeps its month/day but appears in the asked-for year. */
+  function eventDateForYear(event, year) {
+    const parts = parseCalendarDate(event.date);
+    if (!parts) return '';
+    const when = event.recurring ? year : parts.year;
+    const key = dateFromParts(when, parts.month, parts.day);
+    return parseCalendarDate(key) ? key : '';
+  }
+
+  function eventOccursInYear(event, year) {
+    const parts = parseCalendarDate(event.date);
+    return !!parts && (event.recurring || parts.year === year);
+  }
+
+  function eventSort(a, b) {
+    return String(a.time || '99:99').localeCompare(String(b.time || '99:99')) || a.title.localeCompare(b.title);
+  }
+
+  /* Events pinned to one calendar day, soonest time first. */
+  function eventsOnDate(key) {
+    const parts = parseCalendarDate(key);
+    if (!parts) return [];
+    return state.events
+      .filter((event) => {
+        const own = parseCalendarDate(event.date);
+        if (!own) return false;
+        if (event.recurring) return own.month === parts.month && own.day === parts.day;
+        return event.date === key;
+      })
+      .sort(eventSort);
+  }
+
+  function eventsInMonth(monthRef) {
+    let count = 0;
+    state.events.forEach((event) => {
+      const own = parseCalendarDate(event.date);
+      if (!own) return;
+      if (event.recurring || own.year === monthRef.year) {
+        if (own.month === monthRef.month) count += 1;
+      }
+    });
+    return count;
+  }
+
+  /* Next occurrences from today onward: recurring events roll into next year
+     once December is past, so the strip never goes stale in January. */
+  function upcomingOccurrences(limit) {
+    const today = todayKey();
+    const todayParts = parseCalendarDate(today);
+    const list = [];
+    state.events.forEach((event) => {
+      const own = parseCalendarDate(event.date);
+      if (!own) return;
+      const years = event.recurring ? [todayParts.year, todayParts.year + 1] : [own.year];
+      years.forEach((year) => {
+        const key = event.recurring ? eventDateForYear(event, year) : event.date;
+        if (!key || key < today) return;
+        list.push({ event: event, date: key });
+      });
+    });
+    list.sort((a, b) => a.date.localeCompare(b.date) || eventSort(a.event, b.event));
+    /* One row per event: the next time it happens, never the same event twice. */
+    const seen = new Set();
+    return list.filter((occ) => {
+      if (seen.has(occ.event.id)) return false;
+      seen.add(occ.event.id);
+      return true;
+    }).slice(0, limit);
+  }
+
+  function categoryMeta(id) {
+    return EVENT_CATEGORIES.find((c) => c.id === id) || EVENT_CATEGORIES[EVENT_CATEGORIES.length - 1];
+  }
+
+  function categoryLabel(id) { return categoryMeta(id).label; }
+  function categoryIcon(id) { return categoryMeta(id).icon; }
 
   function sleepsUntilChristmas(now) {
     const today = now || new Date();
@@ -1542,8 +3026,29 @@
     lastFiled: null,
     archiveLoading: false,
     archiveReady: false,
-    archiveShown: ARCHIVE_PAGE
+    archiveShown: ARCHIVE_PAGE,
+    calMonth: null,
+    calDay: null
   };
+
+  /* The Elf Calendar anchors on December of the current year. The same month
+     state feeds the board preview and the calendar page, so stepping one steps
+     the other. */
+  function ensuredCalendar() {
+    if (!session.calMonth) {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = 12;
+      session.calMonth = { year: year, month: month };
+      session.calDay = todayKey();
+      const parts = parseCalendarDate(session.calDay);
+      if (parts.year !== year || parts.month !== month) session.calDay = dateFromParts(year, month, 1);
+    }
+    return session;
+  }
+
+  function calendarMonth() { return ensuredCalendar().calMonth; }
+  function calendarDay() { return ensuredCalendar().calDay; }
 
   function memberDefaults(name, kind, opts) {
     const extra = opts || {};
@@ -1555,7 +3060,9 @@
       avatarMotif: extra.motif || (kind === 'pet' ? 'paw' : 'star'),
       memberSince: nowIso(),
       score: 50,
-      openKnot: null
+      openKnot: null,
+      archivedAt: null,
+      archivedBy: null
     };
   }
 
@@ -1563,7 +3070,7 @@
     return {
       schemaVersion: SCHEMA_VERSION,
       app: APP_ID,
-      settings: { theme: 'system', sound: false, grownUpPin: null },
+      settings: { theme: 'system', sound: false, grownUpPin: null, seedsApplied: false },
       members: [
         memberDefaults('You', 'kid', { motif: 'star' }),
         memberDefaults('Mongo', 'pet', { motif: 'paw', species: 'dog' }),
@@ -1571,6 +3078,7 @@
       ],
       wishes: [],
       reports: [],
+      events: [],
       draft: null,
       reportSeq: 0,
       legacy: null
@@ -1594,6 +3102,7 @@
       };
       if (!openKnot.note && !openKnot.repair) openKnot = { note: 'A knot without a note', repair: '', openedAt: openKnot.openedAt };
     }
+    const archivedAt = typeof raw.archivedAt === 'string' && raw.archivedAt ? raw.archivedAt : null;
     return {
       id: typeof raw.id === 'string' && raw.id ? raw.id : uid('mem'),
       name: name,
@@ -1602,7 +3111,9 @@
       avatarMotif: ['star', 'paw', 'bone', 'snowflake'].indexOf(raw.avatarMotif) >= 0 ? raw.avatarMotif : (kind === 'pet' ? 'paw' : 'star'),
       memberSince: typeof raw.memberSince === 'string' ? raw.memberSince : nowIso(),
       score: score,
-      openKnot: openKnot
+      openKnot: openKnot,
+      archivedAt: archivedAt,
+      archivedBy: archivedAt ? (typeof raw.archivedBy === 'string' && raw.archivedBy ? raw.archivedBy : 'grown-up') : null
     };
   }
 
@@ -1621,6 +3132,36 @@
       receivedAt: received ? (typeof raw.receivedAt === 'string' ? raw.receivedAt : nowIso()) : null,
       stampedBy: received ? (typeof raw.stampedBy === 'string' ? raw.stampedBy : 'grown-up') : null
     };
+  }
+
+  /* Events are never dropped on read: an unknown category falls back to
+     `star` and a broken date stays in the store as an undated event. */
+  function normalizeEvent(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const category = EVENT_CATEGORIES.some((c) => c.id === raw.category) ? raw.category : 'star';
+    const date = parseCalendarDate(raw.date) ? raw.date : '';
+    const time = typeof raw.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time) ? raw.time : null;
+    const icon = typeof raw.icon === 'string' && raw.icon.trim() ? raw.icon.trim().slice(0, 8) : categoryIcon(category);
+    const event = {
+      id: typeof raw.id === 'string' && raw.id ? raw.id : uid('evt'),
+      title: cleanText(raw.title, 60) || 'An untitled event',
+      date: date,
+      time: time,
+      note: cleanText(raw.note, 140),
+      icon: icon,
+      category: category,
+      recurring: raw.recurring === true,
+      seeded: raw.seeded === true,
+      createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : nowIso(),
+      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : nowIso()
+    };
+    /* Forward compatibility: a field this version does not know is kept
+       verbatim, so export/import never quietly drops a newer event's data. */
+    Object.keys(raw).forEach((key) => {
+      if (Object.prototype.hasOwnProperty.call(event, key)) return;
+      Object.defineProperty(event, key, { value: raw[key], enumerable: true, writable: true, configurable: true });
+    });
+    return event;
   }
 
   function normalizeReport(raw, index) {
@@ -1675,6 +3216,7 @@
     const members = Array.isArray(raw.members) ? raw.members.map(normalizeMember).filter(Boolean) : base.members;
     const wishes = Array.isArray(raw.wishes) ? raw.wishes.map(normalizeWish).filter(Boolean) : [];
     const reports = Array.isArray(raw.reports) ? raw.reports.map(normalizeReport).filter(Boolean) : [];
+    const events = Array.isArray(raw.events) ? raw.events.map(normalizeEvent).filter(Boolean) : [];
     const maxSeq = reports.reduce((max, r) => {
       const match = /-(\d{4})$/.exec(r.number);
       return match ? Math.max(max, Number(match[1])) : max;
@@ -1686,11 +3228,13 @@
       settings: {
         theme: ['system', 'light', 'dark'].indexOf(settingsRaw.theme) >= 0 ? settingsRaw.theme : 'system',
         sound: settingsRaw.sound === true,
-        grownUpPin: /^\d{4}$/.test(pin) ? pin : null
+        grownUpPin: /^\d{4}$/.test(pin) ? pin : null,
+        seedsApplied: settingsRaw.seedsApplied === true
       },
       members: members,
       wishes: wishes,
       reports: reports,
+      events: events,
       draft: normalizeDraft(raw.draft),
       reportSeq: Number.isFinite(Number(raw.reportSeq)) ? Math.max(Math.round(Number(raw.reportSeq)), maxSeq) : maxSeq,
       legacy: raw.legacy && typeof raw.legacy === 'object' && typeof raw.legacy.raw === 'string' ? raw.legacy : null
@@ -1776,6 +3320,32 @@
     });
   }
 
+  /* Seeds are ordinary events, pinned once. The flag (and stable ids) keep a
+     reload from duplicating them; a removed seed stays removed. */
+  function seedEvents(target) {
+    if (!target || !target.settings || target.settings.seedsApplied) return false;
+    const createdAt = nowIso();
+    SEED_EVENTS.forEach((seed, i) => {
+      const id = 'evt_seed_' + String(i + 1).padStart(2, '0');
+      if (target.events.some((e) => e.id === id)) return;
+      target.events.push({
+        id: id,
+        title: seed.title,
+        date: seed.date,
+        time: null,
+        note: '',
+        icon: seed.icon,
+        category: seed.category,
+        recurring: seed.recurring === true,
+        seeded: true,
+        createdAt: createdAt,
+        updatedAt: createdAt
+      });
+    });
+    target.settings.seedsApplied = true;
+    return true;
+  }
+
   function loadState() {
     let raw;
     try {
@@ -1846,7 +3416,7 @@
     if (isLegacyPayload(data)) return { ok: true, state: migrateLegacy(text, data), legacy: true };
     if (data.app !== APP_ID) return { ok: false, reason: 'not-backup' };
     if (Number(data.schemaVersion) > SCHEMA_VERSION) return { ok: false, reason: 'newer' };
-    if (!Array.isArray(data.members) && !Array.isArray(data.wishes) && !Array.isArray(data.reports)) {
+    if (!Array.isArray(data.members) && !Array.isArray(data.wishes) && !Array.isArray(data.reports) && !Array.isArray(data.events)) {
       return { ok: false, reason: 'no-data' };
     }
     return { ok: true, state: normalizeState(data) };
@@ -1854,12 +3424,15 @@
 
   function backupSummary(snapshot) {
     const members = snapshot.members.length;
+    const retired = snapshot.members.filter((m) => !!(m && m.archivedAt)).length;
     const reports = snapshot.reports.length;
     const wishes = snapshot.wishes.length;
+    const events = Array.isArray(snapshot.events) ? snapshot.events.length : 0;
     const newest = snapshot.reports.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
-    return members + ' member' + (members === 1 ? '' : 's') + ', ' +
+    return members + ' member' + (members === 1 ? '' : 's') + (retired ? ' (' + retired + ' retired)' : '') + ', ' +
       reports + ' letter' + (reports === 1 ? '' : 's') + ', ' +
-      wishes + ' wish' + (wishes === 1 ? '' : 'es') +
+      wishes + ' wish' + (wishes === 1 ? '' : 'es') + ', ' +
+      events + ' event' + (events === 1 ? '' : 's') +
       (newest ? ' · newest letter ' + fmtStamp(newest.createdAt) : '');
   }
 
@@ -1868,6 +3441,35 @@
      ============================================================ */
   function memberById(id) {
     return state.members.find((m) => m.id === id) || null;
+  }
+
+  function isArchived(member) {
+    return !!(member && member.archivedAt);
+  }
+
+  function activeMembers() {
+    return state.members.filter((m) => !isArchived(m));
+  }
+
+  function activeMemberById(id) {
+    const member = memberById(id);
+    return member && !isArchived(member) ? member : null;
+  }
+
+  function memberDisplayName(member) {
+    if (!member) return 'Unknown member';
+    return member.name + (isArchived(member) ? ' (retired)' : '');
+  }
+
+  function sortedEvents() {
+    const monthDay = (event) => {
+      const parts = parseCalendarDate(event.date);
+      return parts ? String(parts.month).padStart(2, '0') + '-' + String(parts.day).padStart(2, '0') : '99-99';
+    };
+    return state.events.slice().sort((a, b) =>
+      monthDay(a).localeCompare(monthDay(b)) ||
+      String(a.time || '99:99').localeCompare(String(b.time || '99:99')) ||
+      a.title.localeCompare(b.title));
   }
 
   function reportsFor(memberId) {
@@ -1996,7 +3598,7 @@
   function reportRow(report, filter, current) {
     const elf = ELVES[report.elfId] || ELVES.snowball;
     const member = report.memberId ? memberById(report.memberId) : null;
-    const subject = member ? member.name : (report.subjectName || 'The household');
+    const subject = member ? memberDisplayName(member) : (report.memberId ? 'Unknown member' : (report.subjectName || 'The household'));
     const deeds = report.tasks.length;
     const status = report.legacy ? 'Old letter' : report.knot ? 'Untangling' : 'Filed';
     const href = '#/archive/' + encodeURIComponent(report.id) + (filter ? '?member=' + encodeURIComponent(filter) : '');
@@ -2017,29 +3619,193 @@
         '<p class="wish-meta"><span class="wish-stamp ' + (received ? 'is-received' : 'is-wished') + '">' + (received ? 'Received' : 'Wished') + '</span> · ' +
           fmtStamp(received ? wish.receivedAt : wish.createdAt) + (received ? ' · Stamped by a grown-up' : '') + '</p>' +
       '</div>' +
-      '<div class="wish-actions">' +
-        (received ? '<span class="stamp-badge" aria-hidden="true">STAMPED</span>' :
-          '<button type="button" class="btn btn-small btn-quiet" data-action="edit-wish" data-id="' + esc(wish.id) + '">Edit</button>' +
-          '<button type="button" class="btn btn-small btn-quiet" data-action="remove-wish" data-id="' + esc(wish.id) + '">Remove</button>' +
-          '<button type="button" class="btn btn-small btn-stamp" data-action="stamp-wish" data-id="' + esc(wish.id) + '"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg> Stamp received</button>') +
-      '</div>' +
+      (received ? '<span class="stamp-badge" aria-hidden="true">STAMPED</span>' : '') +
       '</li>';
   }
 
   /* ============================================================
      Views
      ============================================================ */
+  /* ============================================================
+     v3 console panels
+     ============================================================ */
+  function panelHead(id, title, meta, opts) {
+    const o = opts || {};
+    const plate = o.icon
+      ? '<span class="panel-plate" aria-hidden="true"><svg class="icon"><use href="#i-' + o.icon + '"></use></svg></span>'
+      : '';
+    return '<header class="panel-head">' + plate +
+      '<h2 class="panel-title" id="panel-' + id + '-title">' + title + '</h2>' +
+      (meta ? '<span class="panel-meta">' + meta + '</span>' : '') +
+      '</header>';
+  }
+
+  function dutyPanel() {
+    const elfId = dutyElf();
+    const elf = ELVES[elfId];
+    const sign = ELF_SIGNS[elfId] || ELF_SIGNS.snowball;
+    return '<section class="panel panel-felt panel-duty" aria-labelledby="panel-duty-title">' +
+      '<header class="panel-head">' +
+        '<span class="panel-plate" aria-hidden="true"><svg class="icon"><use href="#' + sign.icon + '"></use></svg></span>' +
+        '<h2 class="panel-title" id="panel-duty-title">Elf on duty</h2>' +
+        '<span class="panel-meta">' + dutySerial() + '</span>' +
+      '</header>' +
+      '<div class="panel-body duty-body">' +
+        '<p class="duty-name"><span class="enamel-badge is-duty"><span class="badge-mark" aria-hidden="true">' + elf.mark + '</span>' + esc(elf.name) + '</span>' +
+          '<span class="duty-until">until bedtime</span></p>' +
+        '<p class="duty-line">&ldquo;' + esc(sign.line) + '&rdquo;</p>' +
+        '<span class="duty-sign" aria-hidden="true">signed, ' + esc(elf.name) + '</span>' +
+      '</div>' +
+    '</section>';
+  }
+
   function listPanel(key, title, members, emptyCopy) {
-    return '<section class="list-panel list-' + key + '" aria-labelledby="list-' + key + '">' +
-      '<div class="list-head"><h2 id="list-' + key + '">' + title + '</h2><span class="count">' + members.length + '<span class="sr-only"> on this list</span></span></div>' +
-      (members.length ? '<ul class="cards">' + members.map(memberCard).join('') + '</ul>' : '<p class="empty">' + emptyCopy + '</p>') +
-      '</section>';
+    const meta = key === 'naughty' ? members.length + ' UNTANGLING' : members.length + ' ON FILE';
+    return '<section class="panel panel-' + (key === 'naughty' ? 'notice' : 'paper') + ' panel-' + key + ' list-panel list-' + key + '" aria-labelledby="panel-' + key + '-title">' +
+      panelHead(key, title, meta, { icon: key === 'naughty' ? 'seal' : 'star' }) +
+      '<div class="panel-body">' +
+        (members.length ? '<ul class="cards">' + members.map(memberCard).join('') + '</ul>' : '<p class="empty">' + emptyCopy + '</p>') +
+      '</div>' +
+    '</section>';
+  }
+
+  function waitingPanel(waiting) {
+    if (!waiting.length) return '';
+    return '<section class="panel panel-paper panel-waiting" aria-labelledby="panel-waiting-title">' +
+      panelHead('waiting', 'Waiting for a first report', waiting.length + ' PENDING', { icon: 'bell' }) +
+      '<div class="panel-body"><p class="waiting-strip">' +
+        '<svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>' +
+        '<strong>Waiting for a first report</strong>' +
+        waiting.map((m) => '<span>' + esc(m.name) + ' - awaiting a first page</span>').join('') +
+      '</p></div></section>';
+  }
+
+  function actionPanel() {
+    const last = state.reports.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+    return '<section class="panel panel-felt panel-action" aria-labelledby="panel-action-title">' +
+      panelHead('action', 'The Report Desk', 'OPEN', { icon: 'seal' }) +
+      '<div class="panel-body action-panel">' +
+        '<a class="btn btn-primary action-seal" href="#/compose"><svg class="icon" aria-hidden="true"><use href="#i-seal"></use></svg> File a report</a>' +
+        '<p class="action-stamp">' + (last ? 'Last filed: ' + esc(last.number) + ' · ' + fmtStamp(last.createdAt) : 'No reports yet - the first page is blank on purpose.') + '</p>' +
+        '<a class="panel-link" href="#/archive">Read the archive</a>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function feedRow(occ) {
+    const cat = categoryMeta(occ.event.category);
+    return '<li class="feed-card event-' + occ.event.category + '">' +
+      '<a class="feed-row" href="#/calendar?day=' + encodeURIComponent(occ.date) + '">' +
+        '<span class="feed-dot" aria-hidden="true"></span>' +
+        '<span class="feed-glyph" aria-hidden="true">' + esc(occ.event.icon) + '</span>' +
+        '<span class="feed-body"><span class="feed-stamp">' + fmtOccurrenceStamp(occ.date) + (occ.event.time ? ' · ' + esc(occ.event.time) : '') + '</span>' +
+          '<span class="feed-title" dir="auto">' + esc(occ.event.title) + '</span></span>' +
+        '<span class="feed-cat">' + esc(cat.label) + '</span>' +
+      '</a></li>';
+  }
+
+  function eventsPanel() {
+    const next = upcomingOccurrences(5);
+    return '<section class="panel panel-night panel-events" aria-labelledby="panel-events-title">' +
+      panelHead('events', 'North Pole Events', monthKey(calendarMonth()), { icon: 'envelope' }) +
+      '<div class="panel-body">' +
+        (next.length
+          ? '<ul class="feed-list">' + next.map(feedRow).join('') + '</ul>'
+          : '<p class="empty">The calendar is clear. Even elves rest.</p>') +
+      '</div>' +
+      '<div class="panel-foot"><a class="panel-link" href="#/calendar">Open the calendar</a>' +
+        '<span class="panel-note" aria-hidden="true">' + eventsInMonth(calendarMonth()) + ' pinned</span></div>' +
+    '</section>';
+  }
+
+  function calendarDots(events) {
+    const max = 3;
+    const shown = events.slice(0, max).map((e) => '<span class="cal-dot event-' + e.category + '"></span>').join('');
+    const extra = events.length - max;
+    return shown + (extra > 0 ? '<span class="cal-more">+' + extra + '</span>' : '');
+  }
+
+  function previewCell(c) {
+    const events = c.outside ? [] : eventsOnDate(c.key);
+    const isToday = c.key === todayKey();
+    const isXmas = c.month === 12 && c.day === 25;
+    return '<span class="cal-cell' + (c.outside ? ' is-outside' : '') + (isToday ? ' is-today' : '') + '">' +
+      '<span class="cal-num">' + c.day + '</span>' +
+      (isXmas ? '<span class="cal-star" aria-hidden="true">★</span>' : '') +
+      (isToday ? '<span class="cal-today-stamp" aria-hidden="true">TODAY</span>' : '') +
+      (events.length ? '<span class="cal-dots">' + calendarDots(events) + '</span>' : '') +
+    '</span>';
+  }
+
+  function todayLine() {
+    const events = eventsOnDate(todayKey());
+    if (!events.length) return 'Today: A quiet day at the Pole.';
+    return 'Today: ' + esc(events[0].title) + (events[0].time ? ' at ' + esc(fmtTimeFriendly(events[0].time)) : '');
+  }
+
+  /* Month steppers: engraved line chevrons, never a bare punctuation glyph. */
+  function calNavButton(action, label, previous) {
+    return '<button type="button" class="cal-nav" data-action="' + action + '" aria-label="' + label + '">' +
+      '<svg class="icon cal-chevron' + (previous ? ' is-prev' : '') + '" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>' +
+    '</button>';
+  }
+
+  function calendarPanel() {
+    const month = calendarMonth();
+    const cells = monthGridCells(month.year, month.month);
+    return '<section class="panel panel-wood panel-calendar" aria-labelledby="panel-calendar-title">' +
+      panelHead('calendar', 'Elf Calendar', monthKey(month), { icon: 'calendar' }) +
+      '<div class="panel-body">' +
+        '<div class="cal-toolbar">' +
+          calNavButton('calendar-prev', 'Previous month', true) +
+          '<p class="cal-month">' + monthLong(month) + '</p>' +
+          calNavButton('calendar-next', 'Next month', false) +
+        '</div>' +
+        '<a class="cal-preview-link" href="#/calendar">' +
+          '<span class="sr-only">Open the Elf Calendar for ' + monthLong(month) + '. </span>' +
+          '<span class="cal-grid" aria-hidden="true">' +
+            WEEKDAY_SHORT.map((d) => '<span class="cal-weekday">' + d + '</span>').join('') +
+            cells.map(previewCell).join('') +
+          '</span>' +
+          '<span class="cal-today-line">' + todayLine() + '</span>' +
+        '</a>' +
+      '</div>' +
+      '<div class="panel-foot"><a class="panel-link" href="#/calendar">Open the Elf Calendar</a>' +
+        '<span class="panel-note" aria-hidden="true">' + eventsInMonth(month) + ' pinned</span></div>' +
+    '</section>';
+  }
+
+  function wishesPanel() {
+    const wished = state.wishes.filter((w) => w.status === 'wished');
+    const received = state.wishes.filter((w) => w.status === 'received');
+    const newest = state.wishes.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 2);
+    const firstWithWishes = activeMembers().find((m) => wishesFor(m.id).length);
+    const href = firstWithWishes ? '#/member/' + encodeURIComponent(firstWithWishes.id) : '#/archive';
+    return '<section class="panel panel-paper panel-wishes" aria-labelledby="panel-wishes-title">' +
+      panelHead('wishes', 'Wish Registry', (wished.length + received.length) + ' ON FILE', { icon: 'star' }) +
+      '<div class="panel-body">' +
+        '<div class="wish-stats">' +
+          '<span class="wish-stat">Wished <strong>' + wished.length + '</strong></span>' +
+          '<span class="wish-stat is-brass">Received <strong>' + received.length + '</strong></span>' +
+        '</div>' +
+        (newest.length
+          ? '<ul class="wish-lines">' + newest.map((w) => {
+              const m = memberById(w.memberId);
+              return '<li class="wish-line"><span aria-hidden="true">' + esc(w.sticker || '🎁') + '</span>' +
+                '<span class="wish-line-text" dir="auto">' + esc(w.text) + '</span>' +
+                '<span class="wish-line-member">' + esc(m ? m.name : 'Unknown') + '</span></li>';
+            }).join('') + '</ul>'
+          : '<p class="empty">The registry is empty. The elves are sharpening their pencils.</p>') +
+      '</div>' +
+      (state.wishes.length ? '<div class="panel-foot"><a class="panel-link" href="' + href + '">Open the registry</a></div>' : '') +
+    '</section>';
   }
 
   function viewBoard() {
-    const nice = state.members.filter((m) => !m.openKnot);
-    const naughty = state.members.filter((m) => m.openKnot);
-    const waiting = state.members.filter((m) => !m.openKnot && reportsFor(m.id).length === 0);
+    const roster = activeMembers();
+    const nice = roster.filter((m) => !m.openKnot);
+    const naughty = roster.filter((m) => m.openKnot);
+    const waiting = roster.filter((m) => !m.openKnot && reportsFor(m.id).length === 0);
     const legacyNotice = state.legacy && state.legacy.noticed !== true
       ? '<aside class="notice"><p><strong>The old ledger was bound into this one.</strong> Your old marks, letters and names are kept in the back pages - nothing was thrown away.</p><button type="button" class="btn btn-small btn-quiet" data-action="dismiss-legacy">Thank you, elves</button></aside>'
       : '';
@@ -2047,16 +3813,28 @@
       ? '<aside class="welcome-letter" aria-labelledby="welcome-title"><p class="stamp">A letter from Snowball · North Pole</p><h2 id="welcome-title">Welcome to the Reporting Center</h2><p>I am Snowball, and I keep the ink pots warm. Every good deed, every wish, every knot gets a page here. File the first report and the ledger starts to remember.</p></aside>'
       : '';
     return '<section class="view board" data-view="board">' +
-      '<div class="view-head"><p class="kicker">Front desk</p><h1 tabindex="-1">The Lists</h1><p class="lede">' + elfCopy('Every kid, every dog, one honest ledger.', 'The elves are filing quietly. Watch your step - and mind the ink.') + '</p></div>' +
+      '<div class="view-head board-head">' +
+        '<div><p class="kicker">Elf Command Center · Front desk</p><h1 tabindex="-1">The Lists</h1>' +
+        '<p class="lede">' + elfCopy(rosterLede(), 'The elves are filing quietly. Watch your step - and mind the ink.') + '</p></div>' +
+        '<span class="ink-stamp is-filed" aria-hidden="true">Front desk open</span>' +
+      '</div>' +
       legacyNotice +
       welcome +
-      '<div class="lists">' +
-        listPanel('nice', 'Nice List', nice, 'No one here yet. A grown-up can add a member from the brass drawer.') +
+      '<div class="console">' +
+        dutyPanel() +
+        listPanel('nice', 'Nice List', nice, 'No pages on the Nice List yet.') +
         listPanel('naughty', 'Naughty List', naughty, 'Nobody here. The ink is dry.') +
+        actionPanel() +
+        waitingPanel(waiting) +
+        eventsPanel() +
+        calendarPanel() +
+        wishesPanel() +
       '</div>' +
-      (waiting.length ? '<p class="waiting-strip"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg> Waiting for a first report: ' + waiting.map((m) => esc(m.name)).join(', ') + '</p>' : '') +
-      '<div class="board-actions"><a class="btn btn-primary btn-seal" href="#/compose"><svg class="icon" aria-hidden="true"><use href="#i-seal"></use></svg> File a report</a></div>' +
       '</section>';
+  }
+
+  function memberSerial(member) {
+    return 'PAGE ' + String(member.id || 'mem').slice(-4).toUpperCase() + ' · VOL. IV';
   }
 
   function viewMember(id) {
@@ -2067,32 +3845,202 @@
     const wished = wishes.filter((w) => w.status === 'wished');
     const received = wishes.filter((w) => w.status === 'received');
     const st = statusOf(member);
+    const retired = isArchived(member);
+    const score = clamp(Math.round(member.score), 0, 100);
+    const kindStamp = member.kind === 'pet' ? 'Pet · ' + String(member.species || 'dog').toUpperCase() : 'Kid';
     return '<section class="view member-view" data-view="member">' +
       '<a class="back-link" href="#/"><svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg> The Lists</a>' +
-      '<header class="member-hero">' + avatar(member, 'avatar-xl') +
-        '<div class="member-hero-text">' +
-          '<p class="kicker">' + kindLabel(member) + ' · Member since ' + fmtMonthYear(member.memberSince) + '</p>' +
-          '<h1 tabindex="-1" dir="auto">' + esc(member.name) + '</h1>' +
-          '<p class="chip-row">' + chip(st) + '</p>' +
+      '<header class="member-file">' +
+        '<div class="member-file-top">' +
+          '<span class="kicker">Household page</span>' +
+          '<span class="member-serial">' + esc(memberSerial(member)) + '</span>' +
+        '</div>' +
+        '<div class="member-hero">' + avatar(member, 'avatar-xl') +
+          '<div class="member-hero-text">' +
+            '<h1 tabindex="-1" dir="auto">' + esc(member.name) + '</h1>' +
+            '<p class="chip-row">' + chip(st) +
+              (retired ? '<span class="enamel-badge is-retired"><svg class="icon" aria-hidden="true"><use href="#i-archive"></use></svg>Retired</span>' : '') +
+              '<span class="ink-stamp is-filed">' + esc(kindStamp) + '</span>' +
+            '</p>' +
+          '</div>' +
+          '<span class="ink-stamp ' + (retired ? 'is-archived' : 'is-approved') + '" aria-hidden="true">' + (retired ? 'Archived' : 'Approved') + '</span>' +
+        '</div>' +
+        '<p class="member-serial">On the books since ' + esc(fmtMonthYear(member.memberSince)) + '</p>' +
+      '</header>' +
+      (retired ? '<p class="notice"><strong>This page is retired.</strong> The history is kept.</p>' : '') +
+      '<div class="member-console">' +
+        '<section class="panel panel-paper panel-meter" aria-labelledby="panel-meter-title">' +
+          panelHead('meter', 'Elf observations', score + ' / 100', { icon: 'quill' }) +
+          '<div class="panel-body">' +
+            '<div class="member-meter-line">' + meter(member) + '</div>' +
+            '<p class="reason">' + esc(reasonFor(member, reports[0])) + '</p>' +
+            '<details class="disclosure"><summary>What the elves look at</summary><p>Kind deeds and clean reports fill the meter. A knot does not subtract marks - it waits in the Naughty List until a repair is filed. Wishes move the registry, not the rating.</p></details>' +
+          '</div>' +
+        '</section>' +
+        '<section class="panel panel-paper panel-wishes" aria-labelledby="panel-wishes-page-title">' +
+          panelHead('wishes-page', 'Wish registry', wishes.length + ' ON FILE', { icon: 'star' }) +
+          '<div class="panel-body">' +
+            '<p class="compose-helper">The elves keep this list. Only their ink writes here.</p>' +
+            (wished.length
+              ? '<h3 class="group-title">Wished for <span class="count">' + wished.length + '</span></h3><ul class="wish-list">' + wished.map(wishItem).join('') + '</ul>'
+              : '<p class="empty">No wishes on the registry yet. The elves are sharpening their pencils.</p>') +
+            (received.length
+              ? '<h3 class="group-title">Received <span class="count">' + received.length + '</span></h3><ul class="wish-list">' + received.map(wishItem).join('') + '</ul>'
+              : '<p class="empty quiet">Nothing received yet - that is the best kind of waiting.</p>') +
+          '</div>' +
+        '</section>' +
+        '<section class="panel panel-paper panel-reports" aria-labelledby="panel-reports-title">' +
+          panelHead('reports', 'Reports about ' + esc(member.name), reports.length + ' ON FILE', { icon: 'envelope' }) +
+          '<div class="panel-body">' +
+            (reports.length ? '<ul class="report-list">' + reports.map((r) => reportRow(r)).join('') + '</ul>' : '<p class="empty">No reports yet. The first page is blank on purpose.</p>') +
+            '<div class="button-row">' +
+              (retired ? '' : '<a class="btn btn-small btn-primary" href="#/compose?member=' + encodeURIComponent(member.id) + '">File a report</a>') +
+              '<a class="btn btn-small btn-quiet" href="#/archive">Open the archive for all letters</a>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* ============================================================
+     The Elf Calendar page
+     ============================================================ */
+  function calendarCellLabel(c, month) {
+    const parts = parseCalendarDate(c.key);
+    const events = c.outside ? [] : eventsOnDate(c.key);
+    let label = WEEKDAY_LONG[weekdayOf(parts)] + ', ' + MONTH_LONG[parts.month - 1] + ' ' + parts.day;
+    label += ' - ' + events.length + ' ' + (events.length === 1 ? 'event' : 'events');
+    if (c.month === 12 && c.day === 25) label += ' - Christmas Day';
+    if (c.key === todayKey()) label += ' - today';
+    if (c.key === calendarDay()) label += ' - selected';
+    if (c.outside) label += ' - outside ' + MONTH_LONG[month.month - 1];
+    return label;
+  }
+
+  function calendarTable(month) {
+    const cells = monthGridCells(month.year, month.month);
+    const rows = [];
+    for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
+    const selected = calendarDay();
+    const tabStop = cells.some((c) => c.key === selected) ? selected : (cells.find((c) => !c.outside) || cells[0]).key;
+    return '<table class="cal-table" role="grid" aria-labelledby="cal-month-label" data-cal-grid>' +
+      '<caption class="sr-only">' + monthLong(month) + '</caption>' +
+      '<thead aria-hidden="true"><tr>' + WEEKDAY_SHORT.map((d) => '<th scope="col">' + d + '</th>').join('') + '</tr></thead>' +
+      '<tbody>' + rows.map((row) => '<tr>' + row.map((c) => {
+        const events = c.outside ? [] : eventsOnDate(c.key);
+        const isToday = c.key === todayKey();
+        const isXmas = c.month === 12 && c.day === 25;
+        return '<td role="gridcell">' +
+          '<button type="button" class="cal-day' + (c.outside ? ' is-outside' : '') + (isToday ? ' is-today' : '') + (c.key === selected ? ' is-selected' : '') + '"' +
+            ' data-action="select-day" data-day="' + c.key + '" tabindex="' + (c.key === tabStop ? '0' : '-1') + '"' +
+            (isToday ? ' aria-current="date"' : '') + '>' +
+            '<span class="sr-only">' + esc(calendarCellLabel(c, month)) + '. </span>' +
+            '<span class="cal-num">' + c.day + '</span>' +
+            (isXmas ? '<span class="cal-star" aria-hidden="true">★</span>' : '') +
+            (isToday ? '<span class="cal-today-stamp" aria-hidden="true">TODAY</span>' : '') +
+            (events.length ? '<span class="cal-dots">' + calendarDots(events) + '</span>' : '') +
+          '</button></td>';
+      }).join('') + '</tr>').join('') + '</tbody></table>';
+  }
+
+  function eventCard(event, dayKey, withActions) {
+    const cat = categoryMeta(event.category);
+    const meta = [cat.label.toUpperCase(), fmtCalendarStamp(dayKey), event.time || 'no time'].join(' · ');
+    return '<li class="event-card event-' + event.category + '" data-event-id="' + esc(event.id) + '">' +
+      '<span class="event-plate" aria-hidden="true">' + esc(event.icon) + '</span>' +
+      '<div class="event-body">' +
+        '<h3 class="event-title" dir="auto">' + esc(event.title) + '</h3>' +
+        '<p class="event-meta">' + esc(meta) + (event.seeded ? ' · SEEDED' : '') + '</p>' +
+        (event.note ? '<p class="event-note">' + esc(event.note) + '</p>' : '') +
+      '</div>' +
+      (withActions
+        ? '<div class="event-actions">' +
+            '<button type="button" class="btn btn-small btn-quiet" data-action="edit-event" data-id="' + esc(event.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-small btn-danger" data-action="remove-event" data-id="' + esc(event.id) + '">Remove</button>' +
+          '</div>'
+        : '') +
+    '</li>';
+  }
+
+  function calendarDetail(month) {
+    const selected = calendarDay();
+    const parts = parseCalendarDate(selected);
+    const inMonth = parts.year === month.year && parts.month === month.month;
+    const events = inMonth ? eventsOnDate(selected) : [];
+    const body = !inMonth
+      ? '<p class="cal-detail-empty">This day is in ' + MONTH_LONG[parts.month - 1] + '. Open that month to read it.</p>' +
+        '<p><a class="btn btn-small btn-quiet" href="#/calendar?day=' + selected + '">Open ' + MONTH_LONG[parts.month - 1] + '</a></p>'
+      : events.length
+        ? '<ul class="event-list">' + events.map((e) => eventCard(e, selected, session.unlocked)).join('') + '</ul>'
+        : '<p class="cal-detail-empty">A quiet day at the Pole. Even elves rest.</p>';
+    return '<section class="panel panel-paper cal-detail" aria-labelledby="calendar-detail-title">' +
+      '<header class="panel-head">' +
+        '<span class="panel-plate" aria-hidden="true"><svg class="icon"><use href="#i-quill"></use></svg></span>' +
+        '<div class="cal-detail-head">' +
+          '<h2 class="panel-title" id="calendar-detail-title" tabindex="-1">' + esc(fmtCalendarDayHeading(selected)) + '</h2>' +
+          '<span class="cal-detail-count">' + (inMonth ? events.length + ' ' + (events.length === 1 ? 'event' : 'events') : 'Another page') + '</span>' +
         '</div>' +
       '</header>' +
-      meter(member) +
-      '<p class="reason">' + esc(reasonFor(member, reports[0])) + '</p>' +
-      '<details class="disclosure"><summary>What moves the meter?</summary><p>Kind deeds and clean reports fill the meter. A knot does not subtract marks - it waits in the Naughty List until a repair is filed. Wishes move the registry, not the rating.</p></details>' +
-      '<section class="section-block" aria-labelledby="wishes-title">' +
-        '<div class="section-head"><h2 id="wishes-title">Christmas wishes</h2><button type="button" class="btn btn-small" data-action="add-wish" data-member="' + esc(member.id) + '">+ Add a wish</button></div>' +
-        (wished.length
-          ? '<h3 class="group-title">Wished for <span class="count">' + wished.length + '</span></h3><ul class="wish-list">' + wished.map(wishItem).join('') + '</ul>'
-          : '<p class="empty">No wishes on the registry yet. What would you ask for?</p>') +
-        (received.length
-          ? '<h3 class="group-title">Received <span class="count">' + received.length + '</span></h3><ul class="wish-list">' + received.map(wishItem).join('') + '</ul>'
-          : '<p class="empty quiet">Nothing received yet - that is the best kind of waiting.</p>') +
-      '</section>' +
-      '<section class="section-block" aria-labelledby="reports-title">' +
-        '<div class="section-head"><h2 id="reports-title">Reports about ' + esc(member.name) + '</h2><a class="btn btn-small btn-quiet" href="#/compose?member=' + encodeURIComponent(member.id) + '">File a report</a></div>' +
-        (reports.length ? '<ul class="report-list">' + reports.map(reportRow).join('') + '</ul>' : '<p class="empty">No reports yet. The first page is blank on purpose.</p>') +
-        '<a class="text-link" href="#/archive">Open the archive for all letters</a>' +
-      '</section>' +
+      '<div class="panel-body">' + body + '</div>' +
+    '</section>';
+  }
+
+  function nextUpPanel(month) {
+    const next = upcomingOccurrences(3);
+    return '<section class="panel panel-night next-up" aria-labelledby="next-up-title">' +
+      '<header class="panel-head">' +
+        '<span class="panel-plate" aria-hidden="true"><svg class="icon"><use href="#i-bell"></use></svg></span>' +
+        '<h2 class="panel-title" id="next-up-title">Next up</h2>' +
+        '<span class="panel-meta">' + monthKey(month) + '</span>' +
+      '</header>' +
+      '<div class="panel-body">' +
+        (next.length
+          ? '<ul class="next-up-list">' + next.map((occ) => '<li class="event-' + occ.event.category + '">' +
+              '<a class="next-up-row" href="#/calendar?day=' + encodeURIComponent(occ.date) + '">' +
+                '<span class="feed-dot" aria-hidden="true"></span>' +
+                '<span class="next-up-date">' + fmtOccurrenceStamp(occ.date) + '</span>' +
+                '<span class="next-up-title" dir="auto">' + esc(occ.event.title) +
+                  (occ.event.time ? ' <span class="next-up-time">' + esc(occ.event.time) + '</span>' : '') + '</span>' +
+              '</a></li>').join('') + '</ul>'
+          : '<p class="empty">No more events this month. The calendar turns to January.</p>' +
+            calNavButton('calendar-next', 'Next month', false)) +
+      '</div>' +
+    '</section>';
+  }
+
+  function viewCalendar() {
+    const month = calendarMonth();
+    const count = eventsInMonth(month);
+    const addAffordance = session.unlocked
+      ? '<button type="button" class="btn btn-primary" data-action="add-event"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg> Add an event</button>'
+      : '<a class="btn btn-quiet" href="#/grownups"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg> Elves: add an event</a>';
+    return '<section class="view calendar-view" data-view="calendar">' +
+      '<div class="view-head">' +
+        '<p class="kicker">Elf Command Center · Wall calendar</p>' +
+        '<h1 tabindex="-1">The Elf Calendar</h1>' +
+        '<p class="lede">December at the Pole. Pinned by the elves, read by everyone.</p>' +
+      '</div>' +
+      '<div class="calendar-layout">' +
+        '<section class="panel panel-wood calendar-sheet" aria-labelledby="panel-calendar-page-title">' +
+          panelHead('calendar-page', 'Elf Calendar', count + ' EVENTS PINNED', { icon: 'calendar' }) +
+          '<div class="panel-body">' +
+            '<div class="cal-toolbar">' +
+              calNavButton('calendar-prev', 'Previous month', true) +
+              '<p class="cal-month" id="cal-month-label">' + monthLong(month) + '</p>' +
+              calNavButton('calendar-next', 'Next month', false) +
+              '<button type="button" class="cal-today" data-action="calendar-today">Today</button>' +
+            '</div>' +
+            calendarTable(month) +
+            '<p class="cal-today-line">' + todayLine() + '</p>' +
+          '</div>' +
+        '</section>' +
+        '<div class="calendar-rail">' +
+          nextUpPanel(month) +
+          calendarDetail(month) +
+        '</div>' +
+      '</div>' +
+      '<div class="calendar-actions">' + addAffordance + '</div>' +
     '</section>';
   }
 
@@ -2110,7 +4058,7 @@
   function archiveLetter(report, filter) {
     const elf = ELVES[report.elfId] || ELVES.snowball;
     const member = report.memberId ? memberById(report.memberId) : null;
-    const subject = member ? member.name : (report.subjectName || 'The household');
+    const subject = member ? memberDisplayName(member) : (report.memberId ? 'Unknown member' : (report.subjectName || 'The household'));
     const backHref = '#/archive' + (filter ? '?member=' + encodeURIComponent(filter) : '');
     const tasks = report.tasks.length
       ? '<ul class="letter-tasks">' + report.tasks.map((t) => '<li>' + esc(t.label) + (t.marks ? '<span class="marks">+' + t.marks + '</span>' : '') + '</li>').join('') + '</ul>'
@@ -2135,7 +4083,7 @@
         '<div class="letter-sign">' + elf.mark + ' ' + esc(elf.name) + '<span>North Pole Reporting Center</span></div>' +
         '<div class="seal" aria-hidden="true"><span>NP</span></div>' +
         '<p class="letter-seal-line">Wax seal · ' + esc(report.number) + '</p>' +
-        '<p class="letter-lock">Filed in ink. Ask a grown-up if something is wrong.</p>' +
+        '<p class="letter-lock">Filed in ink. The front desk can check anything that looks wrong.</p>' +
       '</div>' +
       '<div class="button-row"><a class="btn btn-quiet" href="' + backHref + '">Back to the archive</a>' +
         '<button type="button" class="btn btn-quiet" data-action="print-letter">Print</button></div>' +
@@ -2159,7 +4107,7 @@
   }
 
   function archiveFilterChips(active) {
-    const chips = [{ id: null, label: 'Everyone' }].concat(state.members.map((m) => ({ id: m.id, label: m.name })));
+    const chips = [{ id: null, label: 'Everyone' }].concat(state.members.map((m) => ({ id: m.id, label: memberDisplayName(m) })));
     const activeIndex = Math.max(0, chips.findIndex((c) => c.id === (active || null)));
     return '<nav class="filter-row" aria-label="Filter letters by member" data-roving>' +
       chips.map((c, i) => '<a class="filter-chip" href="#/archive' + (c.id ? '?member=' + encodeURIComponent(c.id) : '') + '"' +
@@ -2200,12 +4148,12 @@
     const activeMember = filter ? memberById(filter) : null;
     const more = filtered.length - visible.length;
     return '<div class="view-head"><p class="kicker">The mail room</p><h1 tabindex="-1">The Archive</h1><p class="lede">' +
-        elfCopy('Every letter the elves have filed, newest first.', 'Filed by elves who would rather not be noticed. Read quietly.') + '</p></div>' +
+        elfCopy('Filed letters, shelf by shelf - newest first.', 'Filed by elves who would rather not be noticed. Read quietly.') + '</p></div>' +
       archiveFilterChips(filter) +
       (all.length
         ? (filtered.length
           ? '<p class="archive-count" role="status">' + filtered.length + ' letter' + (filtered.length === 1 ? '' : 's') +
-            (activeMember ? ' about ' + esc(activeMember.name) : '') + ', newest first.</p>' +
+            (activeMember ? ' about ' + esc(memberDisplayName(activeMember)) : '') + ', newest first.</p>' +
             groups.map((group) => '<section class="archive-month" aria-labelledby="month-' + esc(group.key) + '">' +
               '<h2 id="month-' + esc(group.key) + '">' + esc(group.label) + ' <span class="count">' + group.items.length + '</span></h2>' +
               '<ul class="report-list">' + group.items.map((r) => reportRow(r, filter, r.id === openId)).join('') + '</ul>' +
@@ -2245,7 +4193,7 @@
   function composeAllowedStep(requested) {
     const d = state.draft || {};
     let allowed = 1;
-    if (d.memberId && memberById(d.memberId)) allowed = 2;
+    if (d.memberId && activeMemberById(d.memberId)) allowed = 2;
     if (allowed === 2 && (((d.taskIds || []).length) || (d.knotOpen && cleanText(d.knotNote, MAX_KNOT) && cleanText(d.knotRepair, MAX_KNOT)))) allowed = 3;
     if (allowed === 3) allowed = 4;
     return Math.min(requested, allowed);
@@ -2270,7 +4218,7 @@
     const d = state.draft || {};
     const fromMember = currentRoute && currentRoute.name === 'compose' ? currentRoute.member : null;
     const chosen = d.memberId || fromMember || null;
-    const cards = state.members.map((m) => {
+    const cards = activeMembers().map((m) => {
       const checked = chosen === m.id;
       return '<label class="subject-card"><input type="radio" name="subject" value="' + esc(m.id) + '" data-subject-radio' + (checked ? ' checked' : '') + '>' +
         '<span class="subject-face">' + avatar(m) +
@@ -2278,12 +4226,12 @@
           '<span class="subject-meta">' + (m.kind === 'pet' ? 'Dog' : 'Kid') + '</span>' +
         '</span></label>';
     }).join('');
-    const canContinue = !!chosen && !!memberById(chosen);
+    const canContinue = !!chosen && !!activeMemberById(chosen);
     return draftRestoreNotice() +
       '<form class="compose-card" data-form="compose-subject" novalidate>' +
-        '<h2>Who is this report about?</h2>' +
+        '<h2>Reporting on…</h2>' +
         '<p class="compose-helper">Choose one member of the household. One report, one subject.</p>' +
-        '<fieldset class="subject-fieldset"><legend class="sr-only">Who is this report about?</legend><div class="subject-grid">' + cards + '</div></fieldset>' +
+        '<fieldset class="subject-fieldset"><legend class="sr-only">Reporting on…</legend><div class="subject-grid">' + cards + '</div></fieldset>' +
         '<p class="form-error" id="composeError" role="alert" hidden></p>' +
         '<div class="composer-actions"><button type="button" class="btn btn-quiet" data-action="compose-back">Back</button>' +
         '<button type="submit" class="btn btn-primary" data-compose-next' + (canContinue ? '' : ' disabled') + '>Next</button></div>' +
@@ -2335,7 +4283,7 @@
 
   function draftReportShape() {
     const d = state.draft || {};
-    const member = memberById(d.memberId);
+    const member = activeMemberById(d.memberId);
     const deeds = member ? deedsFor(member) : [];
     const chosen = new Set(d.taskIds || []);
     const tasks = deeds.filter((t) => chosen.has(t.id));
@@ -2443,7 +4391,7 @@
         '</form>';
     }
     if (session.forgotStage === 'phrase') {
-      return '<p>Ask a grown-up to type <strong>NORTH POLE</strong>. Then you can choose a new PIN.</p>' +
+      return '<p>A grown-up can reset it: type <strong>NORTH POLE</strong>, then choose a new PIN.</p>' +
         '<form data-form="pin-forgot" novalidate>' +
           '<div class="field"><label for="forgotPhrase">The words</label><input id="forgotPhrase" name="forgotPhrase" type="text" autocomplete="off" required></div>' +
           error +
@@ -2474,20 +4422,59 @@
   }
 
   function drawerMemberRow(member) {
+    const retired = isArchived(member);
+    const reportCount = reportsFor(member.id).length;
+    const wishCount = wishesFor(member.id).length;
+    const counts = reportCount + ' ' + (reportCount === 1 ? 'report' : 'reports') + ' · ' +
+      wishCount + ' ' + (wishCount === 1 ? 'wish' : 'wishes');
     return '<li class="drawer-member" data-member-id="' + esc(member.id) + '">' +
       '<span class="drawer-member-name" dir="auto">' + esc(member.name) + '</span>' +
-      '<span class="chip chip-waiting">' + kindLabel(member) + '</span>' +
-      '<button type="button" class="btn btn-small btn-quiet" data-action="edit-member" data-id="' + esc(member.id) + '">Edit</button>' +
+      '<span class="chip chip-waiting">' + (retired ? 'Retired' : kindLabel(member)) + '</span>' +
+      '<span class="drawer-member-count">' + esc(counts) + '</span>' +
+      (retired
+        ? '<a class="btn btn-small btn-quiet" href="#/member/' + encodeURIComponent(member.id) + '">View the kept page</a>' +
+          '<button type="button" class="btn btn-small" data-action="restore-member" data-id="' + esc(member.id) + '">Bring back</button>'
+        : '<button type="button" class="btn btn-small btn-quiet" data-action="edit-member" data-id="' + esc(member.id) + '">Edit</button>' +
+          '<button type="button" class="btn btn-small btn-quiet" data-action="retire-member" data-id="' + esc(member.id) + '">Retire</button>') +
       '</li>';
+  }
+
+  function retiredMembersBlock() {
+    const retired = state.members.filter(isArchived);
+    if (!retired.length) return '';
+    return '<details class="retired-pages"><summary>Retired pages (' + retired.length + ')</summary>' +
+      '<ul class="drawer-members">' + retired.map(drawerMemberRow).join('') + '</ul></details>';
   }
 
   function drawerWishRow(wish) {
     const member = memberById(wish.memberId);
+    const received = wish.status === 'received';
     return '<li class="drawer-wish" data-wish-id="' + esc(wish.id) + '">' +
       '<span aria-hidden="true">' + esc(wish.sticker || '🎁') + '</span>' +
       '<span class="drawer-wish-text" dir="auto">' + esc(wish.text) + '</span>' +
-      '<span class="drawer-wish-member">' + esc(member ? member.name : 'A household page') + '</span>' +
-      '<button type="button" class="btn btn-small" data-action="stamp-wish-growup" data-id="' + esc(wish.id) + '">Stamp received</button>' +
+      '<span class="drawer-wish-member">' + esc(member ? memberDisplayName(member) : 'Unknown member') + '</span>' +
+      (received
+        ? '<span class="wish-stamp is-received">Received</span>'
+        : '<button type="button" class="btn btn-small btn-quiet" data-action="edit-wish" data-id="' + esc(wish.id) + '">Edit</button>' +
+          '<button type="button" class="btn btn-small btn-quiet" data-action="remove-wish" data-id="' + esc(wish.id) + '">Remove</button>' +
+          '<button type="button" class="btn btn-small" data-action="stamp-wish-growup" data-id="' + esc(wish.id) + '">Stamp received</button>') +
+      '</li>';
+  }
+
+  function drawerEventRow(event) {
+    const year = new Date().getFullYear();
+    const date = eventDateForYear(event, year);
+    const meta = [fmtCalendarStamp(date), event.time || 'no time', categoryLabel(event.category), event.recurring ? 'every December' : '']
+      .filter(Boolean).join(' · ');
+    return '<li class="drawer-event" data-event-id="' + esc(event.id) + '">' +
+      '<span class="event-glyph" aria-hidden="true">' + esc(event.icon) + '</span>' +
+      '<span class="drawer-event-body">' +
+        '<span class="drawer-event-title" dir="auto">' + esc(event.title) + '</span>' +
+        '<span class="event-meta">' + esc(meta) + '</span>' +
+        (event.note ? '<span class="event-note">' + esc(event.note) + '</span>' : '') +
+      '</span>' +
+      '<button type="button" class="btn btn-small btn-quiet" data-action="edit-event" data-id="' + esc(event.id) + '">Edit</button>' +
+      '<button type="button" class="btn btn-small btn-quiet" data-action="remove-event" data-id="' + esc(event.id) + '">Remove</button>' +
       '</li>';
   }
 
@@ -2496,8 +4483,6 @@
     const themeOptions = ['system', 'light', 'dark'].map((value) =>
       '<option value="' + value + '"' + (state.settings.theme === value ? ' selected' : '') + '>' + themeNames[value] + '</option>'
     ).join('');
-    const wished = state.wishes.filter((w) => w.status === 'wished');
-    const received = state.wishes.filter((w) => w.status === 'received');
     const soundOn = state.settings.sound;
     return '<section class="view grownups-view" data-view="grownups">' +
       '<div class="view-head"><p class="kicker">Private · for grown-ups</p><h1 tabindex="-1">The Grown-ups Drawer</h1><p class="lede">The brass drawer is open. The child board stays exactly as it was.</p></div>' +
@@ -2519,15 +4504,28 @@
           '<div class="import-status" id="importStatus" aria-live="polite"></div>' +
         '</section>' +
 
-        '<section class="drawer-card" aria-labelledby="drawer-household"><h2 id="drawer-household">The household</h2>' +
-          '<p>Names and types. Kid or Pet - the child board never offers this.</p>' +
-          '<ul class="drawer-members">' + state.members.map(drawerMemberRow).join('') + '</ul>' +
+        '<section class="drawer-card" aria-labelledby="drawer-household"><h2 id="drawer-household">The household roster</h2>' +
+          '<p>Names and types. Retiring a page keeps every report and wish.</p>' +
+          '<ul class="drawer-members">' + activeMembers().map(drawerMemberRow).join('') + '</ul>' +
           '<button type="button" class="btn btn-small" data-action="add-member">Add a member</button>' +
+          retiredMembersBlock() +
         '</section>' +
 
         '<section class="drawer-card" aria-labelledby="drawer-wishes"><h2 id="drawer-wishes">The wish registry</h2>' +
-          (wished.length ? '<ul class="drawer-wishes">' + wished.map(drawerWishRow).join('') + '</ul>' : '<p class="empty">No wishes waiting for a stamp.</p>') +
-          (received.length ? '<p class="received-count">' + received.length + ' stamped received.</p>' : '') +
+          (state.wishes.length
+            ? '<ul class="drawer-wishes">' + state.wishes.slice().sort((a, b) => (a.status === b.status ? 0 : a.status === 'wished' ? -1 : 1)).map(drawerWishRow).join('') + '</ul>'
+            : '<p class="empty">The registry is empty. The elves are sharpening their pencils.</p>') +
+          '<button type="button" class="btn btn-small" data-action="add-wish">Add a wish</button>' +
+        '</section>' +
+
+        '<section class="drawer-card" aria-labelledby="drawer-calendar"><h2 id="drawer-calendar">Elf Calendar</h2>' +
+          '<p>December at the Pole. Seeded North Pole events can be edited or removed.</p>' +
+          '<p class="postmark-chip">' + state.events.length + ' event' + (state.events.length === 1 ? '' : 's') + ' pinned</p>' +
+          (state.events.length
+            ? '<ul class="drawer-events">' + sortedEvents().map(drawerEventRow).join('') + '</ul>'
+            : '<p class="empty">The calendar is clear. Even elves rest.</p>') +
+          '<button type="button" class="btn btn-small" data-action="add-event">Add an event</button>' +
+          '<a class="btn btn-small btn-quiet" href="#/calendar">Manage events</a>' +
         '</section>' +
 
         '<section class="drawer-card" aria-labelledby="drawer-settings"><h2 id="drawer-settings">The lantern</h2>' +
@@ -2692,6 +4690,20 @@
     else document.documentElement.removeAttribute('data-theme');
   }
 
+  function updateStatusLights() {
+    const soundOn = !!(state && state.settings && state.settings.sound);
+    const elf = ELVES[dutyElf()];
+    const sound = $('#statusSound');
+    if (sound) {
+      sound.textContent = soundOn ? 'Sound on' : 'Sound off';
+      sound.classList.toggle('is-dim', !soundOn);
+    }
+    const duty = $('#statusDuty');
+    if (duty) duty.textContent = elf.name + ' on duty';
+    const summary = $('#statusSummary');
+    if (summary) summary.textContent = 'Storage ready. ' + (soundOn ? 'Sound on.' : 'Sound off.') + ' ' + elf.name + ' on duty.';
+  }
+
   function applyElfMode() {
     const on = !!state.settings.sound;
     document.body.classList.toggle('elf-mode', on);
@@ -2699,6 +4711,7 @@
     if (badge) badge.hidden = !on;
     const postmark = $('#postmark');
     if (postmark) postmark.textContent = on ? 'Secret Elf Mode · filing quietly.' : 'Filed on this device.';
+    updateStatusLights();
   }
 
   function updateShell() {
@@ -2712,6 +4725,7 @@
       const n = sleepsUntilChristmas(now);
       sleeps.textContent = n === 0 ? 'Merry Christmas - the sleigh has left.' : n + (n === 1 ? ' sleep' : ' sleeps') + ' until Christmas';
     }
+    updateStatusLights();
   }
 
   /* ============================================================
@@ -2727,20 +4741,26 @@
     const pathPart = qIndex >= 0 ? h.slice(0, qIndex) : h;
     const query = qIndex >= 0 ? h.slice(qIndex + 1) : '';
     let member = null;
+    let day = null;
     if (query) {
-      try { member = new URLSearchParams(query).get('member'); } catch (err) { member = null; }
+      try {
+        const params = new URLSearchParams(query);
+        member = params.get('member');
+        day = params.get('day');
+      } catch (err) { member = null; day = null; }
     }
     if (!pathPart || pathPart === '/') return { name: 'board', member: member };
     const parts = pathPart.split('/').filter(Boolean);
     if (parts[0] === 'member' && parts[1]) return { name: 'member', id: safeDecode(parts[1]) };
     if (parts[0] === 'compose') return { name: 'compose', step: parts[1] || null, member: member };
     if (parts[0] === 'archive') return { name: 'archive', id: parts[1] ? safeDecode(parts[1]) : null, member: member };
+    if (parts[0] === 'calendar') return { name: 'calendar', day: day };
     if (parts[0] === 'grownups') return { name: 'grownups' };
     return { name: 'unknown' };
   }
 
   function routeKey(route) {
-    return route.name + ':' + (route.id || route.step || '') + ':' + (route.member || '');
+    return route.name + ':' + (route.id || route.step || route.day || '') + ':' + (route.member || '');
   }
 
   function relockGrownups() {
@@ -2755,9 +4775,20 @@
       try { history.replaceState(null, '', '#/'); } catch (err) { location.hash = '#/'; }
       route = { name: 'board' };
     }
-    if (currentRoute && currentRoute.name === 'grownups' && route.name !== 'grownups') relockGrownups();
+    const grownupSurface = (name) => name === 'grownups' || name === 'calendar';
+    if (currentRoute && grownupSurface(currentRoute.name) && !grownupSurface(route.name)) relockGrownups();
+    if (route.name === 'calendar' && route.day && parseCalendarDate(route.day)) {
+      const parts = parseCalendarDate(route.day);
+      session.calMonth = { year: parts.year, month: parts.month };
+      session.calDay = route.day;
+    }
     currentRoute = route;
     renderRoute();
+    /* A link to one day lands on that day's page, not at the top of the month. */
+    if (route.name === 'calendar' && route.day && parseCalendarDate(route.day)) {
+      const heading = $('#calendar-detail-title');
+      if (heading) heading.focus();
+    }
   }
 
   function leaveCompose(target) {
@@ -2825,6 +4856,10 @@
           html = viewGrownups();
           title = session.unlocked ? 'The Grown-ups Drawer' : 'Grown-ups';
           break;
+        case 'calendar':
+          html = viewCalendar();
+          title = 'The Elf Calendar';
+          break;
         default:
           html = viewBoard();
           title = 'The Lists';
@@ -2857,6 +4892,44 @@
     el.textContent = message;
   }
 
+  /* Calendar browsing is open to everyone; only event writes are gated. */
+  function stepCalendarMonth(delta) {
+    const month = calendarMonth();
+    const next = shiftMonth(month, delta);
+    session.calMonth = next;
+    const day = parseCalendarDate(calendarDay());
+    const wanted = day ? Math.min(day.day, daysInMonth(next.year, next.month)) : 1;
+    session.calDay = dateFromParts(next.year, next.month, wanted);
+  }
+
+  function selectCalendarDay(day) {
+    if (!parseCalendarDate(day)) return;
+    session.calDay = day;
+    const events = eventsOnDate(day);
+    announce(fmtCalendarDayHeading(day) + '. ' + events.length + ' ' + (events.length === 1 ? 'event' : 'events') + '.');
+    renderRoute();
+    const heading = $('#calendar-detail-title');
+    if (heading) heading.focus();
+  }
+
+  function afterCalendarRender(selector) {
+    renderRoute();
+    /* The month label is re-rendered with the view; the stable live region
+       is what actually announces the change to a screen reader. */
+    announce(monthLong(calendarMonth()));
+    const target = $(selector) || $('.cal-day[tabindex="0"]');
+    if (target) target.focus();
+  }
+
+  /* Every roster, wish and event write is a grown-up action. If the drawer
+     relocked while a sheet was open, the write is refused and the sheet closes. */
+  function requireGrownups() {
+    if (session.unlocked) return true;
+    closeModal();
+    toast('The drawer closed. Ask a grown-up to open it again.', 'error');
+    return false;
+  }
+
   function openWishModal(id, memberId) {
     const wish = id ? state.wishes.find((w) => w.id === id) : null;
     if (id && (!wish || wish.status !== 'wished')) {
@@ -2869,11 +4942,21 @@
       '<label class="sticker-choice"><input type="radio" name="wishSticker" value="' + sticker + '"' + (sticker === currentSticker ? ' checked' : '') + '>' +
       '<span aria-hidden="true">' + sticker + '</span><span class="sr-only">' + esc(STICKER_NAMES[sticker] || 'Sticker') + '</span></label>'
     ).join('');
+    const roster = activeMembers();
+    const memberChoices = roster.map((m) =>
+      '<option value="' + esc(m.id) + '"' + (member && member.id === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>'
+    ).join('');
     openModal(
       '<h2 id="dialogTitle">' + (wish ? 'Edit this wish' : 'Add a wish') + '</h2>' +
-      (member ? '<p class="modal-lede">For ' + esc(member.name) + '\'s page.</p>' : '') +
+      (member
+        ? '<p class="modal-lede">For ' + esc(member.name) + '\'s page.' + (isArchived(member) ? ' This page is retired.' : '') + '</p>'
+        : '<p class="modal-lede">The elves write it in the registry.</p>') +
       '<form data-form="wish" data-id="' + (wish ? esc(wish.id) : '') + '" data-member="' + esc(memberId || (wish ? wish.memberId : '')) + '" novalidate>' +
-        '<div class="field"><label for="wishText">What would you ask for?</label><input id="wishText" name="wishText" type="text" maxlength="120" autocomplete="off" value="' + (wish ? esc(wish.text) : '') + '" required></div>' +
+        (!member
+          ? '<div class="field"><label for="wishMember">Whose page?</label><select id="wishMember" name="wishMember">' +
+            (memberChoices || '<option value="">No pages on the roster</option>') + '</select></div>'
+          : '') +
+        '<div class="field"><label for="wishText">The wish, in a few words</label><input id="wishText" name="wishText" type="text" maxlength="120" autocomplete="off" value="' + (wish ? esc(wish.text) : '') + '" required></div>' +
         '<fieldset class="sticker-picker"><legend>A sticker for the envelope</legend><div class="sticker-grid">' + stickerChoices + '</div></fieldset>' +
         '<p class="form-error" id="wishError" role="alert" hidden></p>' +
         '<div class="button-row"><button type="submit" class="btn btn-primary">' + (wish ? 'Save the wish' : 'Put it on the registry') + '</button><button type="button" class="btn btn-quiet" data-action="close-modal">Cancel</button></div>' +
@@ -2898,6 +4981,181 @@
       '</form>',
       { autofocus: '#memberName' }
     );
+  }
+
+  function openRetireModal(id) {
+    const member = memberById(id);
+    if (!member || isArchived(member)) return;
+    const reports = reportsFor(member.id).length;
+    const wishes = wishesFor(member.id).length;
+    const last = activeMembers().length <= 1;
+    openModal(
+      '<h2 id="dialogTitle">Retire ' + esc(member.name) + '\'s page?</h2>' +
+      '<p>' + esc(member.name) + ' leaves the board and the report composer. Their page is kept in the back of the ledger.</p>' +
+      '<h3>What stays</h3>' +
+      '<ul class="plain-list">' +
+        '<li>' + reports + ' filed ' + (reports === 1 ? 'report' : 'reports') + ', still readable in the archive</li>' +
+        '<li>' + wishes + ' ' + (wishes === 1 ? 'wish' : 'wishes') + ', still on the registry</li>' +
+        '<li>The rating and any open knot, on the retired page only</li>' +
+      '</ul>' +
+      (member.openKnot ? '<p>Their open knot is kept on the retired page.</p>' : '') +
+      '<h3>What leaves</h3><p>The Nice List card and the report subject.</p>' +
+      (last ? '<p class="empty">The Center needs at least one member on the roster.</p>' : '') +
+      '<div class="button-row">' +
+        '<button type="button" class="btn btn-danger" data-action="retire-member-confirm" data-id="' + esc(member.id) + '"' + (last ? ' disabled' : '') + '>Retire this page</button>' +
+        '<button type="button" class="btn btn-quiet" data-action="close-modal" data-autofocus>Keep ' + esc(member.name) + '</button>' +
+      '</div>'
+    );
+  }
+
+  function retireMember(id) {
+    if (!requireGrownups()) return;
+    const member = memberById(id);
+    if (!member || isArchived(member)) return;
+    if (activeMembers().length <= 1) {
+      toast('The Center needs at least one member on the roster.', 'error');
+      return;
+    }
+    const previous = {
+      archivedAt: member.archivedAt,
+      archivedBy: member.archivedBy,
+      draft: state.draft ? JSON.parse(JSON.stringify(state.draft)) : null
+    };
+    member.archivedAt = nowIso();
+    member.archivedBy = 'grown-up';
+    if (state.draft && state.draft.memberId === member.id) {
+      state.draft = Object.assign({}, state.draft, { memberId: null, taskIds: [], knotOpen: false, knotNote: '', knotRepair: '', updatedAt: nowIso() });
+    }
+    if (!persist()) {
+      member.archivedAt = previous.archivedAt;
+      member.archivedBy = previous.archivedBy;
+      state.draft = previous.draft;
+      toast('Not retired - the ink is stuck. Try again.', 'error');
+      return;
+    }
+    closeModal();
+    renderRoute();
+    toast(member.name + '\'s page is retired. The history is kept.');
+    announce(member.name + ' was retired. Their reports and wishes are kept.');
+  }
+
+  function restoreMember(id) {
+    if (!requireGrownups()) return;
+    const member = memberById(id);
+    if (!member || !isArchived(member)) return;
+    const previous = { archivedAt: member.archivedAt, archivedBy: member.archivedBy };
+    member.archivedAt = null;
+    member.archivedBy = null;
+    if (!persist()) {
+      member.archivedAt = previous.archivedAt;
+      member.archivedBy = previous.archivedBy;
+      toast('Could not bring them back. Try again.', 'error');
+      return;
+    }
+    renderRoute();
+    toast(member.name + ' is back on the roster.');
+  }
+
+  function openEventModal(id) {
+    const event = id ? state.events.find((e) => e.id === id) : null;
+    if (id && !event) return;
+    const today = currentRoute && currentRoute.name === 'calendar' ? calendarDay() : dateKey();
+    const date = event ? event.date : today;
+    const time = event && event.time ? event.time : '';
+    const category = event ? event.category : '';
+    const icon = event ? event.icon : '🎄';
+    const categoryChoices = EVENT_CATEGORIES.map((c) =>
+      '<label class="category-choice"><input type="radio" name="eventCategory" value="' + c.id + '"' + (category === c.id ? ' checked' : '') + '>' +
+      '<span class="category-face"><span class="category-glyph" aria-hidden="true">' + esc(c.icon) + '</span>' + esc(c.label) + '</span></label>'
+    ).join('');
+    openModal(
+      '<h2 id="dialogTitle">' + (event ? 'Edit this event' : 'Add an event') + '</h2>' +
+      '<p class="modal-lede">' + (event ? 'Pinned to the Elf Calendar by a grown-up.' : 'Pin a new event to the Elf Calendar.') + '</p>' +
+      '<form data-form="event" data-id="' + (event ? esc(event.id) : '') + '" novalidate>' +
+        '<div class="field"><label for="eventTitle">Title</label><input id="eventTitle" name="eventTitle" type="text" maxlength="60" autocomplete="off" value="' + (event ? esc(event.title) : '') + '" required></div>' +
+        '<div class="field"><label for="eventDate">Date</label><input id="eventDate" name="eventDate" type="date" value="' + esc(date) + '" required></div>' +
+        '<div class="field"><label for="eventTime">Time (optional)</label><input id="eventTime" name="eventTime" type="time" value="' + esc(time) + '"></div>' +
+        '<fieldset class="category-field"><legend>What is it?</legend><div class="category-grid">' + categoryChoices + '</div></fieldset>' +
+        '<input type="hidden" name="eventIcon" value="' + esc(icon) + '">' +
+        '<div class="field"><label for="eventNote">Note (optional)</label><textarea id="eventNote" name="eventNote" rows="2" maxlength="140">' + (event ? esc(event.note) : '') + '</textarea></div>' +
+        '<p class="form-error" id="eventError" role="alert" hidden></p>' +
+        '<div class="button-row">' +
+          '<button type="submit" class="btn btn-primary">' + (event ? 'Save the changes' : 'Pin it to the calendar') + '</button>' +
+          '<button type="button" class="btn btn-quiet" data-action="close-modal">Cancel</button>' +
+          (event ? '<button type="button" class="btn btn-danger" data-action="remove-event" data-id="' + esc(event.id) + '">Remove this event</button>' : '') +
+        '</div>' +
+      '</form>',
+      { autofocus: '#eventTitle' }
+    );
+  }
+
+  function handleEventForm(form) {
+    if (!requireGrownups()) return;
+    const id = form.dataset.id;
+    const title = cleanText(form.elements.eventTitle.value, 60);
+    const date = form.elements.eventDate.value;
+    const time = form.elements.eventTime.value || null;
+    const category = form.elements.eventCategory.value;
+    const note = cleanText(form.elements.eventNote.value, 140);
+    const icon = form.elements.eventIcon.value || categoryIcon(category);
+    const error = $('#eventError');
+    if (!title) { showFormError(error, 'The event needs a title.'); return; }
+    if (!parseCalendarDate(date)) { showFormError(error, 'Pick a day for it.'); return; }
+    if (!EVENT_CATEGORIES.some((c) => c.id === category)) { showFormError(error, 'Choose a kind of event.'); return; }
+    if (id) {
+      const event = state.events.find((e) => e.id === id);
+      if (!event) return;
+      const previous = Object.assign({}, event);
+      Object.assign(event, { title: title, date: date, time: time, note: note, icon: icon, category: category, updatedAt: nowIso() });
+      if (!persist()) {
+        Object.assign(event, previous);
+        toast('The ink spilled - the event was not pinned.', 'error');
+        return;
+      }
+    } else {
+      const createdAt = nowIso();
+      const event = { id: uid('evt'), title: title, date: date, time: time, note: note, icon: icon, category: category, recurring: false, seeded: false, createdAt: createdAt, updatedAt: createdAt };
+      state.events.push(event);
+      if (!persist()) {
+        state.events.pop();
+        toast('The ink spilled - the event was not pinned.', 'error');
+        return;
+      }
+    }
+    closeModal();
+    renderRoute();
+    toast(id ? 'Event updated.' : 'Pinned to the calendar.');
+    chime('stamp');
+  }
+
+  function confirmRemoveEvent(id) {
+    const event = state.events.find((e) => e.id === id);
+    if (!event) return;
+    openModal(
+      '<h2 id="dialogTitle">Strike this event from the calendar?</h2>' +
+      '<p><strong>' + esc(event.title) + '</strong> · ' + esc(fmtCalendarLong(event.date)) + (event.time ? ' · ' + esc(event.time) : '') + '</p>' +
+      '<p>It disappears from the calendar and the board. Seeded North Pole events do not come back.</p>' +
+      '<div class="button-row">' +
+        '<button type="button" class="btn btn-danger" data-action="remove-event-confirm" data-id="' + esc(event.id) + '">Remove event</button>' +
+        '<button type="button" class="btn btn-quiet" data-action="close-modal" data-autofocus>Keep it</button>' +
+      '</div>'
+    );
+  }
+
+  function removeEventConfirmed(id) {
+    if (!requireGrownups()) return;
+    const index = state.events.findIndex((e) => e.id === id);
+    if (index < 0) return;
+    const removed = state.events[index];
+    state.events.splice(index, 1);
+    if (!persist()) {
+      state.events.splice(index, 0, removed);
+      toast('Not removed - the ink is stuck.', 'error');
+      return;
+    }
+    closeModal();
+    renderRoute();
+    toast('Struck from the calendar.');
   }
 
   function confirmRemoveWish(id) {
@@ -2949,7 +5207,7 @@
 
   function sealDraft() {
     const draft = state.draft;
-    const member = draft ? memberById(draft.memberId) : null;
+    const member = draft ? activeMemberById(draft.memberId) : null;
     if (!draft || !member) return;
     const snapshot = {
       score: member.score,
@@ -3050,7 +5308,7 @@
 
   function handleComposeSubject(form) {
     const subject = form.querySelector('input[name="subject"]:checked');
-    const member = subject ? memberById(subject.value) : null;
+    const member = subject ? activeMemberById(subject.value) : null;
     if (!subject || !member) {
       showFormError($('#composeError'), 'Choose one member of the household.');
       return;
@@ -3087,23 +5345,19 @@
     navigate('/compose/4');
   }
 
-  function stampPermission(id) {
-    const wish = state.wishes.find((w) => w.id === id);
-    if (!wish) return;
-    openModal(
-      '<h2 id="dialogTitle">Only Santa\'s post stamps a wish</h2>' +
-      '<p>Ask a grown-up to open the brass drawer to stamp "' + esc(wish.text) + '" as received.</p>' +
-      '<div class="button-row"><button type="button" class="btn btn-primary" data-action="open-drawer">Open the drawer</button><button type="button" class="btn btn-quiet" data-action="close-modal" data-autofocus>Ask a grown-up</button></div>'
-    );
-  }
-
   function stampWishAsGrownUp(id) {
+    if (!requireGrownups()) return;
     const wish = state.wishes.find((w) => w.id === id);
     if (!wish || wish.status !== 'wished') return;
+    const previous = { status: wish.status, receivedAt: wish.receivedAt, stampedBy: wish.stampedBy };
     wish.status = 'received';
     wish.receivedAt = nowIso();
     wish.stampedBy = 'grown-up';
-    persist();
+    if (!persist()) {
+      Object.assign(wish, previous);
+      toast('The ink is stuck - the wish was not stamped.', 'error');
+      return;
+    }
     renderRoute();
     toast('Stamped. The registry has it.');
     announce('Wish stamped received: ' + wish.text + '.');
@@ -3181,9 +5435,11 @@
     pendingImport = result.state;
     const box = $('#importStatus');
     if (!box) return;
+    const noActive = result.state.members.filter((m) => !m.archivedAt).length === 0;
     box.innerHTML = '<div class="import-preview">' +
       '<p><strong>This backup looks good.</strong> ' + esc(backupSummary(result.state)) + '</p>' +
       (result.legacy ? '<p>This is an older ledger. It will be bound into the new one, with its original pages kept.</p>' : '') +
+      (noActive ? '<p class="warning">This backup has no active pages. One member will be brought back so the Center keeps running.</p>' : '') +
       '<p class="warning">Restoring it replaces the ledger on this device.</p>' +
       '<div class="button-row"><button type="button" class="btn btn-small" data-action="export-backup">Export first</button>' +
       '<button type="button" class="btn btn-primary btn-small" data-action="confirm-import">Restore this backup</button>' +
@@ -3200,10 +5456,29 @@
     reader.readAsText(file);
   }
 
+  /* An imported ledger can arrive with no active page (every member retired,
+     or an empty roster). The Center always keeps one usable subject, and says
+     so - it never quietly strands the composer. */
+  function ensureUsableRoster(target) {
+    if (!target || !Array.isArray(target.members)) return null;
+    if (target.members.some((m) => !m.archivedAt)) return null;
+    if (target.members.length) {
+      const back = target.members[0];
+      back.archivedAt = null;
+      back.archivedBy = null;
+      return back.name + ' was brought back from the retired pages';
+    }
+    target.members.push(memberDefaults('You', 'kid', { motif: 'star' }));
+    return 'a fresh page was opened for You';
+  }
+
   function confirmImport() {
     if (!pendingImport) return;
     const previous = state;
     state = pendingImport;
+    /* A v2 backup carries no events; pin the seeded December calendar once. */
+    seedEvents(state);
+    const repair = ensureUsableRoster(state);
     if (!persist()) {
       state = previous;
       renderImportError('storage');
@@ -3213,7 +5488,7 @@
     applyTheme();
     applyElfMode();
     renderRoute();
-    toast('Backup restored. The ledger is up to date.');
+    toast(repair ? 'Backup restored. ' + repair + '.' : 'Backup restored. The ledger is up to date.');
   }
 
   function startOverModal() {
@@ -3299,6 +5574,7 @@
   }
 
   function handleWishForm(form) {
+    if (!requireGrownups()) return;
     const text = cleanText(form.elements.wishText.value, 120);
     const sticker = form.elements.wishSticker ? (form.elements.wishSticker.value || '⭐') : '⭐';
     if (!text) { showFormError($('#wishError'), 'The registry needs a few words first.'); return; }
@@ -3309,9 +5585,12 @@
       wish.text = text;
       wish.sticker = sticker;
     } else {
+      const memberField = form.elements.wishMember;
+      const memberId = memberField ? memberField.value : (form.dataset.member || '');
+      if (!activeMemberById(memberId)) { showFormError($('#wishError'), 'Choose a page for this wish.'); return; }
       state.wishes.push({
         id: uid('wish'),
-        memberId: form.dataset.member || '',
+        memberId: memberId,
         text: text,
         sticker: sticker,
         status: 'wished',
@@ -3328,6 +5607,7 @@
   }
 
   function handleMemberForm(form) {
+    if (!requireGrownups()) return;
     const id = form.dataset.id;
     const name = cleanText(form.elements.memberName.value, 24);
     const kind = form.elements.memberKind.value === 'pet' ? 'pet' : 'kid';
@@ -3346,7 +5626,7 @@
     persist();
     closeModal();
     renderRoute();
-    toast(id ? 'Member updated.' : 'A new member joined the household.');
+    toast(id ? 'Saved in the roster.' : 'A new member joined the household.');
   }
 
   function setTheme(value) {
@@ -3431,6 +5711,24 @@
         session.archiveShown += ARCHIVE_PAGE;
         renderRoute();
         break;
+      case 'calendar-prev':
+        stepCalendarMonth(-1);
+        afterCalendarRender('[data-action="calendar-prev"]');
+        break;
+      case 'calendar-next':
+        stepCalendarMonth(1);
+        afterCalendarRender('[data-action="calendar-next"]');
+        break;
+      case 'calendar-today': {
+        const now = new Date();
+        session.calMonth = { year: now.getFullYear(), month: now.getMonth() + 1 };
+        session.calDay = todayKey();
+        afterCalendarRender('[data-action="calendar-today"]');
+        break;
+      }
+      case 'select-day':
+        selectCalendarDay(el.dataset.day || '');
+        break;
       case 'print-letter':
         try { window.print(); } catch (err) { toast('Printing is not available here.', 'error'); }
         break;
@@ -3440,20 +5738,33 @@
       case 'add-wish': openWishModal(null, el.dataset.member || ''); break;
       case 'edit-wish': openWishModal(id); break;
       case 'remove-wish': confirmRemoveWish(id); break;
-      case 'remove-wish-confirm':
+      case 'remove-wish-confirm': {
+        if (!requireGrownups()) break;
+        const previous = state.wishes;
         state.wishes = state.wishes.filter((w) => w.id !== id);
-        persist();
+        if (!persist()) {
+          state.wishes = previous;
+          toast('The ink is stuck - the wish was not removed.', 'error');
+          break;
+        }
         closeModal();
         renderRoute();
         toast('The wish left the registry.');
         break;
-      case 'stamp-wish': stampPermission(id); break;
+      }
       case 'open-drawer': closeModal(); navigate('/grownups'); break;
       case 'forgot-pin': session.forgotStage = 'phrase'; renderRoute(); break;
       case 'cancel-forgot': session.forgotStage = null; renderRoute(); break;
       case 'add-member': openMemberModal(null); break;
       case 'edit-member': openMemberModal(id); break;
+      case 'retire-member': openRetireModal(id); break;
+      case 'retire-member-confirm': retireMember(id); break;
+      case 'restore-member': restoreMember(id); break;
       case 'stamp-wish-growup': stampWishAsGrownUp(id); break;
+      case 'add-event': openEventModal(null); break;
+      case 'edit-event': openEventModal(id); break;
+      case 'remove-event': confirmRemoveEvent(id); break;
+      case 'remove-event-confirm': removeEventConfirmed(id); break;
       case 'export-backup': exportBackup(); break;
       case 'check-import': {
         const field = $('#importText');
@@ -3505,6 +5816,7 @@
     switch (form.dataset.form) {
       case 'wish': handleWishForm(form); break;
       case 'member': handleMemberForm(form); break;
+      case 'event': handleEventForm(form); break;
       case 'pin-set': handlePinSet(form); break;
       case 'pin-enter': handlePinEnter(form); break;
       case 'pin-forgot': handlePinForgot(form); break;
@@ -3525,6 +5837,11 @@
       return;
     }
     if (target.matches('[data-theme-select]')) { setTheme(target.value); return; }
+    if (target.matches('input[name="eventCategory"]')) {
+      const eventForm = target.closest('form[data-form="event"]');
+      if (eventForm && eventForm.elements.eventIcon) eventForm.elements.eventIcon.value = categoryIcon(target.value);
+      return;
+    }
     if (target.matches('[data-subject-radio]')) {
       const next = $('[data-compose-next]');
       if (next) next.disabled = false;
@@ -3583,6 +5900,43 @@
     syncDraftFromDeeds(form);
   }
 
+  /* APG date-grid keyboard model: arrows move by day/week, Home/End by week,
+     PageUp/PageDown by month. Enter and Space are the button's own click. */
+  function handleCalendarKeydown(event) {
+    const target = event.target;
+    if (!target || !target.closest) return false;
+    const dayBtn = target.closest('.cal-day');
+    if (!dayBtn) return false;
+    const grid = dayBtn.closest('[data-cal-grid]');
+    if (!grid) return false;
+    const cells = $$('.cal-day', grid);
+    const index = cells.indexOf(dayBtn);
+    if (index < 0) return false;
+    let nextIndex = null;
+    if (event.key === 'ArrowLeft') nextIndex = index - 1;
+    else if (event.key === 'ArrowRight') nextIndex = index + 1;
+    else if (event.key === 'ArrowUp') nextIndex = index - 7;
+    else if (event.key === 'ArrowDown') nextIndex = index + 7;
+    else if (event.key === 'Home') nextIndex = index - (index % 7);
+    else if (event.key === 'End') nextIndex = index + (6 - (index % 7));
+    else if (event.key === 'PageUp' || event.key === 'PageDown') {
+      event.preventDefault();
+      stepCalendarMonth(event.key === 'PageUp' ? -1 : 1);
+      renderRoute();
+      announce(monthLong(calendarMonth()));
+      const stop = $('.cal-day[tabindex="0"]');
+      if (stop) stop.focus();
+      return true;
+    } else return false;
+    event.preventDefault();
+    const next = cells[clamp(nextIndex, 0, cells.length - 1)];
+    if (!next) return true;
+    cells.forEach((c) => { c.tabIndex = -1; });
+    next.tabIndex = 0;
+    next.focus();
+    return true;
+  }
+
   function onKeydown(event) {
     const roving = event.target && event.target.closest ? event.target.closest('[data-roving]') : null;
     if (roving) {
@@ -3603,6 +5957,7 @@
         return;
       }
     }
+    if (handleCalendarKeydown(event)) return;
     const modal = $('.modal');
     if (!modal) return;
     if (event.key === 'Escape') {
@@ -3695,13 +6050,19 @@
     applyTheme();
     applyElfMode();
     updateShell();
-    if (loaded.migrated) persist();
     if (loaded.readError) showSaveError(loaded.readError);
     if (loaded.problem) { renderBootProblem(loaded.problem); return; }
+    /* If storage could not be read, never write over it - the error banner is enough. */
+    const seeded = loaded.readError ? false : seedEvents(state);
+    /* A saved ledger that somehow arrives with no active page is repaired on
+       boot too, not only on import - the Center always keeps one subject. */
+    const repair = loaded.readError ? null : ensureUsableRoster(state);
+    const repaired = (loaded.migrated || seeded || repair) ? persist() : false;
     if (location.hash && location.hash.indexOf('#/') !== 0) {
       try { history.replaceState(null, '', '#/'); } catch (err) { location.hash = '#/'; }
     }
     applyRoute(parseRoute(location.hash));
+    if (repair && repaired) toast('The Center kept one page active - ' + repair + '.');
   }
 
   init();

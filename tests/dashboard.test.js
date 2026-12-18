@@ -70,6 +70,14 @@ function pinFormSubmit(window, document, selector, pin) {
   submit(window, form);
 }
 
+function unlockDrawer(window, document, pin) {
+  go(window, '/grownups');
+  const setForm = document.querySelector('form[data-form="pin-set"]');
+  if (setForm) pinFormSubmit(window, document, 'form[data-form="pin-set"]', pin || '1234');
+  else pinFormSubmit(window, document, 'form[data-form="pin-enter"]', pin || '1234');
+  assert.ok(document.querySelector('[data-view="grownups"]'), 'the drawer is open');
+}
+
 function chooseSubject(window, document, memberId) {
   const radio = document.querySelector('input[name="subject"][value="' + memberId + '"]');
   assert.ok(radio, 'subject radio for ' + memberId);
@@ -290,7 +298,7 @@ test('A2: no reset, new-day or export control in the child UI', () => {
   window.close();
 });
 
-test('A3: member page wish add/edit, received gating and member history', () => {
+test('A3: the child member page is read-only; the drawer manages wishes and stamps received', () => {
   const { window, document } = boot({ seed: v2Fixture() });
   go(window, '/member/mem_mongo');
 
@@ -298,14 +306,21 @@ test('A3: member page wish add/edit, received gating and member history', () => 
   assert.equal(history.length, 1);
   assert.match(history[0], /NPC-2026-0041/);
 
+  const childPage = document.querySelector('main');
+  assert.equal(childPage.querySelector('[data-action="add-wish"], [data-action="edit-wish"], [data-action="remove-wish"], [data-action="stamp-wish"]'), null, 'no wish editing for the child');
+  assert.match(text(childPage), /The elves keep this list/);
+  assert.equal(childPage.querySelector('a[href*="grownups"]'), null, 'no route to the PIN');
+  assert.doesNotMatch(text(childPage), /\bPIN\b/);
+
+  unlockDrawer(window, document, '1234');
   document.querySelector('[data-action="add-wish"]').click();
+  document.querySelector('#wishMember').value = 'mem_mongo';
   document.querySelector('#wishText').value = 'A ball that squeaks';
   submit(window, document.querySelector('form[data-form="wish"]'));
 
   let saved = stored(window);
   const added = saved.wishes.find((w) => w.text === 'A ball that squeaks');
-  assert.ok(added, 'wish persisted');
-  assert.ok(document.querySelector('.wish-item[data-wish-id="' + added.id + '"]'), 'wish rendered');
+  assert.ok(added, 'wish persisted from the drawer');
 
   document.querySelector('[data-action="edit-wish"][data-id="' + added.id + '"]').click();
   assert.equal(document.querySelector('#wishText').value, 'A ball that squeaks');
@@ -314,13 +329,6 @@ test('A3: member page wish add/edit, received gating and member history', () => 
   saved = stored(window);
   assert.ok(saved.wishes.find((w) => w.id === added.id && w.text === 'A ball that squeaks twice'), 'wish edit persisted');
 
-  document.querySelector('[data-action="stamp-wish"][data-id="' + added.id + '"]').click();
-  assert.match(text(document.querySelector('.modal h2')), /Only Santa's post stamps a wish/);
-  assert.equal(stored(window).wishes.find((w) => w.id === added.id).status, 'wished', 'child cannot stamp');
-  document.querySelector('.modal [data-action="close-modal"]').click();
-
-  go(window, '/grownups');
-  pinFormSubmit(window, document, 'form[data-form="pin-enter"]', '1234');
   document.querySelector('[data-action="stamp-wish-growup"][data-id="' + added.id + '"]').click();
   const stamped = stored(window).wishes.find((w) => w.id === added.id);
   assert.equal(stamped.status, 'received');
@@ -384,7 +392,7 @@ test('A7: legacy v1 payload migrates with a verbatim backup and no data loss', (
   const { window, document } = boot({ seed: legacyRaw });
 
   const saved = stored(window);
-  assert.equal(saved.schemaVersion, 1);
+  assert.equal(saved.schemaVersion, 2);
   assert.equal(saved.app, 'north-pole-reporting-center');
   assert.ok(saved.legacy, 'legacy backup exists');
   assert.equal(saved.legacy.raw, legacyRaw, 'verbatim backup string');
@@ -431,7 +439,8 @@ test('A8: a storage write failure shows the visible mailbag recovery UI', () => 
     }
   });
 
-  document.querySelector('.member-card').click();
+  go(window, '/grownups');
+  pinFormSubmit(window, document, 'form[data-form="pin-set"]', '1234');
   document.querySelector('[data-action="add-wish"]').click();
   document.querySelector('#wishText').value = 'A wish that must not vanish';
   submit(window, document.querySelector('form[data-form="wish"]'));
@@ -521,6 +530,213 @@ test('A14: grown-ups create a Kid or Pet member; the child UI exposes no add/edi
 
   go(window, '/member/' + biscuitId);
   assert.equal(document.querySelector('main [data-action="add-member"], main [data-action="edit-member"]'), null, 'member page has no add/edit');
+  window.close();
+});
+
+/* ------------------------------------------------- v3 W1: archive, events, import */
+
+test('v3: retiring a member keeps reports and wishes, filters the archive and brings back', () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  unlockDrawer(window, document, '1234');
+
+  document.querySelector('.drawer-member[data-member-id="mem_mongo"] [data-action="retire-member"]').click();
+  const dialog = document.querySelector('.modal');
+  assert.match(text(dialog), /Retire Mongo's page\?/);
+  assert.match(text(dialog), /1 filed report/);
+  assert.match(text(dialog), /1 wish/);
+  assert.match(text(dialog), /What stays/);
+  dialog.querySelector('[data-action="retire-member-confirm"]').click();
+
+  let saved = stored(window);
+  const mongo = saved.members.find((m) => m.id === 'mem_mongo');
+  assert.ok(mongo.archivedAt, 'the member is archived, not deleted');
+  assert.equal(mongo.archivedBy, 'grown-up');
+  assert.equal(saved.reports.filter((r) => r.memberId === 'mem_mongo').length, 1, 'reports are kept');
+  assert.equal(saved.wishes.filter((w) => w.memberId === 'mem_mongo').length, 1, 'wishes are kept');
+
+  go(window, '/');
+  assert.ok(![...document.querySelectorAll('.member-name')].some((el) => text(el) === 'Mongo'), 'retired member leaves the board');
+
+  go(window, '/archive');
+  const chip = [...document.querySelectorAll('.filter-chip')].find((c) => /Mongo \(retired\)/.test(text(c)));
+  assert.ok(chip, 'the archive still filters by the retired member');
+  chip.click();
+  assert.match(text(document.querySelector('.archive-count')), /Mongo \(retired\)/);
+  assert.equal(document.querySelectorAll('.report-row').length, 1, 'the filed report is still readable');
+
+  go(window, '/member/mem_mongo');
+  assert.match(text(document.querySelector('main')), /This page is retired\. The history is kept\./);
+  assert.ok(![...document.querySelectorAll('main a')].some((a) => /File a report/.test(text(a))), 'no new reports for a retired page');
+
+  unlockDrawer(window, document, '1234');
+  document.querySelector('[data-action="restore-member"][data-id="mem_mongo"]').click();
+  saved = stored(window);
+  assert.equal(saved.members.find((m) => m.id === 'mem_mongo').archivedAt, null, 'bring back clears the archive');
+  go(window, '/');
+  assert.ok([...document.querySelectorAll('.member-name')].some((el) => text(el) === 'Mongo'), 'back on the board');
+  window.close();
+});
+
+test('v3: the last active member cannot be retired', () => {
+  const fixture = v2Fixture();
+  fixture.members = [fixture.members[1]];
+  fixture.reports = fixture.reports.filter((r) => r.memberId === 'mem_mongo');
+  fixture.wishes = fixture.wishes.filter((w) => w.memberId === 'mem_mongo');
+  const { window, document } = boot({ seed: fixture });
+  unlockDrawer(window, document, '1234');
+
+  document.querySelector('[data-action="retire-member"]').click();
+  const confirm = document.querySelector('[data-action="retire-member-confirm"]');
+  assert.ok(confirm, 'the guarded dialog opens and explains');
+  assert.equal(confirm.disabled, true, 'the destructive button is blocked');
+  assert.match(text(document.querySelector('.modal')), /at least one member/);
+
+  confirm.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  assert.equal(stored(window).members[0].archivedAt, null, 'nothing was retired');
+  window.close();
+});
+
+test('v3: seeded December events load once, never duplicate, and stay removed', () => {
+  const { window } = boot();
+  let saved = stored(window);
+  assert.equal(saved.events.length, 14, 'the V3-UXR-01 December set is pinned');
+  assert.equal(saved.settings.seedsApplied, true);
+  assert.equal(saved.events.filter((e) => e.recurring).length, 11, 'yearly events recur, 2026-only ones do not');
+  assert.ok(saved.events.every((e) => e.seeded === true));
+
+  const raw = window.localStorage.getItem(KEY);
+  window.close();
+  const again = boot({ seed: raw });
+  assert.equal(stored(again.window).events.length, 14, 'a reload does not duplicate the seeds');
+
+  unlockDrawer(again.window, again.document, '1234');
+  again.document.querySelector('.drawer-event[data-event-id="evt_seed_01"] [data-action="remove-event"]').click();
+  again.document.querySelector('[data-action="remove-event-confirm"]').click();
+  assert.equal(stored(again.window).events.length, 13, 'a seeded event can be removed');
+
+  const afterRemove = again.window.localStorage.getItem(KEY);
+  again.window.close();
+  const third = boot({ seed: afterRemove });
+  assert.equal(stored(third.window).events.length, 13, 'removed seeds do not come back');
+  third.window.close();
+});
+
+test('v3: grown-ups add, edit and remove calendar events', () => {
+  const { window, document } = boot();
+  unlockDrawer(window, document, '1234');
+
+  document.querySelector('[data-action="add-event"]').click();
+  const form = document.querySelector('form[data-form="event"]');
+  form.elements.eventTitle.value = 'Sleigh drill';
+  form.elements.eventDate.value = '2026-12-18';
+  form.elements.eventTime.value = '16:00';
+  form.elements.eventCategory.value = 'sleigh';
+  form.elements.eventIcon.value = '🛷';
+  form.elements.eventNote.value = 'Runners waxed.';
+  submit(window, form);
+
+  let saved = stored(window);
+  const added = saved.events.find((e) => e.title === 'Sleigh drill');
+  assert.ok(added, 'the event persisted');
+  assert.equal(added.date, '2026-12-18');
+  assert.equal(added.time, '16:00');
+  assert.equal(added.category, 'sleigh');
+  assert.equal(added.icon, '🛷');
+  assert.equal(added.note, 'Runners waxed.');
+
+  document.querySelector('[data-action="add-event"]').click();
+  submit(window, document.querySelector('form[data-form="event"]'));
+  assert.match(text(document.querySelector('#eventError')), /needs a title/);
+  document.querySelector('.modal [data-action="close-modal"]').click();
+
+  document.querySelector('[data-action="edit-event"][data-id="' + added.id + '"]').click();
+  const editForm = document.querySelector('form[data-form="event"]');
+  assert.equal(editForm.elements.eventTitle.value, 'Sleigh drill');
+  editForm.elements.eventTitle.value = 'Sleigh drill II';
+  editForm.elements.eventTime.value = '';
+  submit(window, editForm);
+  saved = stored(window);
+  assert.equal(saved.events.find((e) => e.id === added.id).title, 'Sleigh drill II');
+  assert.equal(saved.events.find((e) => e.id === added.id).time, null, 'an empty time is stored as null');
+
+  document.querySelector('[data-action="remove-event"][data-id="' + added.id + '"]').click();
+  assert.match(text(document.querySelector('.modal h2')), /Strike this event/);
+  document.querySelector('[data-action="remove-event-confirm"]').click();
+  assert.equal(stored(window).events.some((e) => e.id === added.id), false, 'the event is gone');
+  window.close();
+});
+
+test('v3: export/import round-trips events, retired members and wishes', () => {
+  const fixture = v2Fixture();
+  fixture.members[1].archivedAt = '2026-12-10T00:00:00.000Z';
+  fixture.members[1].archivedBy = 'grown-up';
+  fixture.events = [{ id: 'evt_custom', title: 'Cocoa night', date: '2026-12-21', time: '19:00', note: 'Warm mugs.', icon: '☕', category: 'kitchen', recurring: true, seeded: false }];
+  fixture.settings.seedsApplied = true;
+  const { window, document } = boot({ seed: fixture });
+  unlockDrawer(window, document, '1234');
+
+  document.querySelector('[data-action="export-backup"]').click();
+  const exported = JSON.parse(document.querySelector('#exportText').value);
+  assert.equal(exported.events.length, 1, 'events are exported');
+  assert.equal(exported.wishes.length, 1, 'wishes are exported');
+  assert.ok(exported.members.find((m) => m.id === 'mem_mongo').archivedAt, 'retired members are exported');
+  document.querySelector('.modal [data-action="close-modal"]').click();
+
+  document.querySelector('#importText').value = JSON.stringify(exported);
+  document.querySelector('[data-action="check-import"]').click();
+  assert.match(text(document.querySelector('#importStatus')), /1 retired/);
+  document.querySelector('[data-action="confirm-import"]').click();
+
+  const saved = stored(window);
+  assert.equal(saved.events.length, 1);
+  assert.equal(saved.events[0].id, 'evt_custom');
+  assert.equal(saved.events[0].recurring, true);
+  assert.equal(saved.wishes.length, 1);
+  assert.equal(saved.members.find((m) => m.id === 'mem_mongo').archivedAt, '2026-12-10T00:00:00.000Z');
+  window.close();
+});
+
+test('v3: a v2 backup still imports, then receives the seeded calendar once', () => {
+  const { window, document } = boot();
+  unlockDrawer(window, document, '1234');
+
+  document.querySelector('#importText').value = JSON.stringify(v2Fixture());
+  document.querySelector('[data-action="check-import"]').click();
+  assert.match(text(document.querySelector('#importStatus')), /This backup looks good/);
+  document.querySelector('[data-action="confirm-import"]').click();
+
+  const saved = stored(window);
+  assert.equal(saved.schemaVersion, 2);
+  assert.equal(saved.members.length, 3);
+  assert.equal(saved.wishes.length, 1);
+  assert.equal(saved.reports.length, 1);
+  assert.equal(saved.settings.grownUpPin, '1234');
+  assert.equal(saved.events.length, 14, 'the seeded calendar is added once');
+  assert.ok(saved.members.every((m) => m.archivedAt === null), 'v2 members migrate with no archive');
+
+  const raw = window.localStorage.getItem(KEY);
+  window.close();
+  const second = boot({ seed: raw });
+  assert.equal(stored(second.window).events.length, 14, 'no duplicate seeds after reload');
+  second.window.close();
+});
+
+test('v3: wish, event and roster editors exist only behind the PIN', () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  const editorSelector = '[data-action="add-wish"], [data-action="edit-wish"], [data-action="remove-wish"], [data-action="stamp-wish-growup"], [data-action="add-event"], [data-action="edit-event"], [data-action="remove-event"], [data-action="retire-member"], [data-action="restore-member"]';
+  for (const route of ['/', '/member/mem_mongo', '/archive', '/compose']) {
+    go(window, route);
+    assert.equal(document.querySelector('main').querySelector(editorSelector), null, 'no editor on ' + route);
+  }
+  go(window, '/member/mem_mongo');
+  assert.equal(document.querySelector('main a[href*="grownups"]'), null, 'no route to the PIN');
+
+  go(window, '/grownups');
+  assert.equal(document.querySelector('[data-view="grownups"]'), null, 'the drawer is locked');
+  assert.ok(document.querySelector('form[data-form="pin-enter"]'));
+  assert.equal(document.querySelector('[data-action="add-event"]'), null);
+  pinFormSubmit(window, document, 'form[data-form="pin-enter"]', '1234');
+  assert.ok(document.querySelector('[data-action="add-event"]'), 'editors appear only after the PIN');
   window.close();
 });
 
@@ -835,7 +1051,7 @@ function press(window, key, opts) {
 
 test('A9: every dialog inerts the page, traps Tab both ways, closes on Escape and restores focus', () => {
   const { window, document } = boot({ seed: v2Fixture() });
-  go(window, '/member/mem_mongo');
+  unlockDrawer(window, document, '1234');
   const trigger = document.querySelector('[data-action="add-wish"]');
   trigger.focus();
   trigger.click();
@@ -852,7 +1068,7 @@ test('A9: every dialog inerts the page, traps Tab both ways, closes on Escape an
   const cancel = modal.querySelector('[data-action="close-modal"]');
   cancel.focus();
   press(window, 'Tab');
-  assert.equal(document.activeElement.id, 'wishText', 'Tab from the last control wraps to the first');
+  assert.equal(document.activeElement.id, 'wishMember', 'Tab from the last control wraps to the first');
   press(window, 'Tab', { shiftKey: true });
   assert.equal(document.activeElement, cancel, 'Shift+Tab from the first wraps to the last');
   press(window, 'Tab', { shiftKey: true });
@@ -873,7 +1089,7 @@ test('A9: every dialog inerts the page, traps Tab both ways, closes on Escape an
 
 test('A9: a second overlay replaces the first and Escape always returns focus to the page', () => {
   const { window, document } = boot({ seed: v2Fixture() });
-  go(window, '/member/mem_mongo');
+  unlockDrawer(window, document, '1234');
   const trigger = document.querySelector('[data-action="remove-wish"]');
   trigger.focus();
   trigger.click();
@@ -1016,4 +1232,437 @@ test('standing: Waiting is derived until the first report, and the archive pages
   large.document.querySelector('[data-action="archive-more"]').click();
   assert.equal(large.document.querySelectorAll('.report-row').length, 105, 'Show older letters pages the rest in');
   large.window.close();
+});
+
+/* ------------------------------------------- v3 W2: console, calendar, fixes */
+
+const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const CAL_YEAR = new Date().getFullYear();
+
+function keyOfDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function weekdayName(y, m, d) {
+  return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(y, m - 1, d).getDay()];
+}
+
+function calendarFixture() {
+  const fixture = v2Fixture();
+  fixture.settings.seedsApplied = true;
+  fixture.events = [
+    { id: 'evt_a', title: 'Sleigh drill', date: CAL_YEAR + '-12-17', time: '16:00', note: 'Runners waxed.', icon: '🛷', category: 'sleigh', recurring: false, seeded: false },
+    { id: 'evt_b', title: 'Cookie tasting', date: CAL_YEAR + '-12-17', time: null, note: '', icon: '🍪', category: 'kitchen', recurring: false, seeded: false },
+    { id: 'evt_c', title: 'Candle parade', date: CAL_YEAR + '-12-13', time: '18:00', note: '', icon: '🕯️', category: 'story', recurring: true, seeded: false },
+    { id: 'evt_d', title: 'Big flight', date: CAL_YEAR + '-12-24', time: '20:00', note: '', icon: '🛷', category: 'sleigh', recurring: true, seeded: false }
+  ];
+  return fixture;
+}
+
+test('v3 console: the board is a grid of stamped panels with a duty strip', () => {
+  const { window, document } = boot();
+  const titles = [...document.querySelectorAll('.console .panel-title')].map(text);
+  ['Elf on duty', 'Nice List', 'Naughty List', 'The Report Desk', 'North Pole Events', 'Elf Calendar', 'Wish Registry'].forEach((t) => {
+    assert.ok(titles.includes(t), 'panel ' + t);
+  });
+  assert.equal(document.querySelectorAll('.console .panel-head').length, document.querySelectorAll('.console .panel').length, 'every panel has a stamped header');
+  assert.match(text(document.querySelector('.panel-duty')), /DUTY-\d{4}/);
+  assert.ok(document.querySelector('.panel-duty .enamel-badge.is-duty'), 'duty enamel badge');
+  assert.ok(document.querySelector('.panel-action .action-seal[href="#/compose"]'), 'primary report action');
+  assert.ok(document.querySelector('.panel-wishes .wish-stat'), 'wish registry stats');
+  assert.ok(document.querySelector('.panel-calendar .cal-preview-link'), 'calendar preview is one link');
+  assert.equal(document.querySelector('.panel-calendar .cal-preview-link [data-action]'), null, 'no controls inside the preview link');
+
+  const first = text(document.querySelector('.panel-duty .enamel-badge.is-duty'));
+  window.close();
+  const again = boot();
+  assert.equal(text(again.document.querySelector('.panel-duty .enamel-badge.is-duty')), first, 'the duty elf is deterministic for a day');
+  again.window.close();
+});
+
+test('v3 console: the board lede is derived from the roster, not hardcoded', () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  assert.match(text(document.querySelector('.lede')), /Reporting on one child and two dogs, by elf order\./);
+  unlockDrawer(window, document, '1234');
+  document.querySelector('.drawer-member[data-member-id="mem_mongo"] [data-action="retire-member"]').click();
+  document.querySelector('[data-action="retire-member-confirm"]').click();
+  go(window, '/');
+  const lede = text(document.querySelector('.lede'));
+  assert.match(lede, /Reporting on one child and one dog, by elf order\./);
+  assert.doesNotMatch(lede, /two dogs/);
+  window.close();
+});
+
+test('v3 console: the North Pole Events feed is stamped, soonest first and opens the day', () => {
+  const { window, document } = boot({ seed: calendarFixture() });
+  const rows = [...document.querySelectorAll('.panel-events .feed-row')];
+  assert.ok(rows.length >= 1 && rows.length <= 5, '3-5 upcoming cards at most');
+  rows.forEach((row) => {
+    assert.ok(row.querySelector('.feed-dot'), 'category dot');
+    assert.ok(row.querySelector('.feed-stamp'), 'date stamp');
+    assert.ok(row.querySelector('.feed-cat'), 'category badge');
+    assert.match(row.getAttribute('href'), /^#\/calendar\?day=\d{4}-\d{2}-\d{2}$/);
+  });
+  const dates = rows.map((r) => r.getAttribute('href').split('day=')[1]);
+  assert.deepEqual(dates, dates.slice().sort(), 'soonest first');
+  rows[0].click();
+  const parts = dates[0].split('-').map(Number);
+  assert.equal(text(document.querySelector('#cal-month-label')), MONTHS_LONG[parts[1] - 1] + ' ' + parts[0]);
+  assert.match(text(document.querySelector('#calendar-detail-title')), new RegExp(MONTHS_LONG[parts[1] - 1] + ' ' + parts[2]));
+  window.close();
+});
+
+test('v3 console: an empty calendar says so without a dead end', () => {
+  const fixture = v2Fixture();
+  fixture.settings.seedsApplied = true;
+  fixture.events = [];
+  const { window, document } = boot({ seed: fixture });
+  assert.match(text(document.querySelector('.panel-events')), /The calendar is clear\. Even elves rest\./);
+  assert.ok(document.querySelector('.panel-events a[href="#/calendar"]'), 'calendar link stays');
+  window.close();
+});
+
+test('v3 calendar: the December grid renders dots, the Christmas star and one tab stop', () => {
+  const { window, document } = boot({ seed: calendarFixture() });
+  go(window, '/calendar');
+  assert.equal(text(document.querySelector('#cal-month-label')), 'December ' + CAL_YEAR);
+  const grid = document.querySelector('[data-cal-grid]');
+  assert.ok(grid, 'the interactive grid');
+  assert.equal(grid.getAttribute('role'), 'grid');
+  assert.equal(document.querySelectorAll('.cal-day').length % 7, 0, 'full weeks');
+  assert.equal(document.querySelectorAll('.cal-day').length, 7 * Math.ceil((new Date(CAL_YEAR, 11, 1).getDay() + 31) / 7));
+  const day17 = document.querySelector('.cal-day[data-day="' + CAL_YEAR + '-12-17"]');
+  assert.equal(day17.querySelectorAll('.cal-dot').length, 2, 'two events on Dec 17');
+  assert.equal(document.querySelector('.cal-day[data-day="' + CAL_YEAR + '-12-13"]').querySelectorAll('.cal-dot').length, 1, 'recurring events dot too');
+  assert.equal(document.querySelector('.cal-day[data-day="' + CAL_YEAR + '-12-25"] .cal-star').textContent, '★', 'Christmas Day is a star, not just a color');
+  assert.equal(document.querySelectorAll('.cal-day[tabindex="0"]').length, 1, 'one roving tab stop');
+  assert.ok(text(document.querySelector('.cal-day[data-day="' + CAL_YEAR + '-12-17"]')).includes('2 events'));
+  window.close();
+});
+
+test('v3 calendar: the child steps months and jumps back to today', () => {
+  const { window, document } = boot({ seed: calendarFixture() });
+  go(window, '/calendar');
+  const label = () => text(document.querySelector('#cal-month-label'));
+  document.querySelector('[data-action="calendar-next"]').click();
+  assert.equal(label(), 'January ' + (CAL_YEAR + 1));
+  document.querySelector('[data-action="calendar-prev"]').click();
+  document.querySelector('[data-action="calendar-prev"]').click();
+  assert.equal(label(), 'November ' + CAL_YEAR);
+  document.querySelector('[data-action="calendar-today"]').click();
+  const now = new Date();
+  assert.equal(label(), MONTHS_LONG[now.getMonth()] + ' ' + now.getFullYear());
+  const todayCell = document.querySelector('.cal-day[data-day="' + keyOfDate(now) + '"]');
+  assert.ok(todayCell.classList.contains('is-today'));
+  assert.equal(todayCell.getAttribute('aria-current'), 'date');
+  window.close();
+});
+
+test('v3 calendar: selecting a day opens its detail, moves focus and announces', () => {
+  const { window, document } = boot({ seed: calendarFixture() });
+  go(window, '/calendar');
+  document.querySelector('.cal-day[data-day="' + CAL_YEAR + '-12-17"]').click();
+  const heading = document.querySelector('#calendar-detail-title');
+  assert.equal(text(heading), weekdayName(CAL_YEAR, 12, 17) + ', December 17');
+  assert.equal(document.activeElement, heading, 'focus lands on the day detail');
+  assert.match(text(document.querySelector('#liveRegion')), /December 17\. 2 events\./);
+  assert.equal(document.querySelectorAll('.cal-detail .event-card').length, 2);
+  assert.ok(document.querySelector('.cal-detail .event-card.event-sleigh'), 'category class on the card');
+  assert.match(text(document.querySelector('.cal-detail .event-card')), /SLEIGH · DEC 17 · 16:00/);
+
+  const outside = document.querySelector('.cal-day.is-outside');
+  outside.click();
+  assert.match(text(document.querySelector('.cal-detail')), /This day is in /);
+  window.close();
+});
+
+test('v3 calendar: the grid is one tab stop with arrow, Home/End and month keys', () => {
+  const { window, document } = boot({ seed: calendarFixture() });
+  go(window, '/calendar');
+  const start = document.querySelector('.cal-day[tabindex="0"]');
+  start.focus();
+  const dayOf = () => document.activeElement.getAttribute('data-day');
+
+  press(window, 'ArrowRight');
+  assert.notEqual(dayOf(), start.getAttribute('data-day'), 'ArrowRight moves one day');
+  press(window, 'Home');
+  const sunday = document.activeElement;
+  assert.equal(new Date(sunday.getAttribute('data-day') + 'T12:00:00').getDay(), 0, 'Home goes to Sunday');
+  press(window, 'End');
+  assert.equal(new Date(document.activeElement.getAttribute('data-day') + 'T12:00:00').getDay(), 6, 'End goes to Saturday');
+  assert.equal(document.querySelectorAll('.cal-day[tabindex="0"]').length, 1, 'roving tabindex stays single');
+
+  press(window, 'PageDown');
+  assert.equal(text(document.querySelector('#cal-month-label')), 'January ' + (CAL_YEAR + 1), 'PageDown steps the month');
+  press(window, 'PageUp');
+  assert.equal(text(document.querySelector('#cal-month-label')), 'December ' + CAL_YEAR, 'PageUp steps back');
+  window.close();
+});
+
+test('v3 calendar: editing stays behind the PIN while the child browses', () => {
+  const { window, document } = boot({ seed: calendarFixture() });
+  go(window, '/calendar');
+  assert.equal(document.querySelector('[data-action="add-event"]'), null, 'no add for the child');
+  assert.equal(document.querySelector('[data-action="edit-event"], [data-action="remove-event"]'), null, 'no edit for the child');
+  const gate = document.querySelector('.calendar-actions a[href="#/grownups"]');
+  assert.ok(gate, 'a path to the drawer');
+  assert.doesNotMatch(text(document.querySelector('.calendar-actions')), /\bPIN\b/, 'the PIN is never exposed');
+
+  gate.click();
+  assert.ok(document.querySelector('form[data-form="pin-enter"]'), 'the drawer asks for the PIN');
+  pinFormSubmit(window, document, 'form[data-form="pin-enter"]', '1234');
+  go(window, '/calendar');
+  assert.ok(document.querySelector('[data-action="add-event"]'), 'editors appear after the PIN');
+  document.querySelector('.cal-day[data-day="' + CAL_YEAR + '-12-17"]').click();
+  assert.ok(document.querySelector('.cal-detail [data-action="edit-event"]'), 'edit on the selected day');
+
+  document.querySelector('[data-action="add-event"]').click();
+  const form = document.querySelector('form[data-form="event"]');
+  form.elements.eventTitle.value = 'New tinsel order';
+  form.elements.eventDate.value = CAL_YEAR + '-12-17';
+  form.elements.eventTime.value = '09:00';
+  const radio = form.querySelector('input[name="eventCategory"][value="sleigh"]');
+  radio.checked = true;
+  radio.dispatchEvent(new window.Event('change', { bubbles: true }));
+  submit(window, form);
+  const saved = stored(window).events.find((e) => e.title === 'New tinsel order');
+  assert.ok(saved, 'the event persisted');
+  assert.equal(saved.time, '09:00');
+  assert.match(text(document.querySelector('.cal-detail')), /New tinsel order/);
+  window.close();
+});
+
+test('v3 calendar: the drawer offers Manage events', () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  unlockDrawer(window, document, '1234');
+  const link = document.querySelector('.drawer-card a[href="#/calendar"]');
+  assert.ok(link, 'manage events link');
+  assert.match(text(link), /Manage events/);
+  window.close();
+});
+
+test('v3 member: the page is a dense elf-first file with read-only wishes and reports', () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  go(window, '/member/mem_mongo');
+  assert.ok(document.querySelector('.member-file'));
+  assert.match(text(document.querySelector('.member-serial')), /VOL\. IV/);
+  assert.ok(document.querySelector('#panel-meter-title'));
+  assert.ok(document.querySelector('#panel-wishes-page-title'));
+  assert.ok(document.querySelector('#panel-reports-title'));
+  assert.ok(document.querySelector('.member-file .ink-stamp'), 'a stamp on the file');
+  assert.match(text(document.querySelector('.disclosure')), /What the elves look at/);
+  assert.equal(document.querySelector('.wish-item [data-action]'), null, 'wishes are read-only');
+  assert.ok(document.querySelector('.report-list .report-row').getAttribute('href').startsWith('#/archive/'), 'per-member reports link to their letters');
+  assert.ok(document.querySelector('main a[href="#/archive"]'), 'archive link kept');
+  window.close();
+});
+
+test('v3 copy: child-addressed leftovers are rewritten in the elf-office voice', () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  go(window, '/member/mem_mongo');
+  assert.doesNotMatch(text(document.querySelector('main')), /Ask a grown-up if a wish needs changing/);
+  assert.match(text(document.querySelector('main')), /The elves keep this list/);
+
+  go(window, '/archive/rep_1');
+  assert.doesNotMatch(text(document.querySelector('.letter-lock')), /Ask a grown-up/);
+  assert.match(text(document.querySelector('.letter-lock')), /front desk/);
+
+  go(window, '/grownups');
+  pinFormSubmit(window, document, 'form[data-form="pin-enter"]', '1234');
+  document.querySelector('[data-action="add-wish"]').click();
+  assert.doesNotMatch(text(document.querySelector('.modal')), /What would you ask for/);
+  assert.match(text(document.querySelector('.modal')), /The wish, in a few words/);
+  document.querySelector('.modal [data-action="close-modal"]').click();
+
+  go(window, '/');
+  go(window, '/grownups');
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    pinFormSubmit(window, document, 'form[data-form="pin-enter"]', '0000');
+  }
+  document.querySelector('[data-action="forgot-pin"]').click();
+  const phrase = text(document.querySelector('.pin-card'));
+  assert.match(phrase, /A grown-up can reset it/);
+  assert.doesNotMatch(phrase, /Then you can choose a new PIN/);
+  window.close();
+});
+
+test('v3 dates: impossible calendar dates are kept but never shown as real days', () => {
+  const fixture = v2Fixture();
+  fixture.settings.seedsApplied = true;
+  fixture.events = [
+    { id: 'evt_bad', title: 'Never a day', date: '2026-02-31', category: 'star', icon: '⭐', recurring: false, seeded: false },
+    { id: 'evt_no_leap', title: 'Not a leap day', date: '2026-02-29', category: 'star', icon: '⭐', recurring: false, seeded: false },
+    { id: 'evt_leap', title: 'Leap day', date: '2024-02-29', category: 'star', icon: '⭐', recurring: false, seeded: false }
+  ];
+  const { window, document } = boot({ seed: fixture });
+  unlockDrawer(window, document, '1234');
+  const rows = [...document.querySelectorAll('.drawer-event')].map(text);
+  assert.ok(rows.some((r) => /NO DATE/.test(r) && /Never a day/.test(r)), 'Feb 31 reads NO DATE');
+  assert.ok(rows.some((r) => /NO DATE/.test(r) && /Not a leap day/.test(r)), 'Feb 29 2026 reads NO DATE');
+  assert.ok(rows.some((r) => /FEB 29/.test(r) && /Leap day/.test(r)), 'the real leap day keeps its date');
+
+  document.querySelector('[data-action="export-backup"]').click();
+  const exported = JSON.parse(document.querySelector('#exportText').value);
+  assert.equal(exported.events.length, 3, 'no event is dropped');
+  assert.equal(exported.events.find((e) => e.id === 'evt_bad').date, '');
+  assert.equal(exported.events.find((e) => e.id === 'evt_no_leap').date, '');
+  assert.equal(exported.events.find((e) => e.id === 'evt_leap').date, '2024-02-29');
+  document.querySelector('.modal [data-action="close-modal"]').click();
+
+  document.querySelector('[data-action="add-event"]').click();
+  const form = document.querySelector('form[data-form="event"]');
+  form.elements.eventTitle.value = 'Impossible';
+  form.querySelector('input[name="eventCategory"][value="star"]').checked = true;
+  Object.defineProperty(form.elements.eventDate, 'value', { configurable: true, get: () => '2026-02-31' });
+  submit(window, form);
+  assert.match(text(document.querySelector('#eventError')), /Pick a day for it/);
+  assert.equal(stored(window).events.some((e) => e.title === 'Impossible'), false, 'the form refuses it');
+  window.close();
+});
+
+test('v3 import: an all-retired ledger brings one page back so the Center stays usable', () => {
+  const backup = v2Fixture();
+  backup.settings.seedsApplied = true;
+  backup.members.forEach((m) => { m.archivedAt = '2026-12-10T00:00:00.000Z'; m.archivedBy = 'grown-up'; });
+  const { window, document } = boot();
+  unlockDrawer(window, document, '1234');
+  document.querySelector('#importText').value = JSON.stringify(backup);
+  document.querySelector('[data-action="check-import"]').click();
+  assert.match(text(document.querySelector('#importStatus')), /no active pages/);
+  document.querySelector('[data-action="confirm-import"]').click();
+
+  const saved = stored(window);
+  assert.ok(saved.members.some((m) => !m.archivedAt), 'one page is active again');
+  assert.match(text(document.querySelector('.toast')), /brought back from the retired pages/);
+  go(window, '/');
+  assert.ok(document.querySelector('.member-card'), 'the board has a member');
+  go(window, '/compose');
+  assert.ok(document.querySelector('input[name="subject"]'), 'the composer has a subject');
+  window.close();
+});
+
+test('v3 import: an empty roster still leaves a working Center', () => {
+  const backup = v2Fixture();
+  backup.settings.seedsApplied = true;
+  backup.members = [];
+  backup.wishes = [];
+  backup.reports = [];
+  const { window, document } = boot();
+  unlockDrawer(window, document, '1234');
+  document.querySelector('#importText').value = JSON.stringify(backup);
+  document.querySelector('[data-action="check-import"]').click();
+  document.querySelector('[data-action="confirm-import"]').click();
+  const saved = stored(window);
+  assert.equal(saved.members.length, 1, 'a fresh page is opened');
+  assert.equal(saved.members[0].archivedAt, null);
+  go(window, '/compose');
+  assert.equal(document.querySelectorAll('input[name="subject"]').length, 1);
+  window.close();
+});
+
+test('v3 responsive: the console reflows at 320, 768, 1024 and caps at 1440', () => {
+  assert.match(HTML, /--content-max: 1440px/);
+  assert.match(HTML, /\.console \{[\s\S]*?grid-template-columns: repeat\(12/);
+  assert.match(HTML, /@media \(min-width: 768px\) \{[\s\S]*?\.console \.panel-nice/);
+  assert.match(HTML, /@media \(min-width: 1024px\) \{[\s\S]*?\.console \.panel-calendar/);
+  assert.match(HTML, /@media \(max-width: 479px\) \{[\s\S]*?\.panel-calendar, \.calendar-sheet \{ margin-inline: -10px/);
+  assert.match(HTML, /\.cal-day \{[\s\S]*?min-height: 48px/);
+  assert.match(HTML, /\.cal-nav \{[\s\S]*?width: var\(--touch-min\)/);
+});
+
+test('v3 polish: the dead event icon list is gone from the source', () => {
+  assert.doesNotMatch(HTML, /EVENT_ICONS/, 'no unreferenced icon list');
+});
+
+test('v3 events: a field this version does not know survives export and import', () => {
+  const fixture = v2Fixture();
+  fixture.settings.seedsApplied = true;
+  fixture.events = [{
+    id: 'evt_future', title: 'From a newer Center', date: CAL_YEAR + '-12-18', time: null, note: '',
+    icon: '⭐', category: 'star', recurring: false, seeded: false,
+    futureField: { keep: 'me' }, pinnedBy: 'a later version'
+  }];
+  const { window, document } = boot({ seed: fixture });
+  unlockDrawer(window, document, '1234');
+  document.querySelector('[data-action="export-backup"]').click();
+  const exported = JSON.parse(document.querySelector('#exportText').value);
+  const exportedEvent = exported.events.find((e) => e.id === 'evt_future');
+  assert.deepEqual(exportedEvent.futureField, { keep: 'me' }, 'unknown object field kept');
+  assert.equal(exportedEvent.pinnedBy, 'a later version', 'unknown string field kept');
+  document.querySelector('.modal [data-action="close-modal"]').click();
+
+  document.querySelector('#importText').value = JSON.stringify(exported);
+  document.querySelector('[data-action="check-import"]').click();
+  document.querySelector('[data-action="confirm-import"]').click();
+  const saved = stored(window).events.find((e) => e.id === 'evt_future');
+  assert.deepEqual(saved.futureField, { keep: 'me' }, 'still there after a second normalization');
+  assert.equal(saved.pinnedBy, 'a later version');
+  window.close();
+});
+
+test('v3 calendar: an empty Next up offers the next month button', () => {
+  const fixture = v2Fixture();
+  fixture.settings.seedsApplied = true;
+  fixture.events = [];
+  const { window, document } = boot({ seed: fixture });
+  go(window, '/calendar');
+  assert.match(text(document.querySelector('.next-up')), /No more events this month/);
+  const next = document.querySelector('.next-up [data-action="calendar-next"]');
+  assert.ok(next, 'the month button is there');
+  assert.equal(next.getAttribute('aria-label'), 'Next month');
+  const before = text(document.querySelector('#cal-month-label'));
+  next.click();
+  assert.notEqual(text(document.querySelector('#cal-month-label')), before, 'it steps the month');
+  window.close();
+});
+
+test('v3 calendar: a Next up link opens the day with focus on its detail', () => {
+  const { window, document } = boot({ seed: calendarFixture() });
+  go(window, '/calendar');
+  const row = document.querySelector('.next-up-row');
+  assert.ok(row, 'a next up row');
+  row.click();
+  assert.equal(document.activeElement, document.querySelector('#calendar-detail-title'), 'focus lands on the day detail');
+  window.close();
+});
+
+test('v3 calendar: count stamps describe the shown month', () => {
+  const fixture = v2Fixture();
+  fixture.settings.seedsApplied = true;
+  fixture.events = [
+    { id: 'evt_dec', title: 'December one', date: CAL_YEAR + '-12-17', category: 'sleigh', icon: '🛷', recurring: false },
+    { id: 'evt_nov', title: 'November one', date: CAL_YEAR + '-11-30', category: 'mail', icon: '✉️', recurring: false },
+    { id: 'evt_jan', title: 'January one', date: (CAL_YEAR + 1) + '-01-02', category: 'star', icon: '⭐', recurring: false }
+  ];
+  const { window, document } = boot({ seed: fixture });
+  assert.equal(text(document.querySelector('.panel-events .panel-note')), '1 pinned', 'the board counts the shown month, not the whole store');
+  go(window, '/calendar');
+  assert.equal(text(document.querySelector('.calendar-sheet .panel-meta')), '1 EVENTS PINNED');
+  window.close();
+});
+
+test('v3 boot: an all-retired saved ledger is repaired on boot, not only on import', () => {
+  const fixture = v2Fixture();
+  fixture.settings.seedsApplied = true;
+  fixture.members.forEach((m) => { m.archivedAt = '2026-12-10T00:00:00.000Z'; m.archivedBy = 'grown-up'; });
+  const { window, document } = boot({ seed: fixture });
+  const saved = stored(window);
+  assert.equal(saved.members.filter((m) => !m.archivedAt).length, 1, 'exactly one page is active after boot');
+  assert.equal(saved.members.filter((m) => m.archivedAt).length, fixture.members.length - 1, 'the retired pages stay retired');
+  assert.match(text(document.querySelector('.toast')), /kept one page active/);
+  assert.ok(document.querySelector('.member-card'), 'the board has a member');
+  window.close();
+});
+
+test('v3 console: a recurring event is listed once in the upcoming feeds', () => {
+  const fixture = calendarFixture();
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 40);
+  const key = soon.getFullYear() + '-' + String(soon.getMonth() + 1).padStart(2, '0') + '-' + String(soon.getDate()).padStart(2, '0');
+  fixture.events.push({ id: 'evt_future_recurring', title: 'Zebra parade', date: key, category: 'star', icon: '⭐', recurring: true });
+  const { window, document } = boot({ seed: fixture });
+  const titles = [...document.querySelectorAll('.panel-events .feed-title')].map(text);
+  assert.ok(titles.includes('Zebra parade'), 'the future recurring event is listed');
+  assert.equal(new Set(titles).size, titles.length, 'no event is listed twice: ' + titles.join(' | '));
+  window.close();
 });
