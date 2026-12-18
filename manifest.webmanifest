@@ -1,0 +1,16 @@
+{
+  "name": "North Pole Reporting Center",
+  "short_name": "North Pole",
+  "description": "The North Pole Reporting Center: the nice and naughty lists, wishes, the Elf Calendar and letters - offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F0E3",
+  "theme_color": "#1D3A2C",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -14,7 +14,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const KEY = 'north-pole-command-center:v1';
-const SEED_VERSION = 1;
+const SEED_VERSION = 2;
 const YEAR = new Date().getFullYear();
 const MONTH_DAY = (day) => YEAR + '-12-' + String(day).padStart(2, '0');
 
@@ -69,15 +69,19 @@ function boot(options = {}) {
 }
 
 /* Freeze the page clock for one boot: the app's Date sees `when`, while the
-   test process keeps the real one for its own assertions. */
-function freezeDate(win, y, m, d) {
+   test process keeps the real one for its own assertions. Returns a setter so
+   a test can move the frozen clock (e.g. to the next day) without rebooting. */
+function freezeDate(win, y, m, d, hour) {
   const RealDate = win.Date;
-  const fixed = new RealDate(y, m, d, 12, 0, 0).getTime();
+  let fixed = new RealDate(y, m, d, hour === undefined ? 12 : hour, 0, 0).getTime();
   class FixedDate extends RealDate {
     constructor(...args) { if (args.length) super(...args); else super(fixed); }
     static now() { return fixed; }
   }
   win.Date = FixedDate;
+  return (ny, nm, nd, nhour) => {
+    fixed = new RealDate(ny, nm, nd, nhour === undefined ? 12 : nhour, 0, 0).getTime();
+  };
 }
 
 function go(window, path) {
@@ -91,6 +95,17 @@ function submit(window, form) {
 
 function stored(window) {
   return JSON.parse(window.localStorage.getItem(KEY));
+}
+
+/* Make every localStorage write throw, like a full mailbag or private mode. */
+function blockWrites(window) {
+  const proto = window.Storage.prototype;
+  const original = proto.setItem;
+  const block = () => {
+    proto.setItem = function () { throw new window.DOMException('The quota has been exceeded.', 'QuotaExceededError'); };
+  };
+  block();
+  return { block, restore() { proto.setItem = original; } };
 }
 
 function text(el) {
@@ -321,7 +336,7 @@ test('A1: the board shows exactly the kid, Mongo and Sophie with rating and stat
   }
   assert.deepEqual(cards.map((card) => text(card.querySelector('.chip'))), ['Nice', 'Nice', 'Nice'], 'everyone starts on the Nice List');
   assert.ok(document.querySelector('.waiting-strip'), 'the waiting strip names members without a report');
-  assert.match(text(document.querySelector('#sleeps')), /sleeps? until Christmas|Merry Christmas/);
+  assert.match(text(document.querySelector('#sleeps')), /sleeps? until Christmas|Tonight is the night|Merry Christmas/);
   assert.match(text(document.querySelector('#dateline')), /North Pole Time/);
   assert.deepEqual(jsdomErrors, [], 'no runtime errors on boot');
   assert.equal(text(document.querySelector('main h1')), 'The Lists');
@@ -435,7 +450,7 @@ test('A6: JSON export/import round-trips and invalid files lose nothing', () => 
 
 test('A7: legacy v1 payload migrates with a verbatim backup and no data loss', () => {
   const legacyRaw = JSON.stringify(legacyFixture());
-  const { window, document } = boot({ seed: legacyRaw });
+  const { window, document } = boot({ seed: legacyRaw, beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
 
   const saved = stored(window);
   assert.equal(saved.schemaVersion, 3);
@@ -456,12 +471,12 @@ test('A7: legacy v1 payload migrates with a verbatim backup and no data loss', (
   assert.ok(dad, 'the old crew is not silently thrown away');
   assert.ok(Number.isInteger(mongo.score) && mongo.score >= 0 && mongo.score <= 100, 'the migrated member keeps a valid rating');
 
-  assert.equal(saved.reports.length, 49, 'the old report is kept and one backfilled letter joins it for each day and member');
+  assert.equal(saved.reports.length, 52, 'the old report is kept and the backfilled letters join it');
   const legacyReport = saved.reports.find((r) => r.legacy);
   assert.ok(legacyReport, 'old report becomes a legacy letter');
   assert.match(legacyReport.number, /^NPC-\d{4}-L01$/);
   assert.equal(legacyReport.legacyLetter.crew[0].name, 'Mongo');
-  assert.equal(saved.reports.filter((r) => r.id.startsWith('rep_seed_')).length, 48, 'the backfill is seeded once');
+  assert.equal(saved.reports.filter((r) => r.id.startsWith('rep_seed_')).length, 51, 'the backfill is seeded once');
 
   assert.match(text(document.querySelector('main')), /The old ledger was bound into this one/);
 
@@ -477,18 +492,13 @@ test('A7: legacy v1 payload migrates with a verbatim backup and no data loss', (
 });
 
 test('A8: a storage write failure shows the visible mailbag recovery UI', () => {
-  const control = {};
-  const { window, document } = boot({
-    beforeParse(win) {
-      const proto = win.Storage.prototype;
-      const original = proto.setItem;
-      proto.setItem = function () { throw new win.DOMException('The quota has been exceeded.', 'QuotaExceededError'); };
-      control.restore = () => { proto.setItem = original; };
-    }
-  });
+  const { window, document } = boot();
 
   go(window, '/grownups');
   pinFormSubmit(window, document, 'form[data-form="pin-set"]', '1234');
+  const storage = blockWrites(window);
+  const before = window.localStorage.getItem(KEY);
+
   document.querySelector('[data-action="add-wish"]').click();
   document.querySelector('#wishText').value = 'A wish that must not vanish';
   submit(window, document.querySelector('form[data-form="wish"]'));
@@ -496,14 +506,82 @@ test('A8: a storage write failure shows the visible mailbag recovery UI', () => 
   const banner = document.querySelector('#saveError');
   assert.equal(banner.hidden, false, 'save failure is visible');
   assert.match(text(banner), /mailbag is full/i);
-  assert.equal(window.localStorage.getItem(KEY), null, 'nothing was written');
+  assert.equal(window.localStorage.getItem(KEY), before, 'nothing was written');
 
-  control.restore();
+  storage.restore();
   document.querySelector('[data-action="retry-save"]').click();
   assert.equal(document.querySelector('#saveError').hidden, true, 'banner clears after a successful retry');
   const saved = stored(window);
   assert.ok(saved.wishes.find((w) => w.text === 'A wish that must not vanish'), 'the in-memory change is saved on retry');
-  window.close();
+});
+
+test('DEF-01: a failed wish save keeps the form open, never toasts success, and retries', () => {
+  const { window, document } = boot();
+  go(window, '/grownups');
+  pinFormSubmit(window, document, 'form[data-form="pin-set"]', '1234');
+  const storage = blockWrites(window);
+  const wishesBefore = stored(window).wishes.length;
+
+  document.querySelector('[data-action="add-wish"]').click();
+  document.querySelector('#wishText').value = 'A wish that must not vanish';
+  submit(window, document.querySelector('form[data-form="wish"]'));
+
+  const form = document.querySelector('form[data-form="wish"]');
+  assert.ok(form, 'the wish form stays open after a failed save');
+  assert.equal(document.querySelector('#wishText').value, 'A wish that must not vanish', 'the typed wish is preserved');
+  assert.doesNotMatch(text(document.querySelector('#toastRegion')), /Wish put on the registry/, 'no success toast');
+  assert.equal(document.querySelector('#saveError').hidden, false, 'the mailbag recovery UI is shown');
+  assert.equal(stored(window).wishes.length, wishesBefore, 'nothing reached the device');
+
+  storage.restore();
+  document.querySelector('[data-action="retry-save"]').click();
+  const saved = stored(window);
+  const retried = saved.wishes.filter((w) => w.text === 'A wish that must not vanish');
+  assert.equal(retried.length, 1, 'the in-memory wish is saved once');
+  assert.equal(document.querySelector('#saveError').hidden, true);
+
+  /* Submitting the still-open form again updates that wish, never duplicates it. */
+  document.querySelector('#wishText').value = 'A wish that must not vanish twice';
+  submit(window, document.querySelector('form[data-form="wish"]'));
+  const after = stored(window).wishes.filter((w) => w.id === retried[0].id);
+  assert.equal(after.length, 1, 'no duplicate wish after the retry');
+  assert.equal(after[0].text, 'A wish that must not vanish twice', 'the follow-up edit is applied to the retried wish');
+});
+
+test('DEF-01: a failed member save keeps the sheet open and saves on retry', () => {
+  const { window, document } = boot();
+  go(window, '/grownups');
+  pinFormSubmit(window, document, 'form[data-form="pin-set"]', '1234');
+  const storage = blockWrites(window);
+
+  document.querySelector('[data-action="add-member"]').click();
+  document.querySelector('#memberName').value = 'Tinsel';
+  submit(window, document.querySelector('form[data-form="member"]'));
+
+  assert.ok(document.querySelector('form[data-form="member"]'), 'the member sheet stays open after a failed save');
+  assert.equal(document.querySelector('#memberName').value, 'Tinsel', 'the typed name is preserved');
+  assert.doesNotMatch(text(document.querySelector('#toastRegion')), /new member joined/i, 'no success toast');
+  assert.equal(document.querySelector('#saveError').hidden, false, 'the mailbag recovery UI is shown');
+
+  storage.restore();
+  document.querySelector('[data-action="retry-save"]').click();
+  assert.ok(stored(window).members.find((m) => m.name === 'Tinsel'), 'the in-memory member is saved on retry');
+});
+
+test('DEF-01: a failed PIN save does not open the drawer and persists on retry', () => {
+  const { window, document } = boot();
+  go(window, '/grownups');
+  const storage = blockWrites(window);
+
+  pinFormSubmit(window, document, 'form[data-form="pin-set"]', '1234');
+
+  assert.ok(document.querySelector('form[data-form="pin-set"]'), 'the PIN sheet stays open after a failed save');
+  assert.doesNotMatch(text(document.querySelector('#toastRegion')), /brass drawer is open/i, 'no success toast');
+  assert.equal(document.querySelector('#saveError').hidden, false, 'the mailbag recovery UI is shown');
+
+  storage.restore();
+  document.querySelector('[data-action="retry-save"]').click();
+  assert.equal(stored(window).settings.grownUpPin, '1234', 'the in-memory PIN is saved on retry');
 });
 
 test('A13: the grown-ups drawer requires the 4-digit PIN, stays locked on misses and recovers', () => {
@@ -645,27 +723,27 @@ test('v3: the last active member cannot be retired', () => {
 });
 
 test('v3: seeded December events load once, never duplicate, and stay removed', () => {
-  const { window } = boot();
+  const { window } = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
   let saved = stored(window);
-  assert.equal(saved.events.length, 32, 'the V3-UXR-01 December set plus 18 backfilled past events is pinned');
+  assert.equal(saved.events.length, 34, 'the V3-UXR-01 December set plus the past events through Dec 17 is pinned');
   assert.equal(saved.settings.seedsApplied, true);
   assert.equal(saved.events.filter((e) => e.recurring).length, 11, 'yearly events recur, 2026-only ones do not');
   assert.ok(saved.events.every((e) => e.seeded === true));
 
   const raw = window.localStorage.getItem(KEY);
   window.close();
-  const again = boot({ seed: raw });
-  assert.equal(stored(again.window).events.length, 32, 'a reload does not duplicate the seeds');
+  const again = boot({ seed: raw, beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  assert.equal(stored(again.window).events.length, 34, 'a reload does not duplicate the seeds');
 
   unlockDrawer(again.window, again.document, '1234');
   again.document.querySelector('.drawer-event[data-event-id="evt_seed_01"] [data-action="remove-event"]').click();
   again.document.querySelector('[data-action="remove-event-confirm"]').click();
-  assert.equal(stored(again.window).events.length, 31, 'a seeded event can be removed');
+  assert.equal(stored(again.window).events.length, 33, 'a seeded event can be removed');
 
   const afterRemove = again.window.localStorage.getItem(KEY);
   again.window.close();
-  const third = boot({ seed: afterRemove });
-  assert.equal(stored(third.window).events.length, 31, 'removed seeds do not come back');
+  const third = boot({ seed: afterRemove, beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  assert.equal(stored(third.window).events.length, 33, 'removed seeds do not come back');
   third.window.close();
 });
 
@@ -1704,67 +1782,65 @@ test('v3 boot: an all-retired saved ledger is repaired on boot, not only on impo
 
 /* --------------------------------------------------- v4: backfill, Santa Security */
 
-test('v4 backfill: 48 letters, 16 per member, numbered in order with consistent scores and statuses', () => {
-  const { window, document, jsdomErrors } = boot();
+test('v5 backfill: on Dec 18 every member has 17 letters, numbered in order with consistent scores and statuses', () => {
+  const { window, document, jsdomErrors } = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
   const saved = stored(window);
 
-  assert.equal(saved.settings.seedVersion, SEED_VERSION);
-  assert.equal(saved.reports.length, 48, 'sixteen days for three members');
+  assert.equal(saved.settings.seedVersion, 0, 'the flag waits for the season to end');
+  assert.equal(saved.reports.length, 51, 'seventeen days for three members');
   const members = saved.members.filter((m) => ['You', 'Mongo', 'Sophie'].includes(m.name));
   assert.equal(members.length, 3);
   members.forEach((m) => {
     const mine = saved.reports.filter((r) => r.memberId === m.id);
-    assert.equal(mine.length, 16, m.name + ' has one letter a day');
-    assert.equal(new Set(mine.map((r) => r.number)).size, 16, 'numbers are unique');
+    assert.equal(mine.length, 17, m.name + ' has one letter a day');
+    assert.equal(new Set(mine.map((r) => r.number)).size, 17, 'numbers are unique');
     const expected = Math.min(100, Math.max(0, 50 + mine.reduce((sum, r) => sum + r.scoreDelta, 0)));
     assert.equal(m.score, expected, m.name + ' rating matches the filed letters');
     assert.equal(mine.reduce((sum, r) => sum + r.tasks.length, 0) > 0, true, 'letters carry real deeds');
   });
-  const sophie = saved.members.find((m) => m.name === 'Sophie');
-  assert.ok(sophie.openKnot, 'the last Sophie knot is still open');
-  assert.equal(sophie.openKnot.note, 'Chewed the new ribbon on the archive shelf');
+  /* Dec 17 mends Sophie\'s day-16 ribbon knot, so the board starts the last week clean. */
+  assert.equal(saved.members.find((m) => m.name === 'Sophie').openKnot, null, 'Sophie\'s ribbon knot was mended on Dec 17');
   assert.equal(saved.members.find((m) => m.name === 'Mongo').openKnot, null, 'Mongo\'s knots were all mended');
   assert.equal(saved.members.find((m) => m.name === 'You').openKnot, null, 'the kid\'s knots were all mended');
 
   const numbers = saved.reports.slice().sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((r) => r.number);
-  assert.deepEqual(numbers, Array.from({ length: 48 }, (_, i) => 'NPC-' + YEAR + '-' + String(i + 1).padStart(4, '0')), 'NPC-YYYY-0001 onward, in order');
-  assert.equal(saved.reportSeq, 48);
-  assert.ok(saved.reports.every((r) => new Date(r.createdAt).getMonth() === 11 && new Date(r.createdAt).getDate() <= 16), 'December 1-16 only; today stays open');
-  assert.equal(new Set(saved.reports.map((r) => r.id)).size, 48);
+  assert.deepEqual(numbers, Array.from({ length: 51 }, (_, i) => 'NPC-' + YEAR + '-' + String(i + 1).padStart(4, '0')), 'NPC-YYYY-0001 onward, in order');
+  assert.equal(saved.reportSeq, 51);
+  assert.ok(saved.reports.every((r) => new Date(r.createdAt).getMonth() === 11 && new Date(r.createdAt).getDate() <= 17), 'December 1-17 only; today stays open');
+  assert.equal(new Set(saved.reports.map((r) => r.id)).size, 51);
   assert.ok(saved.reports.every((r) => ['snowball', 'snowflake', 'flower'].includes(r.elfId)), 'signed by the elf clerks');
   assert.ok(saved.reports.every((r) => r.comment.length > 0), 'every letter has a comment');
 
   go(window, '/');
   const chips = [...document.querySelectorAll('.member-card')].map((c) => text(c.querySelector('.chip')));
-  assert.ok(chips.includes('Untangling'), 'an open knot shows Untangling tinsel');
-  assert.ok(chips.includes('Nice'));
+  assert.deepEqual(chips, ['Nice', 'Nice', 'Nice'], 'no knot is open on Dec 18');
   assert.equal(document.querySelector('.waiting-strip'), null, 'every member has letters');
 
   go(window, '/archive');
-  assert.equal(document.querySelectorAll('.report-row').length, 48, 'the archive lists every letter');
+  assert.equal(document.querySelectorAll('.report-row').length, 50, 'the archive lists the first page of letters');
   assert.equal(document.querySelectorAll('.archive-month').length, 1, 'one December shelf');
   const mongoChip = [...document.querySelectorAll('.filter-chip')].find((chip) => /Mongo/.test(text(chip)));
   assert.ok(mongoChip, 'the archive filters by member');
   mongoChip.click();
-  assert.equal(document.querySelectorAll('.report-row').length, 16, 'the filter narrows to Mongo\'s sixteen days');
+  assert.equal(document.querySelectorAll('.report-row').length, 17, 'the filter narrows to Mongo\'s seventeen days');
   assert.deepEqual(jsdomErrors, []);
   window.close();
 });
 
 test('v4 backfill: the next filed report continues after the seeded sequence', async () => {
-  const { window, document } = boot();
+  const { window, document } = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
   fileReport(window, document, { deedIds: ['kid-help'] });
   await sealAndWait(window, document);
   const saved = stored(window);
   const filed = saved.reports[saved.reports.length - 1];
-  assert.equal(filed.number, 'NPC-' + YEAR + '-0049', 'the sequence continues, no collision');
-  assert.equal(saved.reportSeq, 49);
-  assert.equal(new Set(saved.reports.map((r) => r.number)).size, 49, 'every number is unique');
+  assert.equal(filed.number, 'NPC-' + YEAR + '-0052', 'the sequence continues, no collision');
+  assert.equal(saved.reportSeq, 52);
+  assert.equal(new Set(saved.reports.map((r) => r.number)).size, 52, 'every number is unique');
   window.close();
 });
 
 test('v4 backfill: both dogs get four wishes and the calendar gains lived-in past events', () => {
-  const { window, document } = boot();
+  const { window, document } = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
   const saved = stored(window);
   const mongo = saved.members.find((m) => m.name === 'Mongo');
   const sophie = saved.members.find((m) => m.name === 'Sophie');
@@ -1789,8 +1865,8 @@ test('v4 backfill: both dogs get four wishes and the calendar gains lived-in pas
   });
   assert.ok(past.every((e) => {
     const d = new Date(e.date + 'T12:00:00');
-    return d.getMonth() === 11 && d.getDate() <= 16;
-  }), 'all extra events land December 1-16');
+    return d.getMonth() === 11 && d.getDate() <= 17;
+  }), 'all extra events land December 1-17');
   assert.ok(past.every((e) => e.seeded === true));
 
   go(window, '/calendar?day=' + MONTH_DAY(5));
@@ -1799,23 +1875,24 @@ test('v4 backfill: both dogs get four wishes and the calendar gains lived-in pas
 });
 
 test('v4 backfill: an existing ledger gets it exactly once; reload and export/import never duplicate', async () => {
-  const { window, document, jsdomErrors } = boot({ seed: v2Backup() });
+  const freeze = { beforeParse(win) { freezeDate(win, YEAR, 11, 18); } };
+  const { window, document, jsdomErrors } = boot({ seed: v2Backup(), beforeParse: freeze.beforeParse });
   let saved = stored(window);
-  assert.equal(saved.settings.seedVersion, SEED_VERSION);
-  assert.equal(saved.reports.length, 49, 'one old letter plus 48 seeded');
+  assert.equal(saved.settings.seedVersion, 0, 'mid-season the rolling window stays open');
+  assert.equal(saved.reports.length, 52, 'one old letter plus 51 seeded');
   assert.equal(saved.wishes.length, 9, 'one old wish plus eight dog wishes');
-  assert.equal(saved.events.length, 32, 'the base calendar plus the past events');
-  assert.equal(saved.reportSeq, 89, 'the counter continues past the seeded numbers');
+  assert.equal(saved.events.length, 34, 'the base calendar plus the past events');
+  assert.equal(saved.reportSeq, 92, 'the counter continues past the seeded numbers');
   assert.ok(saved.reports.find((r) => r.number === 'NPC-' + YEAR + '-0041'), 'the old letter is kept');
   assert.equal(new Set(saved.reports.map((r) => r.id)).size, saved.reports.length);
 
   const raw = window.localStorage.getItem(KEY);
   window.close();
-  const reloaded = boot({ seed: raw });
+  const reloaded = boot({ seed: raw, beforeParse: freeze.beforeParse });
   saved = stored(reloaded.window);
-  assert.equal(saved.reports.length, 49, 'reload does not duplicate');
+  assert.equal(saved.reports.length, 52, 'reload does not duplicate');
   assert.equal(saved.wishes.length, 9);
-  assert.equal(saved.events.length, 32);
+  assert.equal(saved.events.length, 34);
 
   unlockDrawer(reloaded.window, reloaded.document, '1234');
   reloaded.document.querySelector('[data-action="export-backup"]').click();
@@ -1825,30 +1902,30 @@ test('v4 backfill: an existing ledger gets it exactly once; reload and export/im
   reloaded.document.querySelector('[data-action="check-import"]').click();
   reloaded.document.querySelector('[data-action="confirm-import"]').click();
   saved = stored(reloaded.window);
-  assert.equal(saved.reports.length, 49, 'export/import does not duplicate');
+  assert.equal(saved.reports.length, 52, 'export/import does not duplicate');
   assert.equal(saved.wishes.length, 9);
-  assert.equal(saved.events.length, 32);
+  assert.equal(saved.events.length, 34);
 
   fileReport(reloaded.window, reloaded.document, { deedIds: ['kid-help'] });
   await sealAndWait(reloaded.window, reloaded.document);
   saved = stored(reloaded.window);
-  assert.equal(saved.reports[saved.reports.length - 1].number, 'NPC-' + YEAR + '-0090', 'the next report follows the seeds');
+  assert.equal(saved.reports[saved.reports.length - 1].number, 'NPC-' + YEAR + '-0093', 'the next report follows the seeds');
   assert.deepEqual(jsdomErrors, []);
   reloaded.window.close();
 });
 
-test('v4 backfill: outside December it seeds the last December, never a future date (V4-W1-QA Low)', () => {
+test('v4 backfill: outside December it seeds the last December in full, never a future date (V4-W1-QA Low)', () => {
   const realYear = new Date().getFullYear();
   const { window } = boot({ beforeParse(win) { freezeDate(win, realYear + 1, 0, 15); } });
   const saved = stored(window);
   const today = new Date(realYear + 1, 0, 15, 12);
   assert.equal(saved.settings.seedVersion, SEED_VERSION, 'the complete window is flagged');
-  assert.equal(saved.reports.length, 48, 'the full Dec 1-16 window is written');
+  assert.equal(saved.reports.length, 72, 'the full Dec 1-24 window is written');
   assert.ok(saved.reports.every((r) => new Date(r.createdAt) < today), 'no letter is in the future');
   assert.ok(saved.reports.every((r) => new Date(r.createdAt).getFullYear() === realYear && new Date(r.createdAt).getMonth() === 11), 'December of the year that just passed');
   assert.deepEqual(
     saved.reports.slice().sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((r) => r.number),
-    Array.from({ length: 48 }, (_, i) => 'NPC-' + realYear + '-' + String(i + 1).padStart(4, '0')),
+    Array.from({ length: 72 }, (_, i) => 'NPC-' + realYear + '-' + String(i + 1).padStart(4, '0')),
     'numbers follow the seeded window year'
   );
   assert.ok(saved.events.filter((e) => e.id.startsWith('evt_seed_past_')).every((e) => new Date(e.date + 'T12:00:00') < today), 'no event is in the future');
@@ -1868,9 +1945,132 @@ test('v4 backfill: mid-December seeds only the days already past and finishes on
   const second = boot({ seed: raw, beforeParse(win) { freezeDate(win, realYear, 11, 10); } });
   saved = stored(second.window);
   assert.deepEqual(days(saved), [1, 2, 3, 4, 5, 6, 7, 8, 9], 'the later open fills Dec 5-9');
+  assert.equal(saved.settings.seedVersion, 0, 'still not final on Dec 10');
   assert.equal(new Set(saved.reports.map((r) => r.id)).size, saved.reports.length, 'no duplicate letters');
   assert.equal(new Set(saved.reports.map((r) => r.number)).size, saved.reports.length, 'no duplicate numbers');
   second.window.close();
+});
+
+/* --------------------------------------------------------- v5: rolling window */
+
+const seedDays = (saved) => [...new Set(saved.reports.map((r) => new Date(r.createdAt).getDate()))].sort((a, b) => a - b);
+const memberLetters = (saved, name) => {
+  const member = saved.members.find((m) => m.name === name);
+  return saved.reports.filter((r) => r.memberId === member.id);
+};
+
+test('v5 backfill: a Dec 19 boot after Dec 18 adds exactly one day per member, no duplicates', () => {
+  const first = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  const raw = first.window.localStorage.getItem(KEY);
+  first.window.close();
+
+  const second = boot({ seed: raw, beforeParse(win) { freezeDate(win, YEAR, 11, 19); } });
+  const saved = stored(second.window);
+  assert.equal(saved.settings.seedVersion, 0, 'the season is still rolling');
+  assert.equal(saved.reports.length, 54, 'eighteen days for three members');
+  ['You', 'Mongo', 'Sophie'].forEach((name) => {
+    const mine = memberLetters(saved, name);
+    assert.equal(mine.length, 18, name + ' has Dec 1-18');
+    assert.deepEqual([...new Set(mine.map((r) => new Date(r.createdAt).getDate()))].sort((a, b) => a - b), Array.from({ length: 18 }, (_, i) => i + 1));
+  });
+  assert.equal(new Set(saved.reports.map((r) => r.id)).size, 54, 'stable ids: no duplicate letters');
+  assert.equal(new Set(saved.reports.map((r) => r.number)).size, 54, 'no duplicate numbers');
+  assert.equal(saved.reportSeq, 54);
+  assert.equal(new Set(saved.events.map((e) => e.id)).size, saved.events.length, 'no duplicate events');
+  assert.equal(new Set(saved.wishes.map((w) => w.id)).size, saved.wishes.length, 'no duplicate wishes');
+
+  /* The rolling path lands on the same page as a one-shot Dec 19 boot. */
+  const oneShot = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 19); } });
+  const full = stored(oneShot.window);
+  ['You', 'Mongo', 'Sophie'].forEach((name) => {
+    const rolling = memberLetters(saved, name).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const fresh = memberLetters(full, name).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    assert.deepEqual(rolling.map((r) => r.number), fresh.map((r) => r.number), name + ' numbering matches a one-shot boot');
+    assert.deepEqual(rolling.map((r) => r.tasks.map((t) => t.id)), fresh.map((r) => r.tasks.map((t) => t.id)), name + ' deeds match a one-shot boot');
+    assert.equal(memberLetters(saved, name).length, memberLetters(full, name).length);
+  });
+  assert.deepEqual(saved.members.map((m) => m.openKnot), full.members.map((m) => m.openKnot), 'the knot story continues across boots');
+  oneShot.window.close();
+  second.window.close();
+});
+
+test('v5 backfill: an old mid-December ledger (seedVersion 1, letters through Dec 16) upgrades once', () => {
+  /* Build the old build's ledger: Dec 1-16 written, then the premature flag. */
+  const old = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 17); } });
+  const oldSaved = stored(old.window);
+  assert.equal(oldSaved.reports.length, 48, 'sixteen days per member');
+  oldSaved.settings.seedVersion = 1;
+  oldSaved.members.forEach((m) => { if (m.openKnot) delete m.openKnot.seeded; });
+  const oldRaw = JSON.stringify(oldSaved);
+  old.window.close();
+
+  const upgraded = boot({ seed: oldRaw, beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  const saved = stored(upgraded.window);
+  assert.equal(saved.reports.length, 51, 'three Dec 17 letters join the old 48');
+  ['You', 'Mongo', 'Sophie'].forEach((name) => {
+    const mine = memberLetters(saved, name);
+    assert.equal(mine.length, 17, name + ' has Dec 1-17');
+    assert.equal(mine.filter((r) => new Date(r.createdAt).getDate() === 17).length, 1, name + ' gets Dec 17 exactly once');
+  });
+  assert.equal(saved.reportSeq, 51, 'numbering continues after the old sequence');
+  assert.equal(new Set(saved.reports.map((r) => r.id)).size, 51, 'no duplicate ids');
+  assert.equal(new Set(saved.reports.map((r) => r.number)).size, 51, 'no duplicate numbers');
+  assert.equal(saved.settings.seedVersion, 1, 'not final until the season completes');
+
+  const raw = upgraded.window.localStorage.getItem(KEY);
+  upgraded.window.close();
+  const reload = boot({ seed: raw, beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  const again = stored(reload.window);
+  assert.equal(again.reports.length, 51, 'a reload adds nothing');
+  assert.equal(again.events.length, saved.events.length, 'no duplicate events');
+  assert.equal(again.wishes.length, saved.wishes.length, 'no duplicate wishes');
+  reload.window.close();
+});
+
+test('v5 backfill: the seed flag becomes final only when Dec 24 is complete', () => {
+  const dec24 = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 24); } });
+  let saved = stored(dec24.window);
+  assert.equal(saved.settings.seedVersion, 0, 'Dec 24 itself stays open');
+  assert.equal(saved.reports.length, 69, 'Dec 1-23 for three members');
+  assert.deepEqual(seedDays(saved), Array.from({ length: 23 }, (_, i) => i + 1));
+  const raw = dec24.window.localStorage.getItem(KEY);
+  dec24.window.close();
+
+  const dec25 = boot({ seed: raw, beforeParse(win) { freezeDate(win, YEAR, 11, 25); } });
+  saved = stored(dec25.window);
+  assert.equal(saved.settings.seedVersion, SEED_VERSION, 'the season is complete');
+  assert.equal(saved.reports.length, 72, 'Dec 1-24 for three members');
+  assert.deepEqual(seedDays(saved), Array.from({ length: 24 }, (_, i) => i + 1));
+  assert.equal(saved.reportSeq, 72);
+  const complete = dec25.window.localStorage.getItem(KEY);
+  dec25.window.close();
+
+  const dec26 = boot({ seed: complete, beforeParse(win) { freezeDate(win, YEAR, 11, 26); } });
+  saved = stored(dec26.window);
+  assert.equal(saved.reports.length, 72, 'nothing is added after the season is flagged');
+  assert.equal(saved.events.length, 48);
+  dec26.window.close();
+});
+
+test('v5 backfill: past events, knots and numbering follow the new days', () => {
+  const dec18 = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  let saved = stored(dec18.window);
+  const pastDates = (s) => s.events.filter((e) => e.id.startsWith('evt_seed_past_')).map((e) => e.date);
+  assert.ok(pastDates(saved).includes(MONTH_DAY(17)), 'Dec 17 past events are seeded');
+  assert.ok(!pastDates(saved).includes(MONTH_DAY(18)), 'today is never seeded');
+  const before = saved.events.length;
+  const raw = dec18.window.localStorage.getItem(KEY);
+  dec18.window.close();
+
+  const dec24 = boot({ seed: raw, beforeParse(win) { freezeDate(win, YEAR, 11, 24); } });
+  saved = stored(dec24.window);
+  assert.ok(pastDates(saved).includes(MONTH_DAY(23)), 'Dec 23 past events join later');
+  assert.ok(!pastDates(saved).includes(MONTH_DAY(24)), 'Dec 24 is still today');
+  assert.ok(saved.events.length > before, 'the calendar keeps growing');
+  assert.equal(saved.members.find((m) => m.name === 'Mongo').openKnot.note, 'Counter-surfed the cooling pies', 'the last Mongo knot is open');
+  const mongoNumbers = memberLetters(saved, 'Mongo').sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((r) => r.number);
+  assert.equal(mongoNumbers[mongoNumbers.length - 1], 'NPC-' + YEAR + '-0068', 'Mongo\'s Dec 23 letter continues the shared sequence');
+  dec24.window.close();
 });
 
 test('v4 copy: Santa Security replaces every user-facing grown-up label', () => {
@@ -1903,3 +2103,1465 @@ test('v3 console: a recurring event is listed once in the upcoming feeds', () =>
   assert.equal(new Set(titles).size, titles.length, 'no event is listed twice: ' + titles.join(' | '));
   window.close();
 });
+
+/* ------------------------------------------------------------- v6: magic, season, media */
+
+const MAGIC_KEY = 'north-pole-command-center:magic:v1';
+
+function waitFor(check, timeout = 4000) {
+  return new Promise((resolve, reject) => {
+    const started = Date.now();
+    const timer = setInterval(() => {
+      let value = null;
+      try { value = check(); } catch (err) { value = null; }
+      if (value) { clearInterval(timer); resolve(value); return; }
+      if (Date.now() - started > timeout) { clearInterval(timer); reject(new Error('waitFor timed out')); }
+    }, 15);
+  });
+}
+
+function chooseFile(window, selector, file) {
+  const input = window.document.querySelector(selector);
+  assert.ok(input, 'file input ' + selector);
+  Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+  input.dispatchEvent(new window.Event('change', { bubbles: true }));
+}
+
+function mediaFile(window, bytes, type, name) {
+  return new window.File([new Uint8Array(bytes)], name || 'media', { type });
+}
+
+function boxBytes(type, payload) {
+  const out = new Uint8Array(8 + payload.length);
+  const size = out.length;
+  out[0] = (size >>> 24) & 255; out[1] = (size >>> 16) & 255; out[2] = (size >>> 8) & 255; out[3] = size & 255;
+  for (let i = 0; i < 4; i += 1) out[4 + i] = type.charCodeAt(i);
+  out.set(payload, 8);
+  return out;
+}
+
+function joinBytes(parts) {
+  const total = parts.reduce((sum, part) => sum + part.length, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  parts.forEach((part) => { out.set(part, offset); offset += part.length; });
+  return out;
+}
+
+/* A minimal MP4: ftyp + moov > trak > mdia > hdlr('soun') - it has an audio track. */
+function mp4WithAudioTrack() {
+  const hdlr = boxBytes('hdlr', new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 0x73, 0x6f, 0x75, 0x6e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+  return joinBytes([
+    boxBytes('ftyp', new Uint8Array([0x69, 0x73, 0x6f, 0x6d, 0, 0, 2, 0])),
+    boxBytes('moov', boxBytes('trak', boxBytes('mdia', hdlr)))
+  ]);
+}
+
+function openEventForm(window, document, title) {
+  go(window, '/grownups');
+  if (document.querySelector('form[data-form="pin-set"]')) pinFormSubmit(window, document, 'form[data-form="pin-set"]', '1234');
+  else pinFormSubmit(window, document, 'form[data-form="pin-enter"]', '1234');
+  document.querySelector('[data-action="add-event"]').click();
+  const form = document.querySelector('form[data-form="event"]');
+  assert.ok(form, 'the event sheet is open');
+  form.elements.eventTitle.value = title || 'A media event';
+  form.elements.eventDate.value = YEAR + '-12-18';
+  form.elements.eventCategory.value = 'sleigh';
+  return form;
+}
+
+test('v6 magic: kept in its own store, reset quietly, and never in the ledger', () => {
+  const payload = JSON.stringify({
+    schemaVersion: 1, app: 'north-pole-reporting-center-magic',
+    dispatch: { lastDay: '2026-12-18', caught: true },
+    eggs: { chimney: '2026-12-18', keyhole: 'once' },
+    seen: { confetti: '2026-12-25' }
+  });
+  const first = boot({ seed: bareLedger(), beforeParse(win) { win.localStorage.setItem(MAGIC_KEY, payload); } });
+  assert.equal(first.window.localStorage.getItem(MAGIC_KEY), payload, 'a valid magic store is left alone');
+  assert.doesNotMatch(first.window.localStorage.getItem(KEY), /dispatch|"eggs"|"seen"/, 'the ledger never carries magic');
+  assert.doesNotMatch(first.window.localStorage.getItem(KEY), /north-pole-reporting-center-magic/, 'the magic app id never leaks into the ledger');
+  first.window.close();
+
+  const second = boot({ seed: bareLedger(), beforeParse(win) { win.localStorage.setItem(MAGIC_KEY, '{ this is not magic'); } });
+  const reset = JSON.parse(second.window.localStorage.getItem(MAGIC_KEY));
+  assert.equal(reset.schemaVersion, 1);
+  assert.equal(reset.app, 'north-pole-reporting-center-magic');
+  assert.deepEqual(reset.eggs, {});
+  assert.deepEqual(reset.dispatch, { lastDay: null, caught: false });
+  assert.deepEqual(second.jsdomErrors, [], 'the reset is quiet - no error reaches the page');
+  second.window.close();
+});
+
+test('v6 season: the real date and hour drive the mood data attributes', () => {
+  const cases = [
+    { when: [2026, 11, 1, 12], season: 'advent', part: 'day', week: '1', sleeps: 24 },
+    { when: [2026, 11, 24, 22], season: 'eve', part: 'night', week: '4', sleeps: 1 },
+    { when: [2026, 11, 25, 9], season: 'christmas', part: 'day', week: '4', sleeps: 0 },
+    { when: [2026, 11, 26, 8], season: 'thanks', part: 'day', week: '4', sleeps: 364 },
+    { when: [2027, 0, 2, 18], season: 'new-year', part: 'dusk', week: '0', sleeps: 357 },
+    { when: [2027, 5, 10, 6], season: 'quiet', part: 'dawn', week: '0' }
+  ];
+  cases.forEach((c) => {
+    const { window, document } = boot({ beforeParse(win) { freezeDate(win, c.when[0], c.when[1], c.when[2], c.when[3]); } });
+    const root = document.documentElement;
+    const label = ' for ' + c.when.join('-');
+    assert.equal(root.getAttribute('data-season'), c.season, 'season' + label);
+    assert.equal(root.getAttribute('data-part'), c.part, 'part of day' + label);
+    assert.equal(root.getAttribute('data-advent-week'), c.week, 'advent week' + label);
+    if (c.sleeps !== undefined) assert.equal(root.getAttribute('data-sleeps'), String(c.sleeps), 'sleeps' + label);
+    assert.ok(root.getAttribute('data-moon'), 'moon phase' + label);
+    assert.ok(['snowball', 'snowflake', 'flower'].includes(root.getAttribute('data-elf')), 'elf of the day' + label);
+    window.close();
+  });
+});
+
+test('v6 media: unsupported and oversize files are refused and the event keeps its words', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  const form = openEventForm(window, document, 'No picture event');
+  const status = () => text(document.querySelector('[data-media-status]'));
+
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 512, 'application/pdf', 'note.pdf'));
+  await waitFor(() => /cannot be shown/.test(status()));
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 900 * 1024, 'image/png', 'huge.png'));
+  await waitFor(() => /800 KB/.test(status()));
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 2 * 1024 * 1024, 'image/gif', 'huge.gif'));
+  await waitFor(() => /1.5 MB/.test(status()));
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 9 * 1024 * 1024, 'video/mp4', 'long.mp4'));
+  await waitFor(() => /8 MB/.test(status()));
+
+  submit(window, form);
+  const saved = stored(window).events.find((e) => e.title === 'No picture event');
+  assert.ok(saved, 'the event is still saved');
+  assert.ok(!saved.media, 'no refused file is attached');
+  window.close();
+});
+
+test('v6 media: a picture needs alt text, gets a thumb and a lightbox with restored focus', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  const form = openEventForm(window, document, 'Sleigh with a picture');
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 1024, 'image/webp', 'sleigh.webp'));
+  await waitFor(() => /Ready/.test(text(document.querySelector('[data-media-status]'))));
+
+  submit(window, form);
+  assert.match(text(document.querySelector('#eventError')), /alt text/i, 'alt text is required');
+  assert.ok(document.querySelector('form[data-form="event"]'), 'the sheet stays open');
+
+  form.elements.eventMediaAlt.value = 'A sleigh by the workshop';
+  submit(window, form);
+  const saved = await waitFor(() => stored(window).events.find((e) => e.title === 'Sleigh with a picture' && e.media));
+  assert.equal(saved.media.kind, 'image');
+  assert.equal(saved.media.alt, 'A sleigh by the workshop');
+  assert.ok(saved.media.bytes > 0);
+  assert.ok(!saved.media.embedded, 'the ledger keeps a reference, not the picture');
+  assert.ok(JSON.stringify(saved.media).length < 1024, 'the reference is small');
+
+  go(window, '/calendar?day=' + YEAR + '-12-18');
+  const thumb = document.querySelector('.media-thumb');
+  assert.ok(thumb, 'the event card shows a thumbnail button');
+  assert.match(thumb.getAttribute('aria-label'), /Open picture for Sleigh with a picture/);
+  thumb.focus();
+  thumb.click();
+  const dialog = document.querySelector('.modal [data-media-lightbox]');
+  assert.ok(dialog, 'the lightbox opens');
+  assert.match(text(dialog), /A sleigh by the workshop/);
+  document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(document.querySelector('.modal'), null, 'Escape closes it');
+  assert.equal(document.activeElement, thumb, 'focus returns to the thumbnail');
+  window.close();
+});
+
+test('v6 media: a video with an audio track needs captions, and a video needs a caption', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  const form = openEventForm(window, document, 'A talking video');
+  const status = () => text(document.querySelector('[data-media-status]'));
+  const clip = mp4WithAudioTrack();
+
+  chooseFile(window, '#eventMediaFile', new window.File([clip], 'clip.mp4', { type: 'video/mp4' }));
+  await waitFor(() => /has sound/.test(status()));
+
+  document.querySelector('#eventMediaVtt').value = 'WEBVTT\n\n00:00.000 --> 00:02.000\nA sleigh bell rings.';
+  chooseFile(window, '#eventMediaFile', new window.File([clip], 'clip.mp4', { type: 'video/mp4' }));
+  await waitFor(() => /Ready/.test(status()));
+
+  submit(window, form);
+  assert.match(text(document.querySelector('#eventError')), /caption/i, 'a video needs a caption');
+
+  form.elements.eventMediaCaption.value = 'A sleigh bell rings';
+  submit(window, form);
+  const saved = await waitFor(() => stored(window).events.find((e) => e.title === 'A talking video' && e.media));
+  assert.equal(saved.media.kind, 'video');
+  assert.match(saved.media.captions, /^WEBVTT/);
+  window.close();
+});
+
+test('v6 backup: media references travel, small pictures can embed, and a missing blob shows a placeholder', async () => {
+  const first = boot({ seed: bareLedger() });
+  const form = openEventForm(first.window, first.document, 'A picture to back up');
+  chooseFile(first.window, '#eventMediaFile', mediaFile(first.window, 1024, 'image/webp', 'small.webp'));
+  await waitFor(() => /Ready/.test(text(first.document.querySelector('[data-media-status]'))));
+  form.elements.eventMediaAlt.value = 'A tiny picture';
+  submit(first.window, form);
+  await waitFor(() => stored(first.window).events.find((e) => e.title === 'A picture to back up' && e.media));
+
+  const embed = first.document.querySelector('[data-embed-media]');
+  embed.checked = true;
+  embed.dispatchEvent(new first.window.Event('change', { bubbles: true }));
+  first.document.querySelector('[data-action="export-backup"]').click();
+  const field = await waitFor(() => first.document.querySelector('#exportText'));
+  const exported = JSON.parse(field.value);
+  const withMedia = exported.events.find((e) => e.media);
+  assert.match(withMedia.media.embedded, /^data:image\/webp;base64,/);
+  assert.ok(!Object.prototype.hasOwnProperty.call(exported, 'magic'), 'a backup never carries magic');
+  first.window.close();
+
+  const stripped = JSON.parse(JSON.stringify(exported));
+  stripped.events.forEach((e) => { if (e.media) delete e.media.embedded; });
+  const second = boot({ seed: bareLedger() });
+  go(second.window, '/grownups');
+  pinFormSubmit(second.window, second.document, 'form[data-form="pin-set"]', '1234');
+  second.document.querySelector('#importText').value = JSON.stringify(stripped);
+  second.document.querySelector('[data-action="check-import"]').click();
+  assert.match(text(second.document.querySelector('#importStatus')), /This backup looks good/);
+  second.document.querySelector('[data-action="confirm-import"]').click();
+  go(second.window, '/calendar?day=' + YEAR + '-12-18');
+  const missing = await waitFor(() => second.document.querySelector('.media-missing'));
+  assert.match(text(missing), /could not be shown/);
+  assert.match(text(second.document.querySelector('.event-card')), /A picture to back up/, 'the event text survives');
+  second.window.close();
+});
+
+test('v6 backup: importing never deletes pictures already on the device, and unused ones clean up', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  const form = openEventForm(window, document, 'An orphan picture');
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 1024, 'image/webp', 'orphan.webp'));
+  await waitFor(() => /Ready/.test(text(document.querySelector('[data-media-status]'))));
+  form.elements.eventMediaAlt.value = 'A picture that will be orphaned';
+  submit(window, form);
+  await waitFor(() => stored(window).events.find((e) => e.title === 'An orphan picture' && e.media));
+
+  document.querySelector('#importText').value = JSON.stringify(bareLedger());
+  document.querySelector('[data-action="check-import"]').click();
+  document.querySelector('[data-action="confirm-import"]').click();
+  assert.ok(!stored(window).events.some((e) => e.title === 'An orphan picture'), 'the ledger was restored');
+
+  document.querySelector('[data-action="check-orphans"]').click();
+  await waitFor(() => /Unused pictures: 1/.test(text(document.querySelector('[data-orphan-list]'))));
+  document.querySelector('[data-action="remove-orphans"]').click();
+  await waitFor(() => document.querySelector('[data-action="remove-orphans-confirm"]'));
+  document.querySelector('[data-action="remove-orphans-confirm"]').click();
+  await waitFor(() => !document.querySelector('.modal'));
+  document.querySelector('[data-action="check-orphans"]').click();
+  await waitFor(() => /No unused pictures/.test(text(document.querySelector('[data-orphan-list]'))));
+  window.close();
+});
+
+test('v6 media: a full mailbag keeps the sheet open and never claims the picture was saved', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  const form = openEventForm(window, document, 'A picture that cannot be kept');
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 1024, 'image/webp', 'small.webp'));
+  await waitFor(() => /Ready/.test(text(document.querySelector('[data-media-status]'))));
+  form.elements.eventMediaAlt.value = 'A small picture';
+  const storage = blockWrites(window);
+  submit(window, form);
+  await waitFor(() => document.querySelector('#eventError') && !document.querySelector('#eventError').hidden);
+  assert.match(text(document.querySelector('#eventError')), /mailbag is full/i);
+  assert.ok(document.querySelector('form[data-form="event"]'), 'the sheet stays open');
+  assert.doesNotMatch(text(document.querySelector('#toastRegion')), /Pinned|updated/, 'no success is claimed');
+  assert.ok(!stored(window).events.some((e) => e.title === 'A picture that cannot be kept'), 'nothing reached the device');
+  storage.restore();
+  window.close();
+});
+
+test('v6 media: a GIF opens in the lightbox with a working Stop control', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  const form = openEventForm(window, document, 'A wiggly GIF');
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 2048, 'image/gif', 'wiggle.gif'));
+  await waitFor(() => /Ready/.test(text(document.querySelector('[data-media-status]'))));
+  form.elements.eventMediaAlt.value = 'A wiggling reindeer';
+  submit(window, form);
+  await waitFor(() => stored(window).events.find((e) => e.title === 'A wiggly GIF' && e.media));
+
+  go(window, '/calendar?day=' + YEAR + '-12-18');
+  const thumb = document.querySelector('.media-thumb');
+  assert.match(thumb.getAttribute('aria-label'), /GIF/);
+  thumb.click();
+  const image = await waitFor(() => document.querySelector('[data-gif-image]'));
+  assert.equal(image.alt, 'A wiggling reindeer');
+  const stop = document.querySelector('[data-action="stop-gif"]');
+  assert.ok(stop, 'a GIF has a Stop control');
+  stop.click();
+  await waitFor(() => !document.querySelector('[data-gif-image]'));
+  assert.equal(document.querySelector('[data-action="stop-gif"]').hidden, true);
+  window.close();
+});
+
+test('v6 media: a picture can be replaced and removed while the event stays', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  const form = openEventForm(window, document, 'A changing picture');
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 1024, 'image/webp', 'first.webp'));
+  await waitFor(() => /Ready/.test(text(document.querySelector('[data-media-status]'))));
+  form.elements.eventMediaAlt.value = 'The first picture';
+  submit(window, form);
+  const first = await waitFor(() => stored(window).events.find((e) => e.title === 'A changing picture' && e.media));
+  assert.equal(first.media.alt, 'The first picture');
+
+  document.querySelector('[data-action="edit-event"][data-id="' + first.id + '"]').click();
+  const edit = document.querySelector('form[data-form="event"]');
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 2048, 'image/webp', 'second.webp'));
+  await waitFor(() => /Ready/.test(text(document.querySelector('[data-media-status]'))));
+  edit.elements.eventMediaAlt.value = 'The second picture';
+  submit(window, edit);
+  const second = await waitFor(() => {
+    const event = stored(window).events.find((e) => e.id === first.id);
+    return event && event.media && event.media.alt === 'The second picture' ? event : null;
+  });
+  assert.notEqual(second.media.id, first.media.id, 'the new picture gets its own id');
+
+  document.querySelector('[data-action="edit-event"][data-id="' + first.id + '"]').click();
+  document.querySelector('[data-action="remove-event-media"]').click();
+  submit(window, document.querySelector('form[data-form="event"]'));
+  await waitFor(() => stored(window).events.find((e) => e.id === first.id && !e.media));
+  assert.equal(stored(window).events.filter((e) => e.id === first.id).length, 1, 'the event itself is kept');
+  window.close();
+});
+
+/* --------------------------------------------- v6 wave 1b: fixes, amendments, arcs */
+
+test('v6 sw: activation clears only this app\'s old caches, never another project on the shared origin', async () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+  const listeners = {};
+  const deleted = [];
+  const existing = [
+    'npc-shell-npc-v6-0', 'npc-assets-npc-v6-0',
+    'npc-shell-npc-v6-1', 'npc-assets-npc-v6-1',
+    'another-app-shell-v3', 'workbox-precache-v2-https://example.github.io/'
+  ];
+  const context = {
+    self: {
+      addEventListener(type, fn) { listeners[type] = fn; },
+      location: { origin: 'https://example.github.io' },
+      skipWaiting() {},
+      clients: { claim: async () => {} }
+    },
+    caches: {
+      keys: async () => existing.slice(),
+      delete: async (key) => { deleted.push(key); return true; },
+      open: async () => ({ addAll: async () => {}, put: async () => {} }),
+      match: async () => null
+    },
+    URL,
+    fetch: async () => ({ ok: true, clone() { return this; } }),
+    Promise,
+    console
+  };
+  vm.runInNewContext(source, context);
+  assert.ok(listeners.activate, 'the worker registers an activate handler');
+  let waited = null;
+  listeners.activate({ waitUntil(promise) { waited = promise; } });
+  await waited;
+  assert.deepEqual(deleted.sort(), ['npc-assets-npc-v6-0', 'npc-shell-npc-v6-0'], 'only older caches of this app are deleted');
+  assert.ok(!deleted.includes('another-app-shell-v3'), 'another project keeps its cache');
+  assert.ok(!deleted.some((key) => key.indexOf('workbox') === 0), 'other tooling keeps its cache');
+});
+
+test('v6 media: a picture still over the hard cap after downscaling is refused', async () => {
+  const { window, document } = boot({
+    seed: bareLedger(),
+    beforeParse(win) {
+      win.URL.createObjectURL = () => 'blob:stub';
+      win.URL.revokeObjectURL = () => {};
+      class FakeImage {
+        constructor() { this.naturalWidth = 0; this.naturalHeight = 0; }
+        set src(value) {
+          this.naturalWidth = 2000;
+          this.naturalHeight = 1000;
+          setTimeout(() => { if (this.onload) this.onload(); }, 0);
+        }
+      }
+      win.Image = FakeImage;
+      win.HTMLCanvasElement.prototype.getContext = function () { return { drawImage() {} }; };
+      win.HTMLCanvasElement.prototype.toBlob = function (callback) {
+        callback(new win.Blob([new Uint8Array(900 * 1024)], { type: 'image/png' }));
+      };
+    }
+  });
+  openEventForm(window, document, 'A picture too heavy to shrink');
+  chooseFile(window, '#eventMediaFile', mediaFile(window, 100 * 1024, 'image/png', 'big.png'));
+  const status = () => text(document.querySelector('[data-media-status]'));
+  await waitFor(() => /Even after shrinking/.test(status()));
+  assert.match(status(), /800 KB/, 'the message names the real cap');
+  assert.doesNotMatch(status(), /Ready/);
+
+  submit(window, document.querySelector('form[data-form="event"]'));
+  const saved = await waitFor(() => stored(window).events.find((e) => e.title === 'A picture too heavy to shrink'));
+  assert.ok(!saved.media, 'the oversize result is not attached');
+  window.close();
+});
+
+test('v6 amendments: a filed letter is amended by Santa Security; number and first stamp stay, AMENDED and What changed appear, the rating stays consistent', async () => {
+  const { window, document, jsdomErrors } = boot({ seed: bareLedger() });
+
+  fileReport(window, document, { deedIds: ['kid-help'], comment: 'A first draft.' });
+  await sealAndWait(window, document);
+  const filed = stored(window).reports[0];
+  assert.equal(filed.number, 'NPC-' + YEAR + '-0001');
+  const memberId = filed.memberId;
+  assert.equal(stored(window).members.find((m) => m.id === memberId).score, 55);
+
+  unlockDrawer(window, document, '1234');
+  document.querySelector('[data-action="amend-report"][data-id="' + filed.id + '"]').click();
+  const form = document.querySelector('form[data-form="amend"]');
+  assert.ok(form, 'the amendment desk opens the two-page form');
+  assert.ok(document.querySelector('.amend-original'), 'the original page is shown beside it');
+  form.querySelector('input[name="amendDeed"][value="kid-help"]').checked = false;
+  form.querySelector('input[name="amendDeed"][value="kid-truth"]').checked = true;
+  form.elements.amendComment.value = 'A second look, in red ink.';
+  submit(window, form);
+
+  const amended = stored(window).reports.find((r) => r.id === filed.id);
+  assert.equal(amended.number, filed.number, 'the number is kept');
+  assert.equal(amended.createdAt, filed.createdAt, 'the original date is kept');
+  assert.equal(amended.elfId, filed.elfId, 'the first stamp is kept');
+  assert.equal(amended.amendments.length, 1);
+  const first = amended.amendments[0];
+  assert.ok(['snowball', 'snowflake', 'flower'].includes(first.elf), 'the elf is recorded');
+  assert.equal(first.scoreAdjust, 3, 'the deed change is recorded: +8 - +5');
+  assert.deepEqual(first.changes.map((c) => c.field).sort(), ['comment', 'deeds']);
+  assert.equal(amended.scoreDelta, filed.scoreDelta + 3, 'the letter records the delta');
+  const memberAfter = stored(window).members.find((m) => m.id === memberId);
+  assert.equal(memberAfter.score, 58, 'the rating moved by the recorded delta');
+  assert.equal(memberAfter.score, Math.min(100, 50 + stored(window).reports.reduce((sum, r) => sum + r.scoreDelta, 0)), 'the rating matches the letters');
+
+  go(window, '/archive/' + encodeURIComponent(filed.id));
+  const sheet = text(document.querySelector('.letter-sheet'));
+  assert.match(sheet, /AMENDED/, 'the second stamp is on the page');
+  assert.match(sheet, /What changed\?/);
+  assert.match(sheet, /Deeds:/);
+  assert.match(sheet, /Comment:/);
+  assert.ok(sheet.includes('→'), 'before and after are shown');
+  assert.match(sheet, /A second look, in red ink\./);
+  assert.match(sheet, new RegExp(filed.number.replace(/-/g, '\\-')), 'the original number is still the title');
+
+  unlockDrawer(window, document, '1234');
+  document.querySelector('[data-action="amend-report"][data-id="' + filed.id + '"]').click();
+  const second = document.querySelector('form[data-form="amend"]');
+  second.elements.amendComment.value = 'One more line.';
+  submit(window, second);
+  const twice = stored(window).reports.find((r) => r.id === filed.id);
+  assert.equal(twice.number, filed.number, 'a second amendment keeps the number too');
+  assert.equal(twice.amendments.length, 2, 'both amendments are kept');
+  assert.deepEqual(jsdomErrors, []);
+  window.close();
+});
+
+test('v6 arcs: a fresh Dec 18 ledger tells the Sophie, Mongo and kid stories', () => {
+  const { window } = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  const saved = stored(window);
+  const byName = (name) => saved.members.find((m) => m.name === name);
+  const letters = (member) => saved.reports.filter((r) => r.memberId === member.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const sophie = byName('Sophie');
+  const mongo = byName('Mongo');
+  const kid = byName('You');
+
+  assert.equal(sophie.openKnot, null);
+  assert.ok(sophie.score >= 90, 'Sophie is high: ' + sophie.score);
+  assert.ok(letters(sophie).every((r) => !r.knot), 'Sophie never gets a knot');
+  assert.ok(letters(sophie).every((r) => r.scoreDelta >= 0), 'Sophie never loses a mark');
+
+  const mongoLetters = letters(mongo);
+  const mongoKnots = mongoLetters.filter((r) => r.knot);
+  assert.ok(mongoKnots.length >= 5, 'the puppy gets into things: ' + mongoKnots.length + ' knots');
+  assert.equal(mongo.openKnot, null, 'the last puppy knot was mended by Dec 18');
+  mongoKnots.forEach((knotLetter) => {
+    const next = mongoLetters[mongoLetters.indexOf(knotLetter) + 1];
+    assert.ok(next, 'a later page exists');
+    assert.equal(next.knot, null, 'the next page does not pile on another knot');
+  });
+  assert.ok(mongoLetters.filter((r) => r.scoreDelta < 0).length >= 5, 'the puppy rating dips');
+  assert.ok(mongo.score > 50 && mongo.score < sophie.score, 'the puppy sits between middling and perfect: ' + mongo.score);
+
+  const kidLetters = letters(kid);
+  const rough = kidLetters.filter((r) => r.scoreDelta < 0);
+  assert.ok(rough.length >= 2, 'a few rough days: ' + rough.length);
+  rough.forEach((roughDay) => {
+    const repair = kidLetters[kidLetters.indexOf(roughDay) + 1];
+    assert.ok(repair, 'a repair follows every rough day');
+    assert.equal(repair.knot, null);
+    assert.ok(repair.scoreDelta >= 10, 'the repair mends the knot and earns marks back');
+  });
+  assert.ok(kidLetters.filter((r) => r.scoreDelta > 0).length > rough.length * 2, 'mostly up');
+  assert.equal(kid.openKnot, null);
+  assert.ok(kid.score >= mongo.score, 'the kid is ahead of the puppy: ' + kid.score);
+
+  [sophie, mongo, kid].forEach((m) => {
+    const expected = Math.min(100, Math.max(0, 50 + letters(m).reduce((sum, r) => sum + r.scoreDelta, 0)));
+    assert.equal(m.score, expected, m.name + ' rating matches the filed letters');
+  });
+  window.close();
+
+  const eve = boot({ beforeParse(win) { freezeDate(win, YEAR, 11, 24); } });
+  const eveSaved = stored(eve.window);
+  assert.ok(eveSaved.members.find((m) => m.name === 'Mongo').openKnot, 'the puppy has one open knot on Christmas Eve morning');
+  assert.equal(eveSaved.members.find((m) => m.name === 'Sophie').openKnot, null, 'Sophie still has none');
+  eve.window.close();
+});
+
+test('v6 arcs: upgrading a v5 ledger migrates seeded letters only, once, keeping ids and numbers', () => {
+  const freeze = { beforeParse(win) { freezeDate(win, YEAR, 11, 18); } };
+  const first = boot({ beforeParse: freeze.beforeParse });
+  const ledger = JSON.parse(first.window.localStorage.getItem(KEY));
+  first.window.close();
+
+  /* Make it look like a v5 ledger: old-style seeded pages, no seed flag and no
+     arc version, plus one letter the household wrote itself. */
+  ledger.settings.arcVersion = 0;
+  delete ledger.settings.arcMigratedAt;
+  ledger.settings.seedVersion = 1;
+  ledger.reports.forEach((r) => {
+    if (!/^rep_seed_/.test(r.id)) return;
+    delete r.seeded;
+    r.tasks = [{ id: 'dog-call', label: 'Came when called', marks: 1 }];
+    r.knot = null;
+    r.comment = 'An old page from before the arcs.';
+    r.scoreDelta = 1;
+  });
+  const mongoId = ledger.members.find((m) => m.name === 'Mongo').id;
+  const household = {
+    id: 'rep_household_1',
+    number: 'NPC-' + YEAR + '-9001',
+    memberId: mongoId,
+    subjectName: null,
+    createdAt: YEAR + '-12-16T19:04:00.000Z',
+    tasks: [{ id: 'dog-call', label: 'Came when called', marks: 5 }],
+    knot: null,
+    comment: 'Written by the family, not the elves.',
+    elfId: 'snowflake',
+    scoreDelta: 5,
+    status: 'filed',
+    legacy: false,
+    legacyLetter: null
+  };
+  ledger.reports.push(household);
+  ledger.reportSeq = 9001;
+  ledger.members.forEach((m) => { m.openKnot = null; });
+  const sumFor = (reports, id) => reports.filter((r) => r.memberId === id).reduce((s, r) => s + r.scoreDelta, 0);
+  ledger.members.forEach((m) => { m.score = Math.min(100, Math.max(0, 50 + sumFor(ledger.reports, m.id))); });
+  const scoresBefore = {};
+  ledger.members.forEach((m) => { scoresBefore[m.id] = m.score; });
+  const sumsBefore = {};
+  ledger.members.forEach((m) => { sumsBefore[m.id] = sumFor(ledger.reports, m.id); });
+  const seededBefore = ledger.reports.filter((r) => /^rep_seed_/.test(r.id));
+
+  const upgraded = boot({ seed: ledger, beforeParse: freeze.beforeParse });
+  const saved = stored(upgraded.window);
+  assert.equal(saved.settings.arcVersion, 1, 'the migration version is recorded');
+  assert.ok(saved.settings.arcMigratedAt, 'the migration date is recorded');
+
+  const seededAfter = saved.reports.filter((r) => /^rep_seed_/.test(r.id));
+  assert.equal(seededAfter.length, seededBefore.length, 'no seeded page was added or lost');
+  seededBefore.forEach((before) => {
+    const after = seededAfter.find((r) => r.id === before.id);
+    assert.ok(after, 'the page keeps its stable id');
+    assert.equal(after.number, before.number, 'the page keeps its report number');
+    assert.equal(after.createdAt, before.createdAt, 'the page keeps its date');
+    assert.equal(after.seeded, true, 'the page is marked seeded for the next run');
+  });
+  assert.ok(seededAfter.some((r) => r.knot && r.scoreDelta < 0), 'the arcs arrived in the seeded pages');
+  assert.deepEqual(saved.reports.find((r) => r.id === household.id), household, 'the household letter is byte-identical');
+  saved.members.forEach((m) => {
+    const expected = Math.min(100, Math.max(0, scoresBefore[m.id] + sumFor(saved.reports, m.id) - sumsBefore[m.id]));
+    assert.equal(m.score, expected, m.name + ' rating follows the recorded deltas');
+  });
+
+  const migratedRaw = upgraded.window.localStorage.getItem(KEY);
+  upgraded.window.close();
+  const again = boot({ seed: migratedRaw, beforeParse: freeze.beforeParse });
+  assert.equal(again.window.localStorage.getItem(KEY), migratedRaw, 'a reload changes nothing: the migration is idempotent');
+  again.window.close();
+});
+
+/* ------------------------------------------------- v6 W2a: stage + dispatch */
+
+test('v6 stage: inline scene symbols, real sky and moon, and one ambient slot', () => {
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 22); } });
+  const stage = document.querySelector('.magic-stage[data-stage="board"]');
+  assert.ok(stage, 'the board has a stage');
+  ['m-roof', 'm-chimney', 'm-window', 'm-moon', 'm-hill', 'm-aurora', 'm-tree', 'm-wreath', 'm-star-burst',
+    'm-sleigh', 'm-reindeer', 'm-mailbox', 'm-elf', 'm-present', 'm-candle', 'm-mug', 'm-string'].forEach((id) => {
+    assert.ok(document.getElementById(id), 'sprite symbol #' + id + ' is inline');
+  });
+  stage.querySelectorAll('use').forEach((use) => {
+    const href = use.getAttribute('href') || '';
+    if (href.indexOf('#m-') !== 0) return;
+    assert.ok(document.getElementById(href.slice(1)), 'every scene use resolves: ' + href);
+  });
+  assert.ok(stage.querySelector('.magic-scene'), 'the scene is there');
+  assert.equal(stage.querySelector('.magic-scene').getAttribute('aria-hidden'), 'true', 'the scene is decoration');
+  assert.equal(stage.dataset.part, 'night', 'the real hour drives the sky');
+  assert.equal(stage.dataset.moon, document.documentElement.getAttribute('data-moon'), 'the real moon phase');
+  assert.match(HTML, /\[data-moon="full"\] \.moon-shadow/, 'the moon phase is drawn, not faked');
+  assert.equal(stage.dataset.ambient, 'twinkle', 'one ambient: the evening festoon');
+  assert.equal(stage.querySelectorAll('.snow-flake').length, 16, 'the snow slot holds 16 flakes, never 100');
+  assert.equal(stage.querySelectorAll('.string-bulb').length, 8, 'the festoon is capped at 8 bulbs');
+  assert.match(HTML, /\[data-ambient="twinkle"\] \.string-bulb/, 'only the active slot animates');
+  assert.match(HTML, /\[data-ambient="snow"\] \.ambient-snow/, 'the snow animates only in its slot');
+  assert.match(HTML, /\[data-ambient-paused="true"\] \.string-bulb/, 'the twinkle pauses too, not just the ambient layer');
+  assert.match(HTML, /\.stage-caption \{[^}]*font-size: 14px/s, 'magic text never drops below 14 px');
+  window.close();
+});
+
+test('v6 dispatch: below the fold it stays pending until the stage is on screen', () => {
+  const observers = [];
+  const installFakeIO = (win) => {
+    class FakeIO {
+      constructor(cb) { this.cb = cb; this.targets = []; observers.push(this); }
+      observe(el) { this.targets.push(el); }
+      disconnect() { this.targets = []; }
+      unobserve() {}
+    }
+    win.IntersectionObserver = FakeIO;
+  };
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18); installFakeIO(win); } });
+  const stage = document.querySelector('.magic-stage');
+  const dispatch = () => document.querySelector('.magic-dispatch');
+  const observer = observers[observers.length - 1];
+  assert.ok(observer, 'the stage is observed');
+  assert.equal(dispatch().dataset.dispatch, 'idle', 'nothing plays before the stage is visible');
+  assert.equal(window.localStorage.getItem(MAGIC_KEY), null, 'the day stays pending');
+  observer.cb([{ isIntersecting: false, target: stage }]);
+  assert.equal(dispatch().dataset.dispatch, 'idle');
+  assert.equal(stage.getAttribute('data-ambient-paused'), 'true', 'offscreen pauses the ambient');
+  observer.cb([{ isIntersecting: true, target: stage }]);
+  assert.equal(stage.getAttribute('data-ambient-paused'), 'false');
+  assert.equal(dispatch().dataset.dispatch, 'playing', 'it plays once the stage is on screen');
+  window.close();
+});
+
+test('v6 motion: the footer control persists still mode, removes the ambient and stills the dispatch', () => {
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  const toggle = document.querySelector('#motionToggle');
+  assert.ok(toggle, 'the footer control exists');
+  assert.equal(toggle.textContent, 'Snow on');
+  assert.equal(toggle.getAttribute('aria-pressed'), 'true');
+  assert.equal(document.querySelector('.magic-stage').dataset.ambient, 'snow');
+
+  toggle.click();
+  const saved = stored(window);
+  assert.equal(saved.settings.motion, 'still', 'the choice is a real setting');
+  assert.equal(document.documentElement.getAttribute('data-motion'), 'still');
+  assert.equal(toggle.textContent, 'Snow off');
+  assert.equal(toggle.getAttribute('aria-pressed'), 'false');
+  const stage = document.querySelector('.magic-stage');
+  assert.equal(stage.dataset.ambient, 'none', 'no ambient loop in still mode');
+  assert.equal(stage.querySelector('.magic-dispatch').dataset.dispatch, 'static', 'the dispatch is the still frame');
+  const still = stage.querySelector('.dispatch-static-letter');
+  assert.ok(still, 'the FILED letter is there');
+  assert.match(text(still), /FILED/);
+  window.close();
+
+  const again = boot({ seed: saved, beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  assert.equal(again.document.querySelector('#motionToggle').textContent, 'Snow off', 'the setting survives a reload');
+  assert.equal(again.document.querySelector('.magic-stage').dataset.ambient, 'none');
+  again.window.close();
+});
+
+test('v6 reduced motion: the stage is static, the dispatch is a FILED letter, and catching still works', () => {
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18); useReducedMotion(win); } });
+  const stage = document.querySelector('.magic-stage');
+  assert.equal(stage.dataset.ambient, 'none', 'no ambient under prefers-reduced-motion');
+  const dispatch = stage.querySelector('.magic-dispatch');
+  assert.equal(dispatch.dataset.dispatch, 'static');
+  const letter = stage.querySelector('.dispatch-static-letter');
+  assert.ok(letter, 'the letter sits still with its stamp');
+  letter.click();
+  const magic = JSON.parse(window.localStorage.getItem(MAGIC_KEY));
+  assert.equal(magic.dispatch.lastDay, MONTH_DAY(18));
+  assert.equal(magic.dispatch.caught, true, 'catching works without motion');
+  assert.equal(document.querySelector('.dispatch-note').getAttribute('role'), 'status');
+  window.close();
+});
+
+test('v6 dispatch: plays once per local day and Skip records the day', () => {
+  let setClock = null;
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { setClock = freezeDate(win, YEAR, 11, 18); } });
+  const dispatch = () => document.querySelector('.magic-dispatch');
+  assert.equal(dispatch().dataset.dispatch, 'playing', 'the first board view of the day plays it');
+  const skip = document.querySelector('.dispatch-skip');
+  assert.ok(skip, 'Skip is there for the whole run');
+  assert.equal(skip.tagName, 'BUTTON');
+  assert.equal(text(skip), 'Skip');
+  const envelope = document.querySelector('.dispatch-letter');
+  envelope.focus();
+  assert.ok(dispatch().classList.contains('is-paused'), 'the walk pauses while the envelope has focus');
+  skip.focus();
+  assert.ok(!dispatch().classList.contains('is-paused'), 'and resumes when focus leaves');
+  skip.click();
+  assert.equal(document.querySelector('.dispatch-skip'), null, 'Skip leaves with the run');
+  assert.equal(document.activeElement.tagName, 'H1', 'focus leaves the removed Skip for the page heading');
+  const magic = JSON.parse(window.localStorage.getItem(MAGIC_KEY));
+  assert.equal(magic.dispatch.lastDay, MONTH_DAY(18), 'a skipped dispatch counts as played');
+  assert.equal(magic.dispatch.caught, false);
+
+  go(window, '/grownups');
+  go(window, '/');
+  assert.equal(dispatch().dataset.dispatch, 'idle', 'never twice on the same day');
+
+  setClock(YEAR, 11, 19);
+  go(window, '/grownups');
+  go(window, '/');
+  assert.equal(dispatch().dataset.dispatch, 'playing', 'a new day plays it again');
+  window.close();
+});
+
+test('v6 dispatch: the envelope is a real 44 px button; catching writes caught and opens an announced note', () => {
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  const stage = document.querySelector('.magic-stage');
+  const letter = document.querySelector('.dispatch-letter');
+  assert.ok(letter, 'the letter is a button');
+  assert.equal(letter.tagName, 'BUTTON');
+  assert.match(letter.getAttribute('aria-label'), /Open the morning mail from \w+/);
+  assert.equal(stage.querySelector('.magic-dispatch').dataset.elf, document.documentElement.getAttribute('data-elf'), 'the elf on duty carries the mail');
+  assert.match(HTML, /\.dispatch-letter \{[^}]*width: var\(--magic-catch\); height: var\(--magic-catch\);/s, '44 x 44 hit area');
+  letter.focus();
+  letter.click();
+  const magic = JSON.parse(window.localStorage.getItem(MAGIC_KEY));
+  assert.equal(magic.dispatch.lastDay, MONTH_DAY(18));
+  assert.equal(magic.dispatch.caught, true);
+  assert.equal(document.querySelector('.dispatch-skip'), null, 'Skip is gone after a catch');
+  const note = document.querySelector('.dispatch-note');
+  assert.ok(note, 'the note unfolds after the stage');
+  assert.equal(note.previousElementSibling.dataset.stage, 'board', 'inserted after the stage');
+  assert.equal(note.getAttribute('role'), 'status', 'the note is the one announced part');
+  assert.match(text(note), /Caught me/);
+  assert.equal(document.activeElement, letter, 'focus stays on the envelope button');
+  const close = note.querySelector('button');
+  close.focus();
+  close.click();
+  assert.equal(document.querySelector('.dispatch-note'), null);
+  assert.equal(document.activeElement.tagName, 'H1', 'activating Close returns focus to the page heading, never body');
+  window.close();
+
+  const afternoon = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 16); } });
+  assert.match(afternoon.document.querySelector('.dispatch-letter').getAttribute('aria-label'), /4 o'clock mail/, 'after 15:00 it is the 4 o\'clock mail');
+  assert.equal(afternoon.document.querySelector('.magic-stage').dataset.mail, 'four');
+  afternoon.window.close();
+});
+
+test('v6 dispatch: Escape skips, and it never plays on the PIN gate, a modal or an error view', () => {
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  assert.equal(document.querySelector('.magic-dispatch').dataset.dispatch, 'playing');
+  press(window, 'Escape');
+  assert.ok(JSON.parse(window.localStorage.getItem(MAGIC_KEY)).dispatch.lastDay, 'Escape skips and records the day');
+  window.close();
+
+  const gate = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  go(gate.window, '/grownups');
+  assert.equal(gate.document.querySelector('.magic-stage'), null, 'no magic stage on the PIN gate');
+  gate.window.close();
+
+  const underModal = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18); } });
+  unlockDrawer(underModal.window, underModal.document, '1234');
+  underModal.document.querySelector('[data-action="add-member"]').click();
+  assert.ok(underModal.document.querySelector('.modal'), 'a modal is open');
+  go(underModal.window, '/');
+  assert.notEqual(underModal.document.querySelector('.magic-dispatch').dataset.dispatch, 'playing', 'no dispatch under a modal');
+  assert.equal(underModal.window.localStorage.getItem(MAGIC_KEY), null, 'the day stays pending');
+  press(underModal.window, 'Escape');
+  assert.equal(underModal.document.querySelector('.magic-dispatch').dataset.dispatch, 'playing', 'it plays once the modal closes');
+  underModal.window.close();
+
+  const broken = boot({ seed: { schemaVersion: 99, app: 'north-pole-reporting-center' } });
+  assert.ok(broken.document.querySelector('.problem-view'), 'the newer-ledger problem view renders');
+  assert.equal(broken.document.querySelector('.magic-dispatch'), null, 'no magic on an error view');
+  assert.equal(broken.window.localStorage.getItem(MAGIC_KEY), null);
+  broken.window.close();
+});
+
+test('v6 stage: Dec 24, Dec 25, Dec 26 and January each dress the stage', () => {
+  const bootDay = (m, d, y) => boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, y || YEAR, m - 1, d); } });
+  const advent = bootDay(12, 18);
+  const adventStage = advent.document.querySelector('.magic-stage');
+  assert.equal(adventStage.dataset.season, 'advent');
+  assert.equal(adventStage.querySelectorAll('.wreath-candle.is-lit').length, 3, 'advent week 3 lights 3 candles');
+  advent.window.close();
+
+  const eve = bootDay(12, 24);
+  const eveStage = eve.document.querySelector('.magic-stage');
+  assert.equal(eveStage.dataset.season, 'eve');
+  assert.ok(eveStage.querySelector('.stage-sleigh'), 'the loaded sleigh is on the roof');
+  assert.ok(eveStage.querySelector('.stage-reindeer'), 'the reindeer is harnessed');
+  assert.ok(eveStage.querySelector('.stage-aurora'), 'aurora on Christmas Eve');
+  assert.equal(text(eveStage.querySelector('.stage-caption')), 'Tonight');
+  assert.equal(text(eve.document.querySelector('#sleeps')), 'Tonight is the night!', 'the sleeps line says Tonight on Dec 24');
+  eve.window.close();
+
+  const christmas = bootDay(12, 25);
+  const christmasStage = christmas.document.querySelector('.magic-stage');
+  assert.equal(christmasStage.dataset.season, 'christmas');
+  assert.ok(christmasStage.querySelector('.stage-boot'), 'one boot print stays');
+  assert.equal(christmasStage.querySelector('.stage-sleigh'), null, 'the sleigh is gone');
+  assert.equal(text(christmasStage.querySelector('.stage-caption')), 'Merry Christmas');
+  christmas.document.querySelector('.dispatch-skip').click();
+  assert.equal(christmasStage.querySelectorAll('.confetti-piece').length, 24, 'one confetti burst');
+  assert.equal(JSON.parse(christmas.window.localStorage.getItem(MAGIC_KEY)).seen.confetti, MONTH_DAY(25));
+  christmas.window.close();
+
+  const thanks = bootDay(12, 26);
+  assert.equal(thanks.document.querySelector('.magic-stage').dataset.season, 'thanks');
+  assert.equal(thanks.document.querySelectorAll('.stage-mail-return').length, 2, 'the mail comes back');
+  thanks.window.close();
+
+  const january = bootDay(1, 2, YEAR + 1);
+  const januaryStage = january.document.querySelector('.magic-stage');
+  assert.equal(januaryStage.dataset.season, 'new-year');
+  assert.ok(januaryStage.querySelector('.stage-sparkler'), 'the ledger closes with a sparkler');
+  assert.match(text(januaryStage.querySelector('.stage-caption')), /Bound for next year/i);
+  january.window.close();
+});
+
+test('v6 stage: the hour moves the sky, never the theme', () => {
+  const day = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 11); } });
+  const night = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 23); } });
+  assert.equal(day.document.querySelector('.magic-stage').dataset.part, 'day');
+  assert.equal(night.document.querySelector('.magic-stage').dataset.part, 'night');
+  assert.equal(day.document.documentElement.getAttribute('data-theme'), null);
+  assert.equal(night.document.documentElement.getAttribute('data-theme'), null, 'the hour never flips the theme');
+  assert.equal(JSON.parse(day.window.localStorage.getItem(KEY)).settings.theme, JSON.parse(night.window.localStorage.getItem(KEY)).settings.theme, 'the hour never changes the saved theme choice');
+  day.window.close();
+  night.window.close();
+});
+
+/* ------------------------------------- v6 W2b: member, calendar, archive */
+
+function memberLedger() {
+  const ledger = bareLedger();
+  const mongo = ledger.members.find((m) => m.id === 'mem_mongo');
+  mongo.openKnot = { note: 'Ate the mail', repair: 'Leave it on the desk' };
+  ledger.reports = [
+    {
+      id: 'rep_knot', number: 'NPC-' + YEAR + '-0101', memberId: 'mem_mongo', createdAt: YEAR + '-12-16T19:04:00.000Z',
+      tasks: [{ id: 't1', label: 'Ate the mail', marks: 2 }], knot: { note: 'Ate the mail', repair: 'Leave it on the desk' },
+      comment: 'A knot.', elfId: 'snowflake', scoreDelta: -3, status: 'filed'
+    },
+    {
+      id: 'rep_ok', number: 'NPC-' + YEAR + '-0102', memberId: 'mem_mongo', createdAt: YEAR + '-12-17T19:04:00.000Z',
+      tasks: [{ id: 't2', label: 'Said sorry', marks: 5 }], knot: null,
+      comment: 'Mended.', elfId: 'snowball', scoreDelta: 5, status: 'filed'
+    }
+  ];
+  return ledger;
+}
+
+function typeSecret(window, word) {
+  for (const letter of word) press(window, letter);
+}
+
+test('v6 member magic: a compact stage, the page press and its own dispatch note', () => {
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(window, '/member/mem_mongo');
+  const stage = document.querySelector('.magic-stage[data-stage="member"]');
+  assert.ok(stage, 'the member page has its stage');
+  assert.ok(stage.classList.contains('magic-stage--compact'), 'the compact variant');
+  assert.equal(stage.dataset.ambient, 'dust', 'daylight keeps the dust loop');
+  assert.equal(document.querySelectorAll('.magic-stage').length, 1, 'one stage per view');
+  assert.ok(document.querySelector('.member-file.is-pressed'), 'the page settles on entry');
+  const dispatch = stage.querySelector('.magic-dispatch');
+  assert.equal(dispatch.dataset.view, 'member');
+  assert.equal(dispatch.dataset.walk, 'ledger');
+  assert.equal(dispatch.querySelector('.dispatch-mailbox use').getAttribute('href'), '#m-mailbox', 'the brass post box');
+  assert.equal(dispatch.dataset.dispatch, 'playing');
+  dispatch.querySelector('.dispatch-letter').click();
+  const note = document.querySelector('.dispatch-note');
+  assert.match(text(note), /I was reading your page/);
+  assert.doesNotMatch(text(note), /Caught me/);
+  window.close();
+});
+
+test('v6 ambient: the member page keeps one loop - dust by day, a candle at night', () => {
+  const dark = bareLedger();
+  dark.settings.theme = 'dark';
+  const { window, document } = boot({ seed: dark, beforeParse(win) { freezeDate(win, YEAR, 11, 18, 23); } });
+  go(window, '/member/mem_mongo');
+  const stage = document.querySelector('.magic-stage[data-stage="member"]');
+  assert.equal(stage.dataset.ambient, 'candle', 'the night shift lights one candle');
+  assert.equal(stage.querySelectorAll('.ambient-candle .candle-flame').length, 1);
+  assert.match(HTML, /\[data-ambient="candle"\] \.ambient-candle/);
+  window.close();
+});
+
+test('v6 member magic: the knot ribbon unties into a bow after a repair', () => {
+  const knotted = boot({ seed: memberLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(knotted.window, '/member/mem_mongo');
+  const tangled = knotted.document.querySelector('.knot-ribbon');
+  assert.ok(tangled, 'the margin ribbon is drawn');
+  assert.ok(!tangled.classList.contains('is-untied'), 'an open knot stays tangled');
+  assert.match(text(knotted.document.querySelector('.knot-count')), /1 knot/);
+  knotted.window.close();
+
+  const repaired = memberLedger();
+  repaired.members.find((m) => m.id === 'mem_mongo').openKnot = null;
+  const after = boot({ seed: repaired, beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(after.window, '/member/mem_mongo');
+  assert.ok(after.document.querySelector('.knot-ribbon').classList.contains('is-untied'), 'the repair unties the ribbon into a bow');
+  assert.match(text(after.document.querySelector('.knot-count')), /0 knots/, 'the knot count drops');
+  assert.match(HTML, /@keyframes knot-loose/);
+  assert.match(HTML, /@keyframes bow-in/);
+  after.window.close();
+});
+
+test('v6 member magic: DELIVERED stamp, a warm seal and the page trinkets by pointer and keyboard', () => {
+  const ledger = memberLedger();
+  ledger.wishes = [{
+    id: 'wish_r', memberId: 'mem_mongo', text: 'A quiet mail slot', sticker: '🦴', status: 'received',
+    createdAt: YEAR + '-12-01T10:00:00.000Z', receivedAt: YEAR + '-12-05T10:00:00.000Z', stampedBy: 'grown-up'
+  }];
+  const { window, document } = boot({ seed: ledger, beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(window, '/member/mem_mongo');
+
+  const received = document.querySelector('.wish-item.is-received');
+  const badge = received.querySelector('.stamp-badge');
+  assert.equal(text(badge), 'DELIVERED', 'the brass stamp is real text');
+  assert.ok(badge.classList.contains('is-fresh'), 'the newest received wish is stamped once');
+  assert.match(HTML, /@keyframes stamp-press/);
+
+  const row = document.querySelector('.report-row');
+  assert.ok(row.classList.contains('is-warm'), 'the newest envelope seal is warm');
+  assert.equal(row.querySelector('.row-seal').dataset.eggTarget, 'mouse');
+
+  const blot = document.querySelector('[data-egg-target="inkblot"]');
+  blot.click();
+  assert.ok(blot.classList.contains('is-revealed'));
+  assert.ok(blot.querySelector('.inkblot-reveal use').getAttribute('href'), 'the blot becomes a paw print');
+  const bone = document.querySelector('[data-egg-target="bone"]');
+  bone.click();
+  assert.ok(bone.classList.contains('is-flipped'), 'the bone flips');
+  const globe = document.querySelector('[data-egg-target="globe"]');
+  globe.click();
+  assert.ok(globe.classList.contains('is-shaking'), 'the globe shakes');
+
+  typeSecret(window, 'serial');
+  assert.ok(document.querySelector('[data-egg-target="serial"]').classList.contains('is-restamped'), 'the serial restamps by keyboard');
+  typeSecret(window, 'mouse');
+  assert.ok(document.querySelector('.page-mouse').classList.contains('is-running'), 'the mouse runs by keyboard');
+
+  const serial = document.querySelector('[data-egg-target="serial"]');
+  serial.click(); serial.click();
+  assert.ok(serial.classList.contains('is-restamped'), 'a double tap restamps too');
+  const seal = document.querySelector('.row-seal');
+  seal.click(); seal.click(); seal.click();
+  assert.ok(document.querySelector('.page-mouse').classList.contains('is-running'), 'three taps on the wax seal run the mouse');
+  window.close();
+});
+
+test('v6 member magic: the dog page gets paw prints, and the ear flicks only under pointer-fine with a focus twin', () => {
+  const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(window, '/member/mem_mongo');
+  assert.ok(document.querySelector('.page-companion .paw-trail svg'), 'paw prints on the dog page');
+  assert.ok(document.querySelector('.page-companion .dog-ear'), 'the ear is its own group');
+  assert.match(HTML, /@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]{0,220}\.member-file:hover \.dog-ear/);
+  assert.match(HTML, /\.member-file:focus-within \.dog-ear/);
+  go(window, '/member/mem_kid');
+  assert.equal(document.querySelector('[data-egg-target="bone"]'), null, 'no bone bookmark on a kid page');
+  assert.ok(document.querySelector('.page-companion .train-wheel'), 'the child page has the toy train');
+  window.close();
+});
+
+test('v6 calendar magic: advent doors open only by selecting, the month turns and Today blushes', () => {
+  const { window, document } = boot({ seed: calendarFixture(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(window, '/calendar');
+  const stage = document.querySelector('.magic-stage[data-stage="calendar"]');
+  assert.ok(stage, 'the calendar has its stage');
+  assert.equal(stage.dataset.ambient, 'dust');
+  const dispatch = stage.querySelector('.magic-dispatch');
+  assert.equal(dispatch.dataset.view, 'calendar');
+  assert.equal(dispatch.dataset.walk, 'rail');
+  assert.equal(dispatch.querySelector('.dispatch-mailbox use').getAttribute('href'), '#m-mail-slot', 'the wall mail slot');
+
+  const cell = (d) => document.querySelector('.cal-day[data-day="' + YEAR + '-12-' + d + '"]');
+  assert.ok(cell(17).classList.contains('is-past'), 'a past door is lifted');
+  assert.ok(cell(18).classList.contains('is-door-today'), 'today glows at the edge');
+  assert.ok(cell(20).classList.contains('is-future'), 'a future door is shut');
+  assert.ok(!cell(20).classList.contains('is-open'), 'a door never opens by itself');
+  assert.ok(cell(17).querySelector('.door-curl'), 'the lifted corner is drawn');
+
+  cell(17).click();
+  const opened = cell(17);
+  assert.ok(opened.classList.contains('is-selected') && opened.classList.contains('is-open'), 'selecting opens the door');
+  assert.ok(opened.classList.contains('is-peeled'), 'the corner peels once');
+  assert.match(HTML, /\.cal-detail \.panel-body \{ min-height: 132px; \}/, 'the detail space is reserved');
+
+  document.querySelector('[data-action="calendar-next"]').click();
+  assert.ok(document.querySelector('.cal-table').classList.contains('is-turning-next'), 'the month page turns');
+
+  document.querySelector('[data-action="calendar-today"]').click();
+  document.querySelector('[data-action="calendar-today"]').click();
+  const blush = document.querySelector('.cal-blush');
+  assert.ok(blush, 'pressing Today when already there blushes');
+  assert.equal(text(blush), 'You are already here.');
+  assert.equal(blush.getAttribute('role'), 'status');
+  window.close();
+});
+
+test('v6 calendar eggs: the 25th warms on a triple tap, the month name has a hand, the 24th steps the sleigh', () => {
+  const { window, document } = boot({ seed: calendarFixture(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(window, '/calendar');
+  const xmas = () => document.querySelector('.cal-day[data-day="' + YEAR + '-12-25"]');
+  xmas().click(); xmas().click(); xmas().click();
+  assert.ok(xmas().classList.contains('is-warm'), 'three taps warm the star');
+  typeSecret(window, 'star');
+  assert.ok(xmas().classList.contains('is-warm'), 'the secret word warms it too');
+
+  const month = document.querySelector('#cal-month-label');
+  assert.equal(month.getAttribute('tabindex'), '0', 'the month name takes focus');
+  assert.ok(month.querySelector('.cal-month-hand'), 'the handwriting accent is there');
+  assert.match(HTML, /\.cal-month:focus-visible \.cal-month-hand \{ opacity: 1; \}/, 'focus redraws it like hover');
+
+  const day24 = () => document.querySelector('.cal-day[data-day="' + YEAR + '-12-24"]');
+  const before = day24().querySelector('.cal-sleigh-mini').style.getPropertyValue('--step');
+  day24().click();
+  assert.notEqual(day24().querySelector('.cal-sleigh-mini').style.getPropertyValue('--step'), before, 'a tap moves the sleigh one step');
+  window.close();
+});
+
+test('v6 archive magic: seals on the envelopes, a settling shelf and the mail room eggs', () => {
+  const big = v2Fixture();
+  big.reports = Array.from({ length: 60 }, (_, i) => Object.assign({}, big.reports[0], {
+    id: 'rep_shelf_' + i,
+    number: 'NPC-2026-' + (2000 + i),
+    createdAt: new Date(Date.UTC(2026, 11, 1 + (i % 28), 12, i)).toISOString()
+  }));
+  const { window, document } = boot({ seed: big, beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(window, '/archive');
+  const stage = document.querySelector('.magic-stage[data-stage="archive"]');
+  assert.ok(stage, 'the mail room has its stage');
+  assert.equal(stage.dataset.ambient, 'dust');
+  assert.equal(stage.querySelector('.dispatch-mailbox use').getAttribute('href'), '#m-chute', 'the chute mouth');
+  assert.ok(document.querySelector('.report-row .row-seal'), 'every envelope edge has a wax seal');
+  assert.ok(document.querySelector('.filter-chip[aria-current="page"]'));
+  assert.match(HTML, /\.filter-chip\[aria-current="page"\] \{ transform: translateY\(-2px\); \}/, 'the active tab is pulled forward');
+
+  document.querySelector('[data-action="archive-more"]').click();
+  assert.equal(document.querySelectorAll('.report-row').length, 60);
+  assert.ok(document.querySelector('.archive-month.is-settling'), 'the new shelf settles in');
+
+  const bag = document.querySelector('[data-action="egg-mailbag"]');
+  bag.click();
+  assert.ok(bag.classList.contains('is-popped'), 'a stamp pops out of the mail bag');
+  const post = document.querySelector('[data-action="egg-postmark"]');
+  post.click();
+  assert.ok(post.classList.contains('is-turned'), 'the postmark rotates');
+  typeSecret(window, 'santa');
+  assert.ok(document.querySelector('.wall-boots').classList.contains('is-walking'), 'boot prints walk up the wall');
+
+  go(window, '/archive/rep_shelf_0');
+  assert.ok(document.querySelector('.letter-sheet'));
+  assert.match(HTML, /@keyframes letter-slide/, 'the letter slides out of its envelope');
+  window.close();
+});
+
+test('v6 archive magic: the chute takes the envelope once after a report is filed', async () => {
+  const { window, document } = boot({ seed: v2Fixture(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  fileReport(window, document, { memberId: 'mem_mongo', deedIds: ['dog-mail'] });
+  await sealAndWait(window, document);
+  go(window, '/archive');
+  assert.ok(document.querySelector('.magic-stage[data-stage="archive"] .stage-chute.is-sending'), 'the envelope goes up the chute once');
+  go(window, '/');
+  go(window, '/archive');
+  assert.ok(!document.querySelector('.stage-chute.is-sending'), 'never twice for the same letter');
+  window.close();
+});
+
+test('v6 dispatch: member, calendar and archive each walk their own line and say their own note', () => {
+  const cases = [
+    ['/member/mem_mongo', 'member', 'ledger', /I was reading your page/],
+    ['/calendar', 'calendar', 'rail', /The calendar gets its own mail/],
+    ['/archive', 'archive', 'chute', /Filed before you saw me/]
+  ];
+  cases.forEach(([route, view, walk, note]) => {
+    const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+    go(window, route);
+    const dispatch = document.querySelector('.magic-dispatch');
+    assert.equal(dispatch.dataset.view, view, route);
+    assert.equal(dispatch.dataset.walk, walk, route);
+    assert.equal(dispatch.dataset.dispatch, 'playing', route);
+    dispatch.querySelector('.dispatch-letter').click();
+    const caught = document.querySelector('.dispatch-note');
+    assert.match(text(caught), note, route);
+    assert.equal(JSON.parse(window.localStorage.getItem(MAGIC_KEY)).dispatch.caught, true, route);
+    go(window, '/');
+    go(window, route);
+    assert.equal(document.querySelector('.magic-dispatch').dataset.dispatch, 'idle', 'never twice on the same day: ' + route);
+    window.close();
+  });
+});
+
+test('v6 budget: one ambient loop per view and one-pass micro animations', () => {
+  const views = [['/', 'board'], ['/member/mem_mongo', 'member'], ['/calendar', 'calendar'], ['/archive', 'archive']];
+  views.forEach(([route, name]) => {
+    const { window, document } = boot({ seed: bareLedger(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+    go(window, route);
+    assert.equal(document.querySelectorAll('.magic-stage').length, 1, name + ' has one stage');
+    const stage = document.querySelector('.magic-stage');
+    assert.equal(stage.dataset.stage, name);
+    assert.ok(['snow', 'twinkle', 'dust', 'glow', 'candle'].indexOf(stage.dataset.ambient) >= 0, name + ' has one ambient');
+    const active = [...stage.querySelectorAll('.magic-ambient > *')]
+      .filter((el) => window.getComputedStyle(el).display !== 'none');
+    assert.equal(active.length, 1, name + ' shows exactly one ambient layer');
+    window.close();
+  });
+  const css = HTML.slice(HTML.indexOf('V6 W2b - the page'), HTML.indexOf('Motion, contrast, print'));
+  const loops = [...css.matchAll(/animation:\s*([^;]+);/g)].map((m) => m[1]).filter((a) => /infinite/.test(a));
+  loops.forEach((a) => assert.match(a, /^(candle-sway|candle-halo)\b/, 'only the candle ambient loops: ' + a));
+});
+
+test('v6 magic: the FILED stamp in the static letter is 14px, not 11px', () => {
+  assert.match(HTML, /\.dispatch-static-letter \.ink-stamp \{ font-size: 14px; \}/);
+  assert.doesNotMatch(HTML, /\.dispatch-static-letter \.ink-stamp \{[^}]*11px/);
+  const still = bareLedger();
+  still.settings.motion = 'still';
+  const { window, document } = boot({ seed: still, beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  const stamp = document.querySelector('.dispatch-static-letter .ink-stamp');
+  assert.ok(stamp);
+  assert.equal(window.getComputedStyle(stamp).fontSize, '14px');
+  window.close();
+});
+
+test('v6 calendar magic: the Christmas star pulses on the day and a media dot marks a picture', () => {
+  const fixture = calendarFixture();
+  fixture.events.push({
+    id: 'evt_media', title: 'Sleigh photo', date: CAL_YEAR + '-12-18', time: null, note: '',
+    icon: '🛷', category: 'sleigh', recurring: false, seeded: false,
+    media: { id: 'med_1', kind: 'image', alt: 'A sleigh', bytes: 100 }
+  });
+  const xmas = boot({ seed: fixture, beforeParse(win) { freezeDate(win, YEAR, 11, 25, 10); } });
+  go(xmas.window, '/calendar');
+  const star = xmas.document.querySelector('.cal-day[data-day="' + YEAR + '-12-25"] .cal-star');
+  assert.ok(star.classList.contains('is-pulsing'), 'the star pulses once on the day');
+  xmas.window.close();
+
+  const media = boot({ seed: fixture, beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(media.window, '/calendar');
+  assert.ok(media.document.querySelector('.cal-day[data-day="' + YEAR + '-12-18"] .cal-media-dot'), 'a day with a picture carries the media dot');
+  assert.ok(media.document.querySelector('.event-card .media-thumb'), 'the event card shows the thumbnail');
+  media.window.close();
+});
+
+test('v6 QA: the open letter never dims the shelf, the blot word works, letter text is 14 px, every egg has a still', async () => {
+  const { window, document } = boot({ seed: v2Fixture(), beforeParse(win) { freezeDate(win, YEAR, 11, 18, 14); } });
+  go(window, '/archive/rep_1');
+  const pane = document.querySelector('.archive-pane-list');
+  assert.ok(pane, 'the shelf is beside the open letter');
+  assert.ok(document.querySelector('.archive-layout').classList.contains('has-letter'));
+  assert.equal(window.getComputedStyle(pane).opacity, '1', 'the shelf text is never dimmed below AA');
+  assert.doesNotMatch(HTML, /\.archive-layout\.has-letter \.archive-pane-list \{ opacity/);
+
+  go(window, '/member/mem_mongo');
+  const blot = document.querySelector('[data-egg-target="inkblot"]');
+  typeSecret(window, 'blot');
+  assert.ok(blot.classList.contains('is-revealed'), 'the documented keyboard word works');
+  const bone = document.querySelector('[data-egg-target="bone"]');
+  bone.click();
+  assert.ok(bone.classList.contains('is-flipped'));
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  assert.ok(!bone.classList.contains('is-flipped'), 'the one-shot state is cleaned up after its pass');
+  window.close();
+
+  assert.match(HTML, /\.amended-stamp \{[^}]*font-size: 0\.875rem/);
+  assert.doesNotMatch(HTML, /\.amended-stamp[^}]*font-size: 0\.(75rem|6875rem)/);
+  assert.match(HTML, /\.amendment-meta \{[^}]*font-size: 0\.875rem/);
+
+  ['.bone-bookmark.is-flipped', '.avatar-shake.is-shaking', '.member-serial-egg.is-restamped',
+    '.page-mouse.is-running', '.cal-day.is-warm .cal-star', '.wall-boots.is-walking svg',
+    '.mailroom-tool.is-popped .tool-stamp', '.mailroom-tool.is-turned svg',
+    '.trinket-blot.is-revealed .inkblot-reveal'].forEach((selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(HTML, new RegExp('@media \\(prefers-reduced-motion: reduce\\) \\{[\\s\\S]*?' + escaped), 'a reduced-motion still exists for ' + selector);
+  });
+});
+
+/* ------------------------------------------------ v6 W3: the Letter Room */
+
+function magicStore(window) {
+  const raw = window.localStorage.getItem(MAGIC_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
+function pause(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function input(window, el, value) {
+  el.value = value;
+  el.dispatchEvent(new window.Event('input', { bubbles: true }));
+}
+
+test('v6 W3 seal: the report is saved at the press, the phases play, and Skip lands on the receipt', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  fileReport(window, document, { deedIds: ['kid-help'] });
+  submit(window, document.querySelector('form[data-form="compose-seal"]'));
+
+  assert.equal(stored(window).reports.length, 1, 'the report is saved before the animation, never after it');
+  assert.equal(stored(window).draft, null, 'the draft is cleared at the press');
+  const stage = document.querySelector('[data-seal-stage]');
+  assert.ok(stage, 'the seal stage exists on the preview');
+  assert.equal(stage.dataset.sealPhase, 'melt', 'press first melts the wax');
+  assert.equal(window.location.hash, '#/compose/4', 'the letter stays while the wax melts');
+  const skip = document.querySelector('[data-action="skip-seal"]');
+  assert.ok(skip && !skip.hidden, 'Skip is offered from the first frame');
+
+  await pause(520);
+  assert.equal(stage.dataset.sealPhase, 'press', 'then the seal presses');
+  skip.click();
+  assert.equal(window.location.hash, '#/compose/done', 'Skip goes straight to the receipt');
+  const sheet = document.querySelector('.filed-sheet');
+  assert.ok(sheet && sheet.classList.contains('is-stamped'), 'the FILED postmark is there');
+  assert.equal(document.querySelector('.receipt-flight.is-flying'), null, 'a skipped show has no flight');
+  window.close();
+});
+
+test('v6 W3 seal: Escape skips the sequence and the receipt is stamped once', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  fileReport(window, document, { deedIds: ['kid-help'] });
+  submit(window, document.querySelector('form[data-form="compose-seal"]'));
+  assert.ok(document.querySelector('[data-seal-stage]'));
+  press(window, 'Escape');
+  assert.equal(window.location.hash, '#/compose/done');
+  assert.ok(document.querySelector('.filed-sheet.is-stamped'));
+  window.close();
+});
+
+test('v6 W3 seal: reduced motion is a 140 ms fade to a static FILED receipt', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  fileReport(window, document, { deedIds: ['kid-help'] });
+  await sealAndWait(window, document);
+  assert.equal(window.location.hash, '#/compose/done');
+  assert.equal(document.querySelector('[data-seal-stage]'), null, 'no seal stage under reduced motion');
+  const sheet = document.querySelector('.filed-sheet');
+  assert.ok(sheet.classList.contains('is-stamped'), 'the FILED stamp is static');
+  assert.equal(sheet.querySelector('.receipt-flight.is-flying'), null, 'no flight under reduced motion');
+  assert.match(text(sheet), /FILED/);
+  window.close();
+});
+
+test('v6 W3 receipt: the fresh filing flies to the chute once, then the page is quiet', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  fileReport(window, document, { deedIds: ['kid-help'] });
+  submit(window, document.querySelector('form[data-form="compose-seal"]'));
+  await pause(1300);
+  assert.equal(window.location.hash, '#/compose/done');
+  let sheet = document.querySelector('.filed-sheet');
+  assert.ok(sheet.classList.contains('is-flying'), 'the envelope flies on the receipt');
+  assert.ok(document.querySelector('.receipt-flight.is-flying'));
+  await pause(1700);
+  sheet = document.querySelector('.filed-sheet');
+  assert.ok(!sheet.classList.contains('is-flying'));
+  assert.ok(sheet.classList.contains('is-stamped'), 'the postmark lands after the flight');
+  go(window, '/archive');
+  go(window, '/compose/done');
+  assert.equal(document.querySelector('.receipt-flight.is-flying'), null, 'a re-render never replays the show');
+  window.close();
+});
+
+test('v6 W3 compose: the ink ripples, the subject slides and the deed meter ticks', () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  go(window, '/compose');
+  const ink = () => document.querySelector('[data-egg-target="inkpot"]');
+  assert.ok(ink() && ink().tagName === 'BUTTON', 'the ink pot is a real button');
+  const radios = [...document.querySelectorAll('input[name="subject"]')];
+  radios[0].checked = true;
+  radios[0].dispatchEvent(new window.Event('change', { bubbles: true }));
+  const firstCard = radios[0].closest('.subject-card');
+  assert.ok(firstCard.classList.contains('is-chosen'), 'the chosen card slides forward');
+  radios[1].checked = true;
+  radios[1].dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.ok(!firstCard.classList.contains('is-chosen'), 'the other settles back');
+  assert.ok(radios[1].closest('.subject-card').classList.contains('is-chosen'), 'the new card takes the desk');
+  assert.ok([...document.querySelectorAll('.subject-card.is-settling')].length >= 1, 'the rest settle');
+  assert.ok(document.querySelector('.subject-star'), 'one card carries a hand-drawn star');
+
+  submit(window, document.querySelector('form[data-form="compose-subject"]'));
+  const knot = document.querySelector('.knot-box');
+  knot.open = true;
+  knot.dispatchEvent(new window.Event('toggle', { bubbles: true }));
+  input(window, document.querySelector('#knotNote'), 'Chewed the mail');
+  assert.ok(ink().classList.contains('is-rippling'), 'a keystroke ripples the ink');
+  assert.match(HTML, /now - session\.lastInk < 120/, 'the ripple is throttled to 120 ms');
+
+  const deed = document.querySelector('input[name="deed"]');
+  deed.checked = true;
+  deed.dispatchEvent(new window.Event('change', { bubbles: true }));
+  const meter = document.querySelector('[data-deed-meter]');
+  assert.ok(Number(meter.getAttribute('aria-valuenow')) > 0, 'the preview meter ticks');
+  assert.ok(meter.classList.contains('is-ticking'));
+  assert.ok(deed.closest('.task-row').classList.contains('is-sparked'), 'the deed gets its star');
+  window.close();
+});
+
+test('v6 W3 compose: the knot ribbon straightens only when both lines are written, and stays tied until filed', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  go(window, '/compose');
+  chooseSubject(window, document, document.querySelector('input[name="subject"]').value);
+  submit(window, document.querySelector('form[data-form="compose-subject"]'));
+  const knot = document.querySelector('.knot-box');
+  knot.open = true;
+  knot.dispatchEvent(new window.Event('toggle', { bubbles: true }));
+  const ribbon = () => document.querySelector('[data-knot-desk] .knot-ribbon');
+  assert.ok(!ribbon().classList.contains('is-straight'), 'tangled at first');
+  input(window, document.querySelector('#knotNote'), 'Ate the mail');
+  assert.ok(!ribbon().classList.contains('is-straight'), 'one line is still tangled');
+  input(window, document.querySelector('#knotRepair'), 'Leave it on the desk');
+  assert.ok(ribbon().classList.contains('is-straight'), 'both lines straighten it');
+  assert.ok(!ribbon().classList.contains('is-untied'), 'it stays tied until the letter is filed');
+  submit(window, document.querySelector('form[data-form="compose-deeds"]'));
+  submit(window, document.querySelector('form[data-form="compose-note"]'));
+  await sealAndWait(window, document);
+  const bow = document.querySelector('.filed-bow .knot-ribbon');
+  assert.ok(bow && bow.classList.contains('is-untied'), 'the receipt shows the untied bow');
+  window.close();
+});
+
+test('v6 W3 drawer: four brass tumblers turn, a miss settles (never a buzzer), then the drawer slides open', () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  go(window, '/grownups');
+  const pin = document.querySelector('#pin');
+  input(window, pin, '12');
+  const discs = [...document.querySelectorAll('.tumbler')];
+  assert.equal(discs.length, 4, 'four brass discs');
+  assert.equal(discs.filter((d) => d.classList.contains('is-set')).length, 2, 'one disc per digit, never the digit itself');
+  assert.doesNotMatch(document.querySelector('.pin-card').innerHTML, /1234/, 'the PIN is never written on the page');
+
+  input(window, pin, '9999');
+  submit(window, document.querySelector('form[data-form="pin-enter"]'));
+  assert.ok(document.querySelector('[data-pin-tumblers]').classList.contains('is-settling'), 'a miss settles the discs');
+  assert.match(text(document.querySelector('.pin-miss')), /not the PIN/);
+  assert.doesNotMatch(HTML, /buzzer/i, 'never a buzzer');
+
+  input(window, document.querySelector('#pin'), '1234');
+  submit(window, document.querySelector('form[data-form="pin-enter"]'));
+  assert.ok(document.querySelector('[data-view="grownups"]'), 'the drawer is open');
+  assert.ok(document.querySelector('.drawer-grid').classList.contains('is-opening'), 'the drawer slides out');
+  window.close();
+});
+
+test('v6 W3 drawer: the lantern chimes only after the click, and The magic counts eggs and resets', () => {
+  const magicSeed = { schemaVersion: 1, app: 'north-pole-reporting-center-magic', dispatch: { lastDay: null, caught: false }, eggs: { window: 'once' }, seen: {} };
+  const { window, document } = boot({ seed: v2Fixture(), beforeParse(win) { win.localStorage.setItem(MAGIC_KEY, JSON.stringify(magicSeed)); } });
+  unlockDrawer(window, document, '1234');
+  const audio = audioStub(window);
+  assert.equal(audio.oscillators, 0, 'nothing plays on render');
+  assert.ok(!document.querySelector('.drawer-lantern').classList.contains('is-lit'), 'the lantern starts dark');
+  assert.match(text(document.querySelector('[data-magic-count]')), /^1 of the hidden delights found/);
+
+  document.querySelector('[data-action="toggle-sound"]').click();
+  assert.ok(document.querySelector('.drawer-lantern').classList.contains('is-lit'), 'the click lights it');
+  assert.ok(audio.oscillators >= 2, 'the two-note chime answers the click');
+
+  document.querySelector('[data-action="reset-magic"]').click();
+  assert.equal(magicStore(window), null, 'the magic store is cleared');
+  assert.match(text(document.querySelector('[data-magic-count]')), /^0 of the hidden delights found/);
+  window.close();
+});
+
+test('v6 W3 eggs: the window, ink pot, quill and warm seal each work by keyboard', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  go(window, '/compose');
+  typeSecret(window, 'reindeer');
+  assert.ok(document.querySelector('[data-egg-target="window"]').classList.contains('is-crossing'), 'the secret word crosses the window');
+
+  const ink = document.querySelector('[data-egg-target="inkpot"]');
+  ink.focus();
+  assert.equal(document.activeElement, ink, 'the ink pot takes focus');
+  ink.click();
+  assert.ok(ink.classList.contains('is-rippling'));
+
+  chooseSubject(window, document, document.querySelector('input[name="subject"]').value);
+  submit(window, document.querySelector('form[data-form="compose-subject"]'));
+  const deed = document.querySelector('input[name="deed"]');
+  deed.checked = true;
+  deed.dispatchEvent(new window.Event('change', { bubbles: true }));
+  submit(window, document.querySelector('form[data-form="compose-deeds"]'));
+  input(window, document.querySelector('#composeComment'), 'ho ho ho');
+  assert.ok(document.querySelector('[data-egg-target="quill"]').classList.contains('is-writing'), 'the quill flourishes');
+  submit(window, document.querySelector('form[data-form="compose-note"]'));
+  assert.ok(document.querySelector('.letter-sign .quill-flourish'), 'the preview shows the flourish');
+
+  const seal = document.querySelector('[data-hold="warm-seal"]');
+  assert.ok(seal, 'the wax seal is a real button');
+  seal.focus();
+  press(window, 'Enter');
+  await pause(650);
+  assert.ok(seal.classList.contains('is-warm'), 'holding warms the wax');
+  await pause(1300);
+  assert.ok(!seal.classList.contains('is-warm'), 'then it cools');
+  assert.equal(window.location.hash, '#/compose/4', 'holding never sends the letter');
+
+  ['.desk-window.is-crossing .window-reindeer', '.desk-ink.is-rippling .ink-ripple',
+    '.desk-quill.is-writing .quill-flourish', '.seal-hold.is-warm .seal'].forEach((selector) => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(HTML, new RegExp('@media \\(prefers-reduced-motion: reduce\\) \\{[\\s\\S]*?' + escaped), 'a reduced-motion still exists for ' + selector);
+  });
+  window.close();
+});
+
+test('v6 W3 QA: the receipt flight is skippable too', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  fileReport(window, document, { deedIds: ['kid-help'] });
+  submit(window, document.querySelector('form[data-form="compose-seal"]'));
+  await pause(1400);
+  assert.ok(document.querySelector('.receipt-flight.is-flying'), 'the envelope is flying');
+  press(window, 'Escape');
+  assert.equal(document.querySelector('.receipt-flight.is-flying'), null, 'Escape stops the envelope');
+  assert.ok(document.querySelector('.filed-sheet.is-stamped'), 'the receipt is stamped at once');
+  assert.equal(window.location.hash, '#/compose/done');
+  window.close();
+});
+
+test('v6 W3 QA: the drawer eggs by pointer and keyboard, and the warm seal is reachable', async () => {
+  const { window, document } = boot({ seed: v2Fixture() });
+  go(window, '/grownups');
+  const keyhole = document.querySelector('.keyhole');
+  keyhole.focus();
+  await pause(2100);
+  assert.ok(keyhole.classList.contains('is-blinking'), 'the keyhole blinks after a 2 s focus');
+  assert.ok(magicStore(window) && magicStore(window).seen.keyhole, 'the find is remembered by id');
+
+  input(window, document.querySelector('#pin'), '1234');
+  submit(window, document.querySelector('form[data-form="pin-enter"]'));
+  const handle = document.querySelector('.drawer-handle');
+  assert.ok(handle, 'the drawer has a handle');
+  handle.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+  await pause(650);
+  assert.ok(handle.classList.contains('is-rattling'), 'holding the handle rattles it');
+  document.dispatchEvent(new window.Event('pointerup'));
+  await pause(450);
+  assert.ok(!handle.classList.contains('is-rattling'), 'the rattle is one pass');
+
+  const stamp = document.querySelector('.about-stamp');
+  assert.ok(stamp && stamp.tagName === 'BUTTON', 'the About stamp is a real button');
+  stamp.click();
+  assert.ok(stamp.classList.contains('is-flipped'), 'tapping the About stamp flips it');
+  window.close();
+});
+
+test('v6 W3 QA: the warm seal sits above the seal line, and the 320 px rules are in the sheet', async () => {
+  const { window, document } = boot({ seed: bareLedger() });
+  fileReport(window, document, { deedIds: ['kid-help'] });
+  const seal = document.querySelector('[data-hold="warm-seal"]');
+  seal.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+  await pause(650);
+  assert.ok(seal.classList.contains('is-warm'), 'the pointer path warms the seal');
+  document.dispatchEvent(new window.Event('pointerup'));
+  window.close();
+
+  assert.match(HTML, /\.seal-hold \{[^}]*z-index: 2/, 'the seal sits above the seal line');
+  assert.match(HTML, /\.letter-seal-line \{ padding-right: 84px; \}/, 'the seal line keeps clear of the seal');
+  assert.match(HTML, /@media \(max-width: 479px\) \{[\s\S]*?\.composer-actions \.btn-seal \{ width: 100%; min-height: 56px;/, 'the 320 px seal is full width and 56 px tall');
+  assert.match(HTML, /\.media-embed input\[type="checkbox"\] \{[^}]*width: 44px; height: 44px/, 'the picture checkbox has a 44 px hit area');
+  assert.match(HTML, /\.drawer-card details > summary \{[^}]*min-height: 44px/, 'drawer summaries are 44 px tall');
+  assert.match(HTML, /\.keyhole\.is-blinking \.icon/, 'the keyhole blink has a rule');
+  assert.match(HTML, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.keyhole\.is-blinking \.icon \{ animation: none; opacity: 0\.4; \}/, 'and a reduced-motion still');
+});
+
+

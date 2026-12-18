@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+<title id="t">North Pole Reporting Center</title>
+<rect width="64" height="64" rx="14" fill="#1D3A2C"/>
+<circle cx="32" cy="32" r="27" fill="#FFFDF7"/>
+<circle cx="32" cy="32" r="23" fill="#B3261E"/>
+<circle cx="32" cy="32" r="18.5" fill="#C33A2E"/>
+<path d="M32 18l3.6 9.3 9.9.6-7.7 6.3 2.5 9.6L32 38.6l-8.3 5.2 2.5-9.6-7.7-6.3 9.9-.6z" fill="#E3C36A"/>
+<circle cx="32" cy="10" r="1.4" fill="#FFFDF7"/>
+</svg>
